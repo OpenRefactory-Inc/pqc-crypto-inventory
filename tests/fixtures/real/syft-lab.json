@@ -1,0 +1,4275 @@
+{
+ "artifacts": [
+  {
+   "id": "cb5d38e09d1f6616",
+   "name": "libcurl3t64-gnutls",
+   "version": "8.5.0-2ubuntu10.16",
+   "type": "deb",
+   "foundBy": "dpkg-db-cataloger",
+   "locations": [
+    {
+     "path": "/var/lib/dpkg/info/libcurl3t64-gnutls:amd64.md5sums",
+     "accessPath": "/var/lib/dpkg/info/libcurl3t64-gnutls:amd64.md5sums",
+     "annotations": {
+      "evidence": "supporting"
+     }
+    },
+    {
+     "path": "/var/lib/dpkg/status",
+     "accessPath": "/var/lib/dpkg/status",
+     "annotations": {
+      "evidence": "primary"
+     }
+    }
+   ],
+   "licenses": [],
+   "language": "",
+   "cpes": [
+    {
+     "cpe": "cpe:2.3:a:libcurl3t64-gnutls:libcurl3t64-gnutls:8.5.0-2ubuntu10.16:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    },
+    {
+     "cpe": "cpe:2.3:a:libcurl3t64-gnutls:libcurl3t64_gnutls:8.5.0-2ubuntu10.16:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    },
+    {
+     "cpe": "cpe:2.3:a:libcurl3t64_gnutls:libcurl3t64-gnutls:8.5.0-2ubuntu10.16:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    },
+    {
+     "cpe": "cpe:2.3:a:libcurl3t64_gnutls:libcurl3t64_gnutls:8.5.0-2ubuntu10.16:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    },
+    {
+     "cpe": "cpe:2.3:a:libcurl3t64:libcurl3t64-gnutls:8.5.0-2ubuntu10.16:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    },
+    {
+     "cpe": "cpe:2.3:a:libcurl3t64:libcurl3t64_gnutls:8.5.0-2ubuntu10.16:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    }
+   ],
+   "purl": "pkg:deb/ubuntu/libcurl3t64-gnutls@8.5.0-2ubuntu10.16?arch=amd64&distro=ubuntu-24.04&upstream=curl",
+   "metadataType": "dpkg-db-entry",
+   "metadata": {
+    "package": "libcurl3t64-gnutls",
+    "source": "curl",
+    "version": "8.5.0-2ubuntu10.16",
+    "sourceVersion": "",
+    "architecture": "amd64",
+    "maintainer": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
+    "installedSize": 909,
+    "provides": [
+     "libcurl3-gnutls (= 8.5.0-2ubuntu10.16)"
+    ],
+    "depends": [
+     "libbrotli1 (>= 0.6.0)",
+     "libc6 (>= 2.36)",
+     "libgnutls30t64 (>= 3.8.2)",
+     "libgssapi-krb5-2 (>= 1.17)",
+     "libidn2-0 (>= 2.0.0)",
+     "libldap2 (>= 2.6.2)",
+     "libnettle8t64",
+     "libnghttp2-14 (>= 1.50.0)",
+     "libpsl5t64 (>= 0.16.0)",
+     "librtmp1 (>= 2.3)",
+     "libssh-4 (>= 0.9.0)",
+     "libzstd1 (>= 1.5.5)",
+     "zlib1g (>= 1:1.1.4)"
+    ],
+    "files": [
+     {
+      "path": "/usr/lib/x86_64-linux-gnu/libcurl-gnutls.so.4.8.0",
+      "digest": {
+       "algorithm": "md5",
+       "value": "210d93150c9f7c92b086021c82b07c4b"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/doc/libcurl3t64-gnutls/changelog.Debian.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "acee7f7eaa2a4f3e630849458af20b55"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/doc/libcurl3t64-gnutls/copyright",
+      "digest": {
+       "algorithm": "md5",
+       "value": "f9f6598312858fead4eed4d151197550"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/lintian/overrides/libcurl3t64-gnutls",
+      "digest": {
+       "algorithm": "md5",
+       "value": "87edc8d34605ba4d71bdbb6a6d8b8a59"
+      },
+      "isConfigFile": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "99425bc93780ab11",
+   "name": "libgcrypt20",
+   "version": "1.10.3-2ubuntu0.2",
+   "type": "deb",
+   "foundBy": "dpkg-db-cataloger",
+   "locations": [
+    {
+     "path": "/var/lib/dpkg/info/libgcrypt20:amd64.md5sums",
+     "accessPath": "/var/lib/dpkg/info/libgcrypt20:amd64.md5sums",
+     "annotations": {
+      "evidence": "supporting"
+     }
+    },
+    {
+     "path": "/var/lib/dpkg/status",
+     "accessPath": "/var/lib/dpkg/status",
+     "annotations": {
+      "evidence": "primary"
+     }
+    }
+   ],
+   "licenses": [],
+   "language": "",
+   "cpes": [
+    {
+     "cpe": "cpe:2.3:a:libgcrypt20:libgcrypt20:1.10.3-2ubuntu0.2:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    }
+   ],
+   "purl": "pkg:deb/ubuntu/libgcrypt20@1.10.3-2ubuntu0.2?arch=amd64&distro=ubuntu-24.04",
+   "metadataType": "dpkg-db-entry",
+   "metadata": {
+    "package": "libgcrypt20",
+    "source": "",
+    "version": "1.10.3-2ubuntu0.2",
+    "sourceVersion": "",
+    "architecture": "amd64",
+    "maintainer": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
+    "installedSize": 1400,
+    "depends": [
+     "libc6 (>= 2.38)",
+     "libgpg-error0 (>= 1.27)"
+    ],
+    "files": [
+     {
+      "path": "/usr/lib/x86_64-linux-gnu/libgcrypt.so.20.4.3",
+      "digest": {
+       "algorithm": "md5",
+       "value": "27d6281669926e9bfbd331be1440fa15"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/doc/libgcrypt20/AUTHORS.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "dff63dcd6e6c2681997f67fbda983ee9"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/doc/libgcrypt20/NEWS.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "8c9a0768d5645f6cd6187305f5f62818"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/doc/libgcrypt20/README.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "fdcb8ddf28c4ebbb453ea6566cccddbc"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/doc/libgcrypt20/THANKS.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "5bf617304965b816407c00a3a9d410c2"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/doc/libgcrypt20/changelog.Debian.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "53d91a4ecb5944a19ae09486b14c916c"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/doc/libgcrypt20/copyright",
+      "digest": {
+       "algorithm": "md5",
+       "value": "aa78e6221b5f4d83a957e6ac5ee8b1d8"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/libgcrypt20/clean-up-unmanaged-libraries",
+      "digest": {
+       "algorithm": "md5",
+       "value": "4de493de6eba715dcddb7559a8e2c1bc"
+      },
+      "isConfigFile": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "cf48b38a6ae0137b",
+   "name": "libgnutls30t64",
+   "version": "3.8.3-1.1ubuntu3.6",
+   "type": "deb",
+   "foundBy": "dpkg-db-cataloger",
+   "locations": [
+    {
+     "path": "/var/lib/dpkg/info/libgnutls30t64:amd64.conffiles",
+     "accessPath": "/var/lib/dpkg/info/libgnutls30t64:amd64.conffiles",
+     "annotations": {
+      "evidence": "supporting"
+     }
+    },
+    {
+     "path": "/var/lib/dpkg/info/libgnutls30t64:amd64.md5sums",
+     "accessPath": "/var/lib/dpkg/info/libgnutls30t64:amd64.md5sums",
+     "annotations": {
+      "evidence": "supporting"
+     }
+    },
+    {
+     "path": "/var/lib/dpkg/status",
+     "accessPath": "/var/lib/dpkg/status",
+     "annotations": {
+      "evidence": "primary"
+     }
+    }
+   ],
+   "licenses": [],
+   "language": "",
+   "cpes": [
+    {
+     "cpe": "cpe:2.3:a:libgnutls30t64:libgnutls30t64:3.8.3-1.1ubuntu3.6:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    }
+   ],
+   "purl": "pkg:deb/ubuntu/libgnutls30t64@3.8.3-1.1ubuntu3.6?arch=amd64&distro=ubuntu-24.04&upstream=gnutls28",
+   "metadataType": "dpkg-db-entry",
+   "metadata": {
+    "package": "libgnutls30t64",
+    "source": "gnutls28",
+    "version": "3.8.3-1.1ubuntu3.6",
+    "sourceVersion": "",
+    "architecture": "amd64",
+    "maintainer": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
+    "installedSize": 2360,
+    "provides": [
+     "libgnutls30 (= 3.8.3-1.1ubuntu3.6)"
+    ],
+    "depends": [
+     "libc6 (>= 2.38)",
+     "libgmp10 (>= 2:6.3.0+dfsg)",
+     "libhogweed6t64 (>= 3.6)",
+     "libidn2-0 (>= 2.0.0)",
+     "libnettle8t64 (>= 3.9~)",
+     "libp11-kit0 (>= 0.25.1)",
+     "libtasn1-6 (>= 4.14)",
+     "libunistring5 (>= 1.1)"
+    ],
+    "files": [
+     {
+      "path": "/etc/gnutls/config",
+      "digest": {
+       "algorithm": "md5",
+       "value": "35b37ffae94733dbef25088702ac3ba3"
+      },
+      "isConfigFile": true
+     },
+     {
+      "path": "/usr/lib/x86_64-linux-gnu/libgnutls.so.30.37.1",
+      "digest": {
+       "algorithm": "md5",
+       "value": "97070858800cfff0d19ab2d87584909b"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/doc/libgnutls30t64/AUTHORS.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "b3b9d1c393271ae7791578955cfc4bf1"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/doc/libgnutls30t64/NEWS.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "6cc6f3407c77f1fe174f135ffdadf365"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/doc/libgnutls30t64/README.md.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "1470498f29d58ebb8c88fb7442209b00"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/doc/libgnutls30t64/THANKS.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "edef2c31672f8e9ac53b1093a61e2664"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/doc/libgnutls30t64/changelog.Debian.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "0480ea47073421f0516dff806413f70c"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/doc/libgnutls30t64/copyright",
+      "digest": {
+       "algorithm": "md5",
+       "value": "69d02cece89ae0eea70cbbc70e50f926"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/lintian/overrides/libgnutls30t64",
+      "digest": {
+       "algorithm": "md5",
+       "value": "0dc44df39ad0017d8c9e96c2bfe72f7d"
+      },
+      "isConfigFile": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "792c9ca0bf302e96",
+   "name": "libnss3",
+   "version": "2:3.98-1ubuntu0.3",
+   "type": "deb",
+   "foundBy": "dpkg-db-cataloger",
+   "locations": [
+    {
+     "path": "/var/lib/dpkg/info/libnss3:amd64.md5sums",
+     "accessPath": "/var/lib/dpkg/info/libnss3:amd64.md5sums",
+     "annotations": {
+      "evidence": "supporting"
+     }
+    },
+    {
+     "path": "/var/lib/dpkg/status",
+     "accessPath": "/var/lib/dpkg/status",
+     "annotations": {
+      "evidence": "primary"
+     }
+    }
+   ],
+   "licenses": [],
+   "language": "",
+   "cpes": [
+    {
+     "cpe": "cpe:2.3:a:libnss3:libnss3:2\\:3.98-1ubuntu0.3:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    }
+   ],
+   "purl": "pkg:deb/ubuntu/libnss3@2:3.98-1ubuntu0.3?arch=amd64&distro=ubuntu-24.04&upstream=nss",
+   "metadataType": "dpkg-db-entry",
+   "metadata": {
+    "package": "libnss3",
+    "source": "nss",
+    "version": "2:3.98-1ubuntu0.3",
+    "sourceVersion": "",
+    "architecture": "amd64",
+    "maintainer": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
+    "installedSize": 3959,
+    "depends": [
+     "libc6 (>= 2.34)",
+     "libnspr4 (>= 2:4.34)",
+     "libsqlite3-0 (>= 3.5.9)"
+    ],
+    "files": [
+     {
+      "path": "/usr/lib/x86_64-linux-gnu/libfreebl3.chk",
+      "digest": {
+       "algorithm": "md5",
+       "value": "00a63a71193f71025a7f1a6ac93d137f"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/lib/x86_64-linux-gnu/libfreebl3.so",
+      "digest": {
+       "algorithm": "md5",
+       "value": "fbbad3d8dacbd6c2e31df7f293b98b8a"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/lib/x86_64-linux-gnu/libfreeblpriv3.chk",
+      "digest": {
+       "algorithm": "md5",
+       "value": "687ad96d2dc93b51406dac07aac60da5"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/lib/x86_64-linux-gnu/libfreeblpriv3.so",
+      "digest": {
+       "algorithm": "md5",
+       "value": "97df1dd2a5f8fb641cba66277155ff38"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/lib/x86_64-linux-gnu/libnss3.so",
+      "digest": {
+       "algorithm": "md5",
+       "value": "f90c7d63a4ba96bcab7ae9e8a04fe3cd"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/lib/x86_64-linux-gnu/libnssckbi.so",
+      "digest": {
+       "algorithm": "md5",
+       "value": "f4e9a55e9aac5eff4c5b25458aa8cae8"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/lib/x86_64-linux-gnu/libnssdbm3.chk",
+      "digest": {
+       "algorithm": "md5",
+       "value": "fdb10e45af295d0a4f29cf94d3fa9dcf"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/lib/x86_64-linux-gnu/libnssdbm3.so",
+      "digest": {
+       "algorithm": "md5",
+       "value": "2dd548c3d39b9cb69318f7494f19a78f"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/lib/x86_64-linux-gnu/libnssutil3.so",
+      "digest": {
+       "algorithm": "md5",
+       "value": "00f2d0c5a56c57073c4d57dd94350d57"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/lib/x86_64-linux-gnu/libsmime3.so",
+      "digest": {
+       "algorithm": "md5",
+       "value": "2e85e8f34a7034ba98988be9627dae52"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/lib/x86_64-linux-gnu/libsoftokn3.chk",
+      "digest": {
+       "algorithm": "md5",
+       "value": "f320eda8711588251799d3c84c24314c"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/lib/x86_64-linux-gnu/libsoftokn3.so",
+      "digest": {
+       "algorithm": "md5",
+       "value": "9194056aaac1c1330c0bc0d6206078f1"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/lib/x86_64-linux-gnu/libssl3.so",
+      "digest": {
+       "algorithm": "md5",
+       "value": "b55a21e06bfd76f744cc6bf7f3c08316"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/doc/libnss3/changelog.Debian.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "6f8d51ce2cbea5a6d461f9511249cbf8"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/doc/libnss3/copyright",
+      "digest": {
+       "algorithm": "md5",
+       "value": "a0a372af040e2050034088026cd65cf2"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/lintian/overrides/libnss3",
+      "digest": {
+       "algorithm": "md5",
+       "value": "67da7a6e29f8912f7961118646d6bf65"
+      },
+      "isConfigFile": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "f70d9ce9f692895f",
+   "name": "libnss3-tools",
+   "version": "2:3.98-1ubuntu0.3",
+   "type": "deb",
+   "foundBy": "dpkg-db-cataloger",
+   "locations": [
+    {
+     "path": "/var/lib/dpkg/info/libnss3-tools.md5sums",
+     "accessPath": "/var/lib/dpkg/info/libnss3-tools.md5sums",
+     "annotations": {
+      "evidence": "supporting"
+     }
+    },
+    {
+     "path": "/var/lib/dpkg/status",
+     "accessPath": "/var/lib/dpkg/status",
+     "annotations": {
+      "evidence": "primary"
+     }
+    }
+   ],
+   "licenses": [],
+   "language": "",
+   "cpes": [
+    {
+     "cpe": "cpe:2.3:a:libnss3-tools:libnss3-tools:2\\:3.98-1ubuntu0.3:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    },
+    {
+     "cpe": "cpe:2.3:a:libnss3-tools:libnss3_tools:2\\:3.98-1ubuntu0.3:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    },
+    {
+     "cpe": "cpe:2.3:a:libnss3_tools:libnss3-tools:2\\:3.98-1ubuntu0.3:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    },
+    {
+     "cpe": "cpe:2.3:a:libnss3_tools:libnss3_tools:2\\:3.98-1ubuntu0.3:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    },
+    {
+     "cpe": "cpe:2.3:a:libnss3:libnss3-tools:2\\:3.98-1ubuntu0.3:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    },
+    {
+     "cpe": "cpe:2.3:a:libnss3:libnss3_tools:2\\:3.98-1ubuntu0.3:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    }
+   ],
+   "purl": "pkg:deb/ubuntu/libnss3-tools@2:3.98-1ubuntu0.3?arch=amd64&distro=ubuntu-24.04&upstream=nss",
+   "metadataType": "dpkg-db-entry",
+   "metadata": {
+    "package": "libnss3-tools",
+    "source": "nss",
+    "version": "2:3.98-1ubuntu0.3",
+    "sourceVersion": "",
+    "architecture": "amd64",
+    "maintainer": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
+    "installedSize": 2142,
+    "depends": [
+     "libc6 (>= 2.34)",
+     "libnspr4 (>= 2:4.34)",
+     "libnss3 (>= 2:3.94)",
+     "zlib1g (>= 1:1.1.4)"
+    ],
+    "files": [
+     {
+      "path": "/usr/bin/certutil",
+      "digest": {
+       "algorithm": "md5",
+       "value": "288b7e6ddcb7e26045dfb57280b78330"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/bin/chktest",
+      "digest": {
+       "algorithm": "md5",
+       "value": "0e6f1e18e2fb5d04d87dc186e6056493"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/bin/cmsutil",
+      "digest": {
+       "algorithm": "md5",
+       "value": "ae58dc949d5916c974d4287a6f3e14f5"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/bin/crlutil",
+      "digest": {
+       "algorithm": "md5",
+       "value": "1f26b5197be871b46ff1b141ec0ce95b"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/bin/derdump",
+      "digest": {
+       "algorithm": "md5",
+       "value": "a721f3056c62177799bc6745a11c5688"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/bin/httpserv",
+      "digest": {
+       "algorithm": "md5",
+       "value": "c72ac427e1f2b321fdd26a4ea451192d"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/bin/modutil",
+      "digest": {
+       "algorithm": "md5",
+       "value": "d661780f054df59d487a6e4e50701e98"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/bin/nss-addbuiltin",
+      "digest": {
+       "algorithm": "md5",
+       "value": "643b8935ffc0be7c313d8b79c3a4f1c5"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/bin/nss-dbtest",
+      "digest": {
+       "algorithm": "md5",
+       "value": "806f96f99d553cb8ff94deb3d3857d29"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/bin/nss-pp",
+      "digest": {
+       "algorithm": "md5",
+       "value": "5bbecc1e1bc9583f9ca7ee7232b6ecdb"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/bin/ocspclnt",
+      "digest": {
+       "algorithm": "md5",
+       "value": "6a71015b86cc67102515ff60c5549e8e"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/bin/p7content",
+      "digest": {
+       "algorithm": "md5",
+       "value": "76b3e3433e609167a5a6334dfdbb23e6"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/bin/p7env",
+      "digest": {
+       "algorithm": "md5",
+       "value": "1851e04176bde3f3b7a1e888e3c669d3"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/bin/p7sign",
+      "digest": {
+       "algorithm": "md5",
+       "value": "76312bbcde64b7968054130408452bc0"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/bin/p7verify",
+      "digest": {
+       "algorithm": "md5",
+       "value": "b37643d5384bb765c82bfa2653962568"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/bin/pk12util",
+      "digest": {
+       "algorithm": "md5",
+       "value": "4c54641b70b0c09e63632eb761927b58"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/bin/pk1sign",
+      "digest": {
+       "algorithm": "md5",
+       "value": "84f836916538692b5a7cf6f56a0e4f3f"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/bin/pwdecrypt",
+      "digest": {
+       "algorithm": "md5",
+       "value": "df7d4c43ebe5ec14390c0d266fc971e6"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/bin/rsaperf",
+      "digest": {
+       "algorithm": "md5",
+       "value": "97082e71ec14e2090c63d3d32899feac"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/bin/selfserv",
+      "digest": {
+       "algorithm": "md5",
+       "value": "1fbeaa7f99a21e4bc8748fc90a209f22"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/bin/shlibsign",
+      "digest": {
+       "algorithm": "md5",
+       "value": "09f4ce604e94af121d336dd9e731bafb"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/bin/signtool",
+      "digest": {
+       "algorithm": "md5",
+       "value": "f9446e374fb473d26c67a082393a63e6"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/bin/signver",
+      "digest": {
+       "algorithm": "md5",
+       "value": "595addb20ebee9b8f9f3eb2aa57ab928"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/bin/ssltap",
+      "digest": {
+       "algorithm": "md5",
+       "value": "37c9cbe27a7acf184ee40d7e62dea240"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/bin/strsclnt",
+      "digest": {
+       "algorithm": "md5",
+       "value": "aea688bc972caa2f2445fb0776756d36"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/bin/symkeyutil",
+      "digest": {
+       "algorithm": "md5",
+       "value": "8545162e73f0ad36614d8ef1079efede"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/bin/tstclnt",
+      "digest": {
+       "algorithm": "md5",
+       "value": "d78dddee8465a5c3596a4eeadb321fef"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/bin/vfychain",
+      "digest": {
+       "algorithm": "md5",
+       "value": "730dea839e6b471a819fd08ecfdad72b"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/bin/vfyserv",
+      "digest": {
+       "algorithm": "md5",
+       "value": "cdc097b4e9c80d748fc88fc60a0a5e5b"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/doc/libnss3-tools/copyright",
+      "digest": {
+       "algorithm": "md5",
+       "value": "a0a372af040e2050034088026cd65cf2"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/certutil.1.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "bdb59385698d8c54c0ddb0a08055aff9"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/cmsutil.1.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "b7f4660ee95307fc1875c1e23de73599"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/crlutil.1.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "e3bb2ab85a0ebd5faa0c7cd23598c309"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/derdump.1.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "b027f951b8277894ae3789dbaba4ab8c"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/modutil.1.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "e8a1be8d4e40bb18fb896f56600246a0"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/nss-pp.1.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "3374fb7f96bcc2024926a6c45315c545"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/pk12util.1.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "4568ac9ca5f6ef8f2a865e724f72ab6e"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/signtool.1.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "9f7554365189822b8396453b5996efe5"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/signver.1.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "3bfe534e5c1680a4385e39a969e89dd5"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/ssltap.1.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "190c702f6a5007477c6f9a46afeea8f6"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/vfychain.1.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "16ecb649afc846e7c348b7cf7f632ce4"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/vfyserv.1.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "08ed0d5135f35ab569e08dd4e33d5055"
+      },
+      "isConfigFile": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "6d20ac2a4163779f",
+   "name": "libsrt1.5-gnutls",
+   "version": "1.5.3-1build2",
+   "type": "deb",
+   "foundBy": "dpkg-db-cataloger",
+   "locations": [
+    {
+     "path": "/var/lib/dpkg/info/libsrt1.5-gnutls:amd64.md5sums",
+     "accessPath": "/var/lib/dpkg/info/libsrt1.5-gnutls:amd64.md5sums",
+     "annotations": {
+      "evidence": "supporting"
+     }
+    },
+    {
+     "path": "/var/lib/dpkg/status",
+     "accessPath": "/var/lib/dpkg/status",
+     "annotations": {
+      "evidence": "primary"
+     }
+    }
+   ],
+   "licenses": [],
+   "language": "",
+   "cpes": [
+    {
+     "cpe": "cpe:2.3:a:libsrt1.5-gnutls:libsrt1.5-gnutls:1.5.3-1build2:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    },
+    {
+     "cpe": "cpe:2.3:a:libsrt1.5-gnutls:libsrt1.5_gnutls:1.5.3-1build2:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    },
+    {
+     "cpe": "cpe:2.3:a:libsrt1.5_gnutls:libsrt1.5-gnutls:1.5.3-1build2:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    },
+    {
+     "cpe": "cpe:2.3:a:libsrt1.5_gnutls:libsrt1.5_gnutls:1.5.3-1build2:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    },
+    {
+     "cpe": "cpe:2.3:a:libsrt1.5:libsrt1.5-gnutls:1.5.3-1build2:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    },
+    {
+     "cpe": "cpe:2.3:a:libsrt1.5:libsrt1.5_gnutls:1.5.3-1build2:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    }
+   ],
+   "purl": "pkg:deb/ubuntu/libsrt1.5-gnutls@1.5.3-1build2?arch=amd64&distro=ubuntu-24.04&upstream=srt",
+   "metadataType": "dpkg-db-entry",
+   "metadata": {
+    "package": "libsrt1.5-gnutls",
+    "source": "srt",
+    "version": "1.5.3-1build2",
+    "sourceVersion": "",
+    "architecture": "amd64",
+    "maintainer": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
+    "installedSize": 820,
+    "depends": [
+     "libc6 (>= 2.38)",
+     "libgcc-s1 (>= 3.3.1)",
+     "libgnutls30 (>= 3.7.0)",
+     "libnettle8",
+     "libstdc++6 (>= 13.1)"
+    ],
+    "files": [
+     {
+      "path": "/usr/lib/x86_64-linux-gnu/libsrt-gnutls.so.1.5.3",
+      "digest": {
+       "algorithm": "md5",
+       "value": "267154645ee422d732770f0b79f5ac2e"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/doc/libsrt1.5-gnutls/changelog.Debian.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "5d52a1b09a30dbbb5b126ef3ffe48acb"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/doc/libsrt1.5-gnutls/copyright",
+      "digest": {
+       "algorithm": "md5",
+       "value": "62d97e3c356377a1957095a911850e2c"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/lintian/overrides/libsrt1.5-gnutls",
+      "digest": {
+       "algorithm": "md5",
+       "value": "f6ed04b95ac346a1649a2fec1dfa4971"
+      },
+      "isConfigFile": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "57b02a3bc56ece1a",
+   "name": "libssh-gcrypt-4",
+   "version": "0.10.6-2ubuntu0.5",
+   "type": "deb",
+   "foundBy": "dpkg-db-cataloger",
+   "locations": [
+    {
+     "path": "/var/lib/dpkg/info/libssh-gcrypt-4:amd64.md5sums",
+     "accessPath": "/var/lib/dpkg/info/libssh-gcrypt-4:amd64.md5sums",
+     "annotations": {
+      "evidence": "supporting"
+     }
+    },
+    {
+     "path": "/var/lib/dpkg/status",
+     "accessPath": "/var/lib/dpkg/status",
+     "annotations": {
+      "evidence": "primary"
+     }
+    }
+   ],
+   "licenses": [],
+   "language": "",
+   "cpes": [
+    {
+     "cpe": "cpe:2.3:a:libssh-gcrypt-4:libssh-gcrypt-4:0.10.6-2ubuntu0.5:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    },
+    {
+     "cpe": "cpe:2.3:a:libssh-gcrypt-4:libssh_gcrypt_4:0.10.6-2ubuntu0.5:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    },
+    {
+     "cpe": "cpe:2.3:a:libssh_gcrypt_4:libssh-gcrypt-4:0.10.6-2ubuntu0.5:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    },
+    {
+     "cpe": "cpe:2.3:a:libssh_gcrypt_4:libssh_gcrypt_4:0.10.6-2ubuntu0.5:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    },
+    {
+     "cpe": "cpe:2.3:a:libssh-gcrypt:libssh-gcrypt-4:0.10.6-2ubuntu0.5:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    },
+    {
+     "cpe": "cpe:2.3:a:libssh-gcrypt:libssh_gcrypt_4:0.10.6-2ubuntu0.5:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    },
+    {
+     "cpe": "cpe:2.3:a:libssh_gcrypt:libssh-gcrypt-4:0.10.6-2ubuntu0.5:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    },
+    {
+     "cpe": "cpe:2.3:a:libssh_gcrypt:libssh_gcrypt_4:0.10.6-2ubuntu0.5:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    },
+    {
+     "cpe": "cpe:2.3:a:libssh:libssh-gcrypt-4:0.10.6-2ubuntu0.5:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    },
+    {
+     "cpe": "cpe:2.3:a:libssh:libssh_gcrypt_4:0.10.6-2ubuntu0.5:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    }
+   ],
+   "purl": "pkg:deb/ubuntu/libssh-gcrypt-4@0.10.6-2ubuntu0.5?arch=amd64&distro=ubuntu-24.04&upstream=libssh",
+   "metadataType": "dpkg-db-entry",
+   "metadata": {
+    "package": "libssh-gcrypt-4",
+    "source": "libssh",
+    "version": "0.10.6-2ubuntu0.5",
+    "sourceVersion": "",
+    "architecture": "amd64",
+    "maintainer": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
+    "installedSize": 613,
+    "depends": [
+     "libc6 (>= 2.33)",
+     "libgcrypt20 (>= 1.10.0)",
+     "libgpg-error0 (>= 1.14)",
+     "libgssapi-krb5-2 (>= 1.17)",
+     "zlib1g (>= 1:1.1.4)"
+    ],
+    "files": [
+     {
+      "path": "/usr/lib/x86_64-linux-gnu/libssh-gcrypt.so.4.9.6",
+      "digest": {
+       "algorithm": "md5",
+       "value": "7fd0ca5a5e870c7a8cfbdc65477b467f"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/doc/libssh-gcrypt-4/changelog.Debian.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "b690958842ea0ca9122ba8840c5b3a57"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/doc/libssh-gcrypt-4/copyright",
+      "digest": {
+       "algorithm": "md5",
+       "value": "6b800f9ac1f1b1a9a84851daa6c392f5"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/lintian/overrides/libssh-gcrypt-4",
+      "digest": {
+       "algorithm": "md5",
+       "value": "342bc04d6f2331038bef7f427bbd40a8"
+      },
+      "isConfigFile": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "3ddf9f7bc16d84eb",
+   "name": "libssl-dev",
+   "version": "3.0.13-0ubuntu3.16",
+   "type": "deb",
+   "foundBy": "dpkg-db-cataloger",
+   "locations": [
+    {
+     "path": "/var/lib/dpkg/info/libssl-dev:amd64.md5sums",
+     "accessPath": "/var/lib/dpkg/info/libssl-dev:amd64.md5sums",
+     "annotations": {
+      "evidence": "supporting"
+     }
+    },
+    {
+     "path": "/var/lib/dpkg/status",
+     "accessPath": "/var/lib/dpkg/status",
+     "annotations": {
+      "evidence": "primary"
+     }
+    }
+   ],
+   "licenses": [],
+   "language": "",
+   "cpes": [
+    {
+     "cpe": "cpe:2.3:a:libssl-dev:libssl-dev:3.0.13-0ubuntu3.16:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    },
+    {
+     "cpe": "cpe:2.3:a:libssl-dev:libssl_dev:3.0.13-0ubuntu3.16:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    },
+    {
+     "cpe": "cpe:2.3:a:libssl_dev:libssl-dev:3.0.13-0ubuntu3.16:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    },
+    {
+     "cpe": "cpe:2.3:a:libssl_dev:libssl_dev:3.0.13-0ubuntu3.16:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    },
+    {
+     "cpe": "cpe:2.3:a:libssl:libssl-dev:3.0.13-0ubuntu3.16:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    },
+    {
+     "cpe": "cpe:2.3:a:libssl:libssl_dev:3.0.13-0ubuntu3.16:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    }
+   ],
+   "purl": "pkg:deb/ubuntu/libssl-dev@3.0.13-0ubuntu3.16?arch=amd64&distro=ubuntu-24.04&upstream=openssl",
+   "metadataType": "dpkg-db-entry",
+   "metadata": {
+    "package": "libssl-dev",
+    "source": "openssl",
+    "version": "3.0.13-0ubuntu3.16",
+    "sourceVersion": "",
+    "architecture": "amd64",
+    "maintainer": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
+    "installedSize": 13009,
+    "depends": [
+     "libssl3t64 (= 3.0.13-0ubuntu3.16)"
+    ],
+    "files": [
+     {
+      "path": "/usr/include/openssl/aes.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "c985bf41b08156ada84e9c536811221a"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/asn1.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "61038d1cb6d92df325a29b10816cd14c"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/asn1_mac.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "049ba473b492a21705705889f369e93c"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/asn1err.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "04d03edca169a614211970e5e9e838da"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/asn1t.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "372ae41e1c05388e39e227c7dec4eedc"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/async.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "39dc2c3808b600e879dafff8b7e83236"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/asyncerr.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "1625426b66a598a22c9bdc4f9b0ad329"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/bio.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "bdea04c07c83dd2d7eaa04a8fc4483c4"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/bioerr.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "9e0841922799208c72e345fe6ba809e0"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/blowfish.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "9a68fccdad0fbdf29159441bc86c8021"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/bn.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "687011d795382b6fe6ee6f97d43bb059"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/bnerr.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "10fe8c7b124007916a473e289abf7c4f"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/buffer.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "999d542304c0cdb3ba41ee72ed3f11c5"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/buffererr.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "fe3de46e6b640be9cf58e0a02d6b5dae"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/camellia.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "409f1c5ed9b326da284fc0eb0dd7fa1f"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/cast.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "ba37d2499c525c3585310a16d8e2e0f5"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/cmac.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "b4c4721c40ea155b2119486b6146b823"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/cmp.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "13d364ec53b19d7774a5f561719c7586"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/cmp_util.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "390e30b924ebc26abb809317245127a5"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/cmperr.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "b0dcd7b8a0c15d5f74e6aa6ba3fb370a"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/cms.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "15fcb4a71b89f66aa9a9069127b2b2b0"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/cmserr.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "24e10b79eefdefeed941d25027c38387"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/comp.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "f422713dc3f3deea9155885339f20e0a"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/comperr.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "0dcec3543c9f68e06d24dd04ca59d4d1"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/conf.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "34326906d21908cfe2b84f5e68ff301c"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/conf_api.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "46dcfab182a3ecb0beb955e076def62e"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/conferr.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "060c3b784144c1c7cbb68541d49c1dc7"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/conftypes.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "5734487f9e1343417e2e0e2073683e2d"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/core.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "dd754f4aa1e12d445650e5f8f250da73"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/core_dispatch.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "82e3b991218f81b8bb23ef15d97778be"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/core_names.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "53e00d360dae9a30886834787eb84ac5"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/core_object.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "225b5484b630a1d4e390c69c27fafe5a"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/crmf.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "1180e3f61bf88ba240315b0a2f208007"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/crmferr.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "6f63cf71eee29165e96ac34d733bff60"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/crypto.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "87be24832dcac0048db871b8f75a3306"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/cryptoerr.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "90f8260d6b37dda996158f6669b4cbb0"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/cryptoerr_legacy.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "dcba9d20fe4a43a94f7d1d733051c160"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/ct.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "25b20355673fd8abcad719751a0d3896"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/cterr.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "63cb56ac003b17c1f3335f51e0fc7814"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/decoder.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "448db8ee47c30f5ce7450c9faf208691"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/decodererr.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "9e16e9f577ff6b412ed4a5014942b296"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/des.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "785842d7ab80ed749ba3ada1568a4c95"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/dh.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "88a442d14ca9071c892826e48c7d90d3"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/dherr.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "a92c79b7e8a1f2d289bedac1c739e64f"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/dsa.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "cc997b3625cafeb63c87e30a0ee7447a"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/dsaerr.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "8b5d6650b7f9f1b1bf6e5aaad21582df"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/dtls1.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "c12ac7522dce03e1501f918a8c6693cc"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/e_os2.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "00dd16e64b9b06a4bdf2d597afa7f1cf"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/ebcdic.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "ec1ff1db0089a5995cdd25d756551e58"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/ec.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "676a5c2b3dc4f54c2eee4c62d8eae551"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/ecdh.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "1c741e0910bcffa3ea6eefffbc938e9b"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/ecdsa.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "1c741e0910bcffa3ea6eefffbc938e9b"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/ecerr.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "1d9cda25ae4bb8c705ddaafba0e4f339"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/encoder.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "0028ae834e9e6a3c2a9fb3d32a25666e"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/encodererr.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "4409fbd5631c2a223945503f64de1f30"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/engine.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "9ffeae30bf53b8c703f37249c1e403ed"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/engineerr.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "2abcde8db60cba251bf6d65ba834d6a1"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/err.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "42a97acb16f8abca2f93b6d4b5e03c05"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/ess.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "9575edeabb0bd91521c0c4301abacc87"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/esserr.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "f7efd65e855df119889ad1d1c333e609"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/evp.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "49c87ba0c23ddc8bc59e490f2746615f"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/evperr.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "75b8d430a0f19b4ccaded587c915f4a5"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/fips_names.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "3b3853872d4444348f142df1cbf83ce5"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/fipskey.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "83c3a99bdbf0467b87a42800fcf26cbd"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/hmac.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "5077631a236931e24f45d6a394e7604c"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/http.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "b3d0e281856dc42d2b0428d5be775b5b"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/httperr.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "cd315bf3e10157d1613c85de7ce7269e"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/idea.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "f82d511f5b00449c826ba1a1fbeee972"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/kdf.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "c2bd31f6ef6236fc5294ff3b57c94e6f"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/kdferr.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "b023887849f60f717ac3bfbcc98c363f"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/lhash.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "ccbad3cd658d04cb3d4d909b25a7d064"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/macros.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "4ec17180f7d943b1430cd9a9cc59fa50"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/md2.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "cf1920b1532f9261745a55a74da3f0ba"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/md4.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "5d08a17e45ac68c5faaf363e13558c49"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/md5.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "ffd64eefdf24968deff36294096b32c3"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/mdc2.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "8a08b0633b953a0deb9187c1e5a41af4"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/modes.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "4d7254b8c0e88f21372dfaf8e30599a1"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/obj_mac.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "4bfd294ea40cc5a655d6d83d2295952f"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/objects.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "46a962a68dff12e99331e3491ed607ab"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/objectserr.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "046e3de39c96f60e9e92c2c6395a0efc"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/ocsp.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "b04093e362296d1030965f9f6ef8db9a"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/ocsperr.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "b63f0a2b2af195923df18c57173db730"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/opensslv.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "83ad2eea954139997eb80d6079804737"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/ossl_typ.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "ae4a94a4f96ff6c88356500f8a867c2c"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/param_build.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "8e455cce2004ca1c480d64f1ca3a6740"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/params.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "feba94464100760e35c7958da3fdf215"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/pem.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "401e680f51461b1c7c0b357749d06d2e"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/pem2.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "3a874f969988c47c8eab3f6a7cffe43b"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/pemerr.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "13f0537aceb9a5965b7f1322e2822fdc"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/pkcs12.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "43ff0f0494d3a289a3af0fa3a8b520a0"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/pkcs12err.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "9c7b3b226ca9f3c3db74166663936206"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/pkcs7.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "46e8617ce3bea388f295a52cffe84e88"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/pkcs7err.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "228bf4585ef0c508c7b2c82d70dfa91b"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/prov_ssl.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "392cf67c058b4120b8f42c8f39a4fabc"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/proverr.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "997c2d25ac490f3e3618af7a07fd4e47"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/provider.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "e006cf0189e8e74ea9d234be73ea6294"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/rand.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "11cd22fa11e09fd1faef6b713326214a"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/randerr.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "20d45cd6eea3e432da013ab8ba08274c"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/rc2.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "bf89bcaece5045d1d3d54a0a805226df"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/rc4.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "f4f8f3f71353839a9e145877a32818fb"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/rc5.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "50d2ab7ad8c4bb1c6b451a8f9130ca75"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/ripemd.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "10ada5f711e4f82e3f5732af87213788"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/rsa.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "0bd2b40b8ae5a2a8c2a1923c19e66bdc"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/rsaerr.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "8e1c4690346a9cd1a26eff8ad4b056e4"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/safestack.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "a1193326d50c61e4292dc8ee4b67e802"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/seed.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "3b5432461eb35c359368c9ec7adc506a"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/self_test.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "8bdf7ecb93371dd9db0ee6bb664d289e"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/sha.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "0e97468e4117920c8137df128f9eb2a1"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/srp.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "bb2ea24c5e927bde8d33ecfc5b9bb469"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/srtp.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "fc4a74304cf2c7dc0a5c41700c0c8636"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/ssl.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "98fd7ba3e6aa5105e578cc0b7623a012"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/ssl2.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "b0189aae2ab8f9ab0f5d60e1b6b5ee2d"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/ssl3.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "57ce1436a594ac75564a17c1a8ad4878"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/sslerr.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "5dc4df16d82f323fbda7514b670ef9b1"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/sslerr_legacy.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "14fb2373c8b33db475f559813f2dce90"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/stack.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "3c2ea3efa0e90a49a8c3d9572f4b508c"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/store.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "5efd5312dec66e7ab532053257a87b7d"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/storeerr.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "05848a977cc4ae30b1321d9f0aefbdad"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/symhacks.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "6c4c3771eda06853f0503e17bc70c8a0"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/tls1.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "ceb38e98351a8af59aeb819d5de3d1e7"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/trace.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "9cdf387a2985e0cfdea44345cbb46808"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/ts.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "3a4710b536536c7af9fd36dd26fb46e6"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/tserr.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "501c21c752bdbe22d834f3dd46a9d988"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/txt_db.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "9214f56d2ffb934ab6f91aacab5bfe06"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/types.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "44f1236065e4ee65cf4cd545c3e12ab9"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/ui.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "3c29f1be79fb2360752d5adc8b4734a4"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/uierr.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "da571d26f83dd13846de32142ba51d2b"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/whrlpool.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "d4a791fad51078658350e8b5ede6d7bc"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/x509.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "de0d5aebdb7d9d50fcdc58bba8530f65"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/x509_vfy.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "a4fba8793e737f7e8b6555d88206f0e1"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/x509err.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "b345c72a2a1cb52ebe3c8bfc8fb73164"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/x509v3.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "85321ad2d5e395c7ecdba2a5fbb53d44"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/openssl/x509v3err.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "b3138c611acac3fab86d8feff78c6e2c"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/x86_64-linux-gnu/openssl/configuration.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "88479187cf01563d71cfd2bfd0aec9ec"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/include/x86_64-linux-gnu/openssl/opensslconf.h",
+      "digest": {
+       "algorithm": "md5",
+       "value": "5ebb969d775b0eb9fd25eaff0defa07f"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/lib/x86_64-linux-gnu/libcrypto.a",
+      "digest": {
+       "algorithm": "md5",
+       "value": "ce5c01b86a289da9b39b6d4a410decbd"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/lib/x86_64-linux-gnu/libssl.a",
+      "digest": {
+       "algorithm": "md5",
+       "value": "083780f18d734a7d55e01bdf9ecc490b"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/lib/x86_64-linux-gnu/pkgconfig/libcrypto.pc",
+      "digest": {
+       "algorithm": "md5",
+       "value": "bf8d1e585a169162677cd51502545dcc"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/lib/x86_64-linux-gnu/pkgconfig/libssl.pc",
+      "digest": {
+       "algorithm": "md5",
+       "value": "c59b5027133786b07740cc107755db7e"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/lib/x86_64-linux-gnu/pkgconfig/openssl.pc",
+      "digest": {
+       "algorithm": "md5",
+       "value": "12700aba952dcc5eba4640172719ab2c"
+      },
+      "isConfigFile": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "137f32a9252a125b",
+   "name": "libssl3t64",
+   "version": "3.0.13-0ubuntu3.16",
+   "type": "deb",
+   "foundBy": "dpkg-db-cataloger",
+   "locations": [
+    {
+     "path": "/var/lib/dpkg/info/libssl3t64:amd64.md5sums",
+     "accessPath": "/var/lib/dpkg/info/libssl3t64:amd64.md5sums",
+     "annotations": {
+      "evidence": "supporting"
+     }
+    },
+    {
+     "path": "/var/lib/dpkg/status",
+     "accessPath": "/var/lib/dpkg/status",
+     "annotations": {
+      "evidence": "primary"
+     }
+    }
+   ],
+   "licenses": [],
+   "language": "",
+   "cpes": [
+    {
+     "cpe": "cpe:2.3:a:libssl3t64:libssl3t64:3.0.13-0ubuntu3.16:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    }
+   ],
+   "purl": "pkg:deb/ubuntu/libssl3t64@3.0.13-0ubuntu3.16?arch=amd64&distro=ubuntu-24.04&upstream=openssl",
+   "metadataType": "dpkg-db-entry",
+   "metadata": {
+    "package": "libssl3t64",
+    "source": "openssl",
+    "version": "3.0.13-0ubuntu3.16",
+    "sourceVersion": "",
+    "architecture": "amd64",
+    "maintainer": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
+    "installedSize": 6615,
+    "provides": [
+     "libssl3 (= 3.0.13-0ubuntu3.16)"
+    ],
+    "depends": [
+     "libc6 (>= 2.38)"
+    ],
+    "files": [
+     {
+      "path": "/usr/lib/x86_64-linux-gnu/engines-3/afalg.so",
+      "digest": {
+       "algorithm": "md5",
+       "value": "7718f5578df752261107561b6ea0294a"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/lib/x86_64-linux-gnu/engines-3/loader_attic.so",
+      "digest": {
+       "algorithm": "md5",
+       "value": "48d3b5e493f2f9d16f51eab6efc6c991"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/lib/x86_64-linux-gnu/engines-3/padlock.so",
+      "digest": {
+       "algorithm": "md5",
+       "value": "2fad27c345b120609e504614fd8f08d0"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/lib/x86_64-linux-gnu/libcrypto.so.3",
+      "digest": {
+       "algorithm": "md5",
+       "value": "db869f2487148fa958e74f7aed3928b9"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/lib/x86_64-linux-gnu/libssl.so.3",
+      "digest": {
+       "algorithm": "md5",
+       "value": "4420b3600e815d1d7632ebd3641e941a"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/lib/x86_64-linux-gnu/ossl-modules/legacy.so",
+      "digest": {
+       "algorithm": "md5",
+       "value": "5dbae86764de8d78dfec8e66a1ec13be"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/doc/libssl3t64/changelog.Debian.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "009da40c3e08db7b3cea734d49c8918f"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/doc/libssl3t64/copyright",
+      "digest": {
+       "algorithm": "md5",
+       "value": "6264b3617e9bd0092102a2ab8db06adb"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/lintian/overrides/libssl3t64",
+      "digest": {
+       "algorithm": "md5",
+       "value": "80ce23cefce104220bf6df5ff24c55af"
+      },
+      "isConfigFile": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "b9295f7f9c3675e8",
+   "name": "openssl",
+   "version": "3.0.13-0ubuntu3.16",
+   "type": "deb",
+   "foundBy": "dpkg-db-cataloger",
+   "locations": [
+    {
+     "path": "/var/lib/dpkg/info/openssl.conffiles",
+     "accessPath": "/var/lib/dpkg/info/openssl.conffiles",
+     "annotations": {
+      "evidence": "supporting"
+     }
+    },
+    {
+     "path": "/var/lib/dpkg/info/openssl.md5sums",
+     "accessPath": "/var/lib/dpkg/info/openssl.md5sums",
+     "annotations": {
+      "evidence": "supporting"
+     }
+    },
+    {
+     "path": "/var/lib/dpkg/status",
+     "accessPath": "/var/lib/dpkg/status",
+     "annotations": {
+      "evidence": "primary"
+     }
+    }
+   ],
+   "licenses": [],
+   "language": "",
+   "cpes": [
+    {
+     "cpe": "cpe:2.3:a:openssl:openssl:3.0.13-0ubuntu3.16:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    }
+   ],
+   "purl": "pkg:deb/ubuntu/openssl@3.0.13-0ubuntu3.16?arch=amd64&distro=ubuntu-24.04",
+   "metadataType": "dpkg-db-entry",
+   "metadata": {
+    "package": "openssl",
+    "source": "",
+    "version": "3.0.13-0ubuntu3.16",
+    "sourceVersion": "",
+    "architecture": "amd64",
+    "maintainer": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
+    "installedSize": 1885,
+    "depends": [
+     "libc6 (>= 2.34)",
+     "libssl3t64 (>= 3.0.9)"
+    ],
+    "files": [
+     {
+      "path": "/etc/ssl/openssl.cnf",
+      "digest": {
+       "algorithm": "md5",
+       "value": "953fe829df1b6f2b1b39c7742ab6d0b8"
+      },
+      "isConfigFile": true
+     },
+     {
+      "path": "/usr/bin/c_rehash",
+      "digest": {
+       "algorithm": "md5",
+       "value": "26d95f36e62abb5c50ae88e7e3ebedd4"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/bin/openssl",
+      "digest": {
+       "algorithm": "md5",
+       "value": "2967c6044fbf7aa78e8d25e8404a78c0"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/lib/ssl/misc/CA.pl",
+      "digest": {
+       "algorithm": "md5",
+       "value": "73c9853e48f9d388cca1e2355ef5cde5"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/lib/ssl/misc/tsget.pl",
+      "digest": {
+       "algorithm": "md5",
+       "value": "aa5a676f77a6f4a486c4f0992ca8e4cd"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/doc/openssl/FAQ.md",
+      "digest": {
+       "algorithm": "md5",
+       "value": "2dcc604a4e6237e8ce44038400733580"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/doc/openssl/HOWTO/certificates.txt.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "facc78c8a52ef3c3fdcd74a147abc611"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/doc/openssl/HOWTO/keys.txt",
+      "digest": {
+       "algorithm": "md5",
+       "value": "e3536a51362f8847d789ef737e409cc1"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/doc/openssl/NEWS.md.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "4764b4d25f019182bb6dd73ad7b0273c"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/doc/openssl/README-ENGINES.md.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "9f4ee56119ee9a939507719bf4ae7c0d"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/doc/openssl/README.Debian",
+      "digest": {
+       "algorithm": "md5",
+       "value": "a4dbb49249e648dd00199156b5533fd3"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/doc/openssl/README.md.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "42169beb46a121fecf27cb618bf7bc2c"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/doc/openssl/README.optimization",
+      "digest": {
+       "algorithm": "md5",
+       "value": "2f3c8587f54a1bd34a1ea62f103b537d"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/doc/openssl/fingerprints.txt",
+      "digest": {
+       "algorithm": "md5",
+       "value": "6d8e042110319a50e409e5d457755c4f"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/lintian/overrides/openssl",
+      "digest": {
+       "algorithm": "md5",
+       "value": "53597829a54ca69c6e803649039214bc"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/CA.pl.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "ad411a9db3cb7469782e03571589a1e7"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-asn1parse.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "6b3121dd998c8b56827728b2ddfaba09"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-ca.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "05c925d97c5cc3606066ff3bb51fae12"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-ciphers.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "b87011d0bb9fc6508037e243c4143ee2"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-cmds.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "429dbee48bdf673b7ddb08fa1d92f89b"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-cmp.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "30403639f956d169b2724b0af7bfb7bb"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-cms.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "1d20c49ba8527e2a687236fcd5080765"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-crl.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "a4d00986e5897423b2361a6ca3d2dd3b"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-crl2pkcs7.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "12faa7c3c7a82d79f2b6718e31852acb"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-dgst.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "3765db8d926114918487f4373c2106f7"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-dhparam.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "0dd0d40adf3c6145ef23de8257ab9cd0"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-dsa.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "54934084a5ddf2dab35f6f68a4ded1ce"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-dsaparam.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "bc70446e50f86f18f1736ab6d37721eb"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-ec.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "566a91f8f77133d7c53f2530c119e77e"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-ecparam.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "23e7701f477e7578d6e6227edb5745b3"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-enc.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "dfe40726f4f94e4659dc5e504ac519fa"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-engine.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "fd4c65d774cb45e620646fc921e40324"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-errstr.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "23c7d20729f9aecbdfd1cd1300a0ca6d"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-fipsinstall.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "4f25751b56cda94ab03df95a2ed090a0"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-format-options.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "54eb166ffbfec221e06a72abe5e0d521"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-gendsa.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "b54357ead02c85da5e3e1c98921a50cd"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-genpkey.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "0764e0830f336edcbe879fdc4d8fc955"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-genrsa.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "85ca58daa7e763771f1364aba21fe701"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-info.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "299c6d1d5fb3f6825c803d45f6f39a63"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-kdf.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "ebedd7f80a2124111a4d29d4d9e4e557"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-list.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "7fe4678a54098495012de3b076eec74d"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-mac.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "8723c19d4ae9f56848db4d909972f2b4"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-namedisplay-options.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "338981d001d96b7842d7f162c01dc6b1"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-nseq.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "c25e5e0932572dfdd24dffb77ee66f50"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-ocsp.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "a76ce17c04507ff76962531cf7840851"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-passphrase-options.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "f678886c26df71751507d9e07dd417f3"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-passwd.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "b136a10b7e862d33dbd333e1081291de"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-pkcs12.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "f6df12fe5c680d18d66859f62b8c9468"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-pkcs7.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "65da77ee9b71d0a11291838086a7f64d"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-pkcs8.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "1cf396b3fea1943fca84615a4cd2badd"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-pkey.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "4bd19224eadcf90ab6414dcefc9239ac"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-pkeyparam.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "6f4dde45fd5912a4dc6fa49526f360e8"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-pkeyutl.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "f25b7a04a844a55ebcf30329ea2da9fa"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-prime.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "42b3b98eeb373ff81ea700d556f3ef68"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-rand.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "62b8b90db7f1a2ad70dbfd3c4d2ee9fb"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-rehash.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "053ef0c50a34167447c191df5e447a7e"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-req.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "78213ba44e0ede96d6c179694aa4a742"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-rsa.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "082565b1ec09c0955ee856aa325f862d"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-rsautl.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "97ec50eedb13697842b7847264afc4b0"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-s_client.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "578343de485ada08598f12d6cf7ad362"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-s_server.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "8724b635575af3acccf815894cd8e482"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-s_time.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "1ec79b759a59581dc8ba0779a43b5f53"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-sess_id.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "6bccc336b9bb6997d2b71ca85208ca12"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-smime.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "a502ea6161bd632d7e31b25966bde4cd"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-speed.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "f4360450c66f71119e80792ce8b52753"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-spkac.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "d6579a4d87480edb9120be867dafc5de"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-srp.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "edae9f8b415bdb3088d3e17526887f83"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-storeutl.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "e74ebe5d5265c57ad4a7d33845c04c26"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-ts.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "508899ff5f6e49e31f80a95561121608"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-verification-options.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "af20c455d637aefa8d395563b9e9451d"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-verify.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "b3ecfd36daeb39388ee7db042d3486ac"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-version.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "9bab5328daeb9760c31a2f38bf266610"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl-x509.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "ab9d98f1cc554d0c76b1ccbd31adda9c"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/openssl.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "56f9529b9e3c8f7e79878cedd272198b"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man1/tsget.1ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "ac406dadb902fac7ab7d1540860045b7"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man5/config.5ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "9310aed8cbc1113fb5ba17784809532f"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man5/fips_config.5ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "76188430eebef83b4e32295a7eb58d47"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man5/x509v3_config.5ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "610d17bc5edf0788f83bc092306f7024"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_ASYM_CIPHER-RSA.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "cade9482ba3c6bfe4ab36904159d0035"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_ASYM_CIPHER-SM2.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "cd1f279bfe1c3e2520ddef5fa7dcd303"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_CIPHER-AES.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "a4e27d86a9fbe3ee6939447ab56ca6f4"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_CIPHER-ARIA.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "35ebd81eed4566c513b68384abe33911"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_CIPHER-BLOWFISH.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "e600859ac4f735f9b14c8d43773e2d01"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_CIPHER-CAMELLIA.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "ac1190ac024b00f5a5c38ea3bdf4b016"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_CIPHER-CAST.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "a45e9bce4182de16f454d01fbbd07d42"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_CIPHER-CHACHA.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "d7eff7e30dc7949be4552411a28c7dcf"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_CIPHER-DES.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "3265baebd04dc40278ba69fe2b852343"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_CIPHER-IDEA.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "b12977a365f62614342a831a43b5b391"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_CIPHER-NULL.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "58382a413911aedf9808c07367487d55"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_CIPHER-RC2.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "99015310e968a18c62f31a69922c8e24"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_CIPHER-RC4.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "e4bc2b7b7f3c85867bfe19ba4e17a5d2"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_CIPHER-RC5.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "fe0ef829795af69e91a099386502c3f8"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_CIPHER-SEED.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "d36aca93538263be11c37f73f48947fe"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_CIPHER-SM4.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "bf877b451162e0d6a006ab1b4885c5f1"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_KDF-HKDF.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "cce8f5b04bf1bc9dbf54a35d877cd124"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_KDF-KB.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "ed95caf119537282c49a6535ec5a0120"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_KDF-KRB5KDF.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "0348471caf77441877adfbf5470f7afa"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_KDF-PBKDF1.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "45515dc67a01a458fcfb27f00488d20f"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_KDF-PBKDF2.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "4dab8c66fdaef1e4371ec498114e7e2c"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_KDF-PKCS12KDF.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "6bb8081b714e2eaae2d3f0a4311cba04"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_KDF-SCRYPT.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "a51b48c97eefd3daf1e99d1fb36427ab"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_KDF-SS.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "228508eddbe958f5e4d7e07126b31f48"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_KDF-SSHKDF.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "727325e56378bbdbd4760de50e2f56ab"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_KDF-TLS13_KDF.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "7ceedcb0aaeb3cfb1c135e7b5d953557"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_KDF-TLS1_PRF.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "fc1d4140be638c1dbeb8d0cc30b76381"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_KDF-X942-ASN1.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "485354bbcb97cde451dfb40c5e245d4c"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_KDF-X942-CONCAT.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "75cf81c50370c805608c8435c8c85c3a"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_KDF-X963.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "724fea094bbfa8f1a76ba702157a1c50"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_KEM-RSA.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "834abd7a5191114e9aa9ed119774c088"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_KEYEXCH-DH.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "e0f90891b27972e8cccc3e1dd11bde54"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_KEYEXCH-ECDH.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "06442f4e930e7b76da2e10a368700336"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_KEYEXCH-X25519.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "057ccffb8fa77e4c5bad48f247a96d22"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_MAC-BLAKE2.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "74f2f974acd00c0e23a09b77a79a2404"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_MAC-CMAC.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "cc0e7ab28eb30e064e6e3d42505e70b5"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_MAC-GMAC.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "6bacf86f2f57fb592684f3865034a653"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_MAC-HMAC.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "e45795279438c76dd795ebc8279a338f"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_MAC-KMAC.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "4d93e5a6bb03a15903980a97dce09415"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_MAC-Poly1305.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "15ccc1f153df8304592d87a1122cdd41"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_MAC-Siphash.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "b0af40d59c44e4a87a6899acbaade175"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_MD-BLAKE2.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "1278452f469bc7b75b5b4017c37fd2da"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_MD-MD2.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "764a7fdb067b23f169d0b7c01d422678"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_MD-MD4.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "f55a85ad1edc2e3dd0e1fc0c8b2184dc"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_MD-MD5-SHA1.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "079bdc32f20c62c46074669570534146"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_MD-MD5.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "c6286f2bb8394f33027c7936130d534e"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_MD-MDC2.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "090fd5b6ab9f360c8096bf0127992d69"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_MD-NULL.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "24323f356a193fbdd582c975219d8329"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_MD-RIPEMD160.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "3fe98ed7aa7d819c0f01004d55d77552"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_MD-SHA1.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "ab69b3413b870049454c7d830b0b4341"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_MD-SHA2.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "ee73e2d4bb878faf4a810a7b7d111e9b"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_MD-SHA3.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "f60b2f1fa7ccb3f7d1afa24aa59526dc"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_MD-SHAKE.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "1a45121daf36a174938e21c82b8a9797"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_MD-SM3.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "e8de79e15c70af6a589d5a7e6cdf1eee"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_MD-WHIRLPOOL.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "06315bc387417898c401e5096410d824"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_MD-common.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "6d1462723d26a57b43c7527fcceeb004"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_PKEY-DH.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "6938cba9fe8fa4cc1b70369787b26907"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_PKEY-DSA.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "ce2571bdb634bf2fe94b3205ef1d9c87"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_PKEY-EC.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "637e12d169f731cf74eb70dd33412b3c"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_PKEY-FFC.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "4e48d4e2a2566a37f30e91f1e7471d2d"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_PKEY-HMAC.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "4ed4accacd2f96abb41894ebb597ac23"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_PKEY-RSA.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "5d8891f56199902c38a4f7b3847a1a55"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_PKEY-SM2.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "9588181eb1bcf1fa009bb5e896a86b10"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_PKEY-X25519.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "7524ce5840dd1c643d4eadf9cf65e4e4"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_RAND-CTR-DRBG.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "fe682859c7915eb84b7b539afe2f1a17"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_RAND-HASH-DRBG.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "1eb338a447fb3df5f2117c93868588a1"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_RAND-HMAC-DRBG.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "8870bb1ff3aa862afd61bcc894be4538"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_RAND-SEED-SRC.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "a4f854babcd0ed94a49a319242397541"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_RAND-TEST-RAND.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "3666e6acca6c50ae14a268fd8494faaf"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_RAND.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "0c67bf394d5e93993a6602538cfb2d88"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_SIGNATURE-DSA.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "db9ab5353609c9bdf8c51b1acaa569d3"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_SIGNATURE-ECDSA.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "62416151f5b6157a2cae53fa13f5d9ee"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_SIGNATURE-ED25519.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "2423b9c17ee6cd778bc008e6305e55ad"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_SIGNATURE-HMAC.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "e874f15f1278fe1584a54dc15e222e31"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/EVP_SIGNATURE-RSA.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "19032d2b6072cacad68337bc93068d00"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/OSSL_PROVIDER-FIPS.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "d2703b98dfc3c3d3ebc13385a03baf6b"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/OSSL_PROVIDER-base.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "55f89af1ff8ba2c221efebda57095c15"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/OSSL_PROVIDER-default.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "7f6586b1a3f8069fa24893af1541fdfb"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/OSSL_PROVIDER-legacy.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "bb0d32fe80baf31739ad6286df15feb5"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/OSSL_PROVIDER-null.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "04a980f03df8b7a0acf4f14e285f79cd"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/RAND.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "bd38dd52bd8a563b1cd7cf58e1a72361"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/RSA-PSS.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "06d250dc007ac87b80b758d3a2d82784"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/X25519.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "3581294c3274bc22c56009f21fdcc856"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/bio.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "d5fac1378bd406ac1cde4ca49544d1f8"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/crypto.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "b4a1d2443863c7902db03d1df0a4c1ea"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/ct.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "d0f17a48222e9ee5d3d14c6da4a04e6a"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/des_modes.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "20c01b93b445c6a8076be3b9118926e7"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/evp.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "01dae0bd01854c0c54a3f30449e4c6ce"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/fips_module.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "d7b672569b5bae9ea44a4aa8a21e08e8"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/life_cycle-cipher.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "d1b75a6b319d6d33ef8cbc5bd3eb1dc8"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/life_cycle-digest.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "449cd373a3dc7c079dfecca57d3bef25"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/life_cycle-kdf.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "121e5bdd1c2fcc5de5ce25912ebf480c"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/life_cycle-mac.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "6ac52f3a091f0c15d01e2a0b2c881780"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/life_cycle-pkey.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "14b8b2dfb794be5fd5b9cac30789c176"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/life_cycle-rand.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "f0d5a7fe8027d7aa37094106bc762d5d"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/migration_guide.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "6e7345b4b4c113211f5b4ffc46b17b14"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/openssl-core.h.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "be66ae0db93ff8c19e1e5fd7a20958f9"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/openssl-core_dispatch.h.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "8b48e243aaf1de7b026eec52bc5b5e13"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/openssl-core_names.h.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "e24c681559965d9671ebb0bbc528948f"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/openssl-env.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "501b2f14d8c1a7c4cd5a125c0fe621ac"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/openssl-glossary.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "3ae1132f46a0fb8d9e3e8916a2c901c7"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/openssl-threads.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "b79ebf7cbb480c2ccc2436acb51fc316"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/openssl_user_macros.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "07ab3e8fcc8e18b8d3cd623ec674222d"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/ossl_store-file.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "03221d0e7647067c2c172e6ca44a580d"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/ossl_store.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "3a1db29a1af812f8516a91137708b3cc"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/passphrase-encoding.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "55fe547aad972afb07d615cc0ed1b997"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/property.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "a231520a80e788e358dd27f70d124b17"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/provider-asym_cipher.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "cc056fb77e4e1160176c453c6b364be9"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/provider-base.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "2e3706812ed25f1aae8d83c9a5b0ed10"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/provider-cipher.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "edb8ef10fb1ea00631819c924ab60266"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/provider-decoder.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "c71ede46411ee8e939d209249afbcb62"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/provider-digest.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "2c10ac40042b598b9467695b605e0722"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/provider-encoder.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "55d07a629ee2cac27f9a87689655765e"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/provider-kdf.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "bcaa64b02c9bbc56fee028049f516b75"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/provider-kem.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "b405730456a47d853ab9e07e01325334"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/provider-keyexch.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "b971c75f9fe3659b0b0bf1c105be0e88"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/provider-keymgmt.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "7ee5b843be6a027fedded3f5d7567bdd"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/provider-mac.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "0366ce1c08033ef510a957d475aa3d4a"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/provider-object.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "f12be895832cadc62e39290051b2c7a4"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/provider-rand.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "222a786feab7224a9d32408db855e241"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/provider-signature.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "6e9c18ba4281054444e405359d51917b"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/provider-storemgmt.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "f3a963ab28a6909353a84af9b43a0b5f"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/provider.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "1626dc76918e64c2d558217c5b1b6e26"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/proxy-certificates.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "6ac19ce1551473241c043dc182dc99af"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/ssl.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "21007559d369147d6204c00123f13338"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/man/man7/x509.7ssl.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "4b68ae0d9d6cb20ee4e66e57ac9c9f30"
+      },
+      "isConfigFile": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "e26d2fbd0d060910",
+   "name": "zlib1g",
+   "version": "1:1.3.dfsg-3.1ubuntu2.3",
+   "type": "deb",
+   "foundBy": "dpkg-db-cataloger",
+   "locations": [
+    {
+     "path": "/var/lib/dpkg/info/zlib1g:amd64.md5sums",
+     "accessPath": "/var/lib/dpkg/info/zlib1g:amd64.md5sums",
+     "annotations": {
+      "evidence": "supporting"
+     }
+    },
+    {
+     "path": "/var/lib/dpkg/status",
+     "accessPath": "/var/lib/dpkg/status",
+     "annotations": {
+      "evidence": "primary"
+     }
+    }
+   ],
+   "licenses": [],
+   "language": "",
+   "cpes": [
+    {
+     "cpe": "cpe:2.3:a:zlib1g:zlib1g:1\\:1.3.dfsg-3.1ubuntu2.3:*:*:*:*:*:*:*",
+     "source": "syft-generated"
+    }
+   ],
+   "purl": "pkg:deb/ubuntu/zlib1g@1:1.3.dfsg-3.1ubuntu2.3?arch=amd64&distro=ubuntu-24.04&upstream=zlib",
+   "metadataType": "dpkg-db-entry",
+   "metadata": {
+    "package": "zlib1g",
+    "source": "zlib",
+    "version": "1:1.3.dfsg-3.1ubuntu2.3",
+    "sourceVersion": "",
+    "architecture": "amd64",
+    "maintainer": "Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>",
+    "installedSize": 163,
+    "provides": [
+     "libz1"
+    ],
+    "depends": [
+     "libc6 (>= 2.14)"
+    ],
+    "files": [
+     {
+      "path": "/usr/lib/x86_64-linux-gnu/libz.so.1.3",
+      "digest": {
+       "algorithm": "md5",
+       "value": "7a4bbdc76991da0f8e7cd5d0bff72230"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/doc/zlib1g/changelog.Debian.gz",
+      "digest": {
+       "algorithm": "md5",
+       "value": "6b796181a9420f5e8f0411b0abf57d6c"
+      },
+      "isConfigFile": false
+     },
+     {
+      "path": "/usr/share/doc/zlib1g/copyright",
+      "digest": {
+       "algorithm": "md5",
+       "value": "d348307d5bf18267bcbada155a715a3e"
+      },
+      "isConfigFile": false
+     }
+    ]
+   }
+  }
+ ],
+ "artifactRelationships": [],
+ "files": [],
+ "source": {
+  "id": "9bd6f19b41dc80b8e406b11c6ebfb87803fb703c30c321b99c023da7e4715785",
+  "name": "/tmp/fakeimg",
+  "version": "",
+  "type": "directory",
+  "metadata": {
+   "userInput": "registry.example.com/billing-api:1.4.2"
+  }
+ },
+ "distro": {
+  "prettyName": "Ubuntu 24.04.5 LTS",
+  "name": "Ubuntu",
+  "id": "ubuntu",
+  "idLike": [
+   "debian"
+  ],
+  "version": "24.04.5 LTS (Noble Numbat)",
+  "versionID": "24.04",
+  "versionCodename": "noble",
+  "homeURL": "https://www.ubuntu.com/",
+  "supportURL": "https://help.ubuntu.com/",
+  "bugReportURL": "https://bugs.launchpad.net/ubuntu/",
+  "privacyPolicyURL": "https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+ },
+ "descriptor": {
+  "name": "syft",
+  "version": "1.18.1"
+ },
+ "schema": {
+  "version": "16.0.18",
+  "url": "https://raw.githubusercontent.com/anchore/syft/main/schema/json/schema-16.0.18.json"
+ }
+}

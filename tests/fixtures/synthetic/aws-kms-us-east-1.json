@@ -1,0 +1,6 @@
+{"pqcinv":"aws-kms","region":"us-east-1","keys":[
+ {"KeyId":"1111-aaaa","KeySpec":"SYMMETRIC_DEFAULT","KeyUsage":"ENCRYPT_DECRYPT","KeyManager":"CUSTOMER","KeyState":"Enabled"},
+ {"KeyId":"2222-bbbb","KeySpec":"ECC_NIST_P256","KeyUsage":"SIGN_VERIFY","KeyManager":"CUSTOMER","KeyState":"Enabled"},
+ {"KeyId":"3333-cccc","KeySpec":"RSA_4096","KeyUsage":"SIGN_VERIFY","KeyManager":"CUSTOMER","KeyState":"PendingDeletion"},
+ {"KeyId":"4444-dddd","KeySpec":"ML_DSA_65","KeyUsage":"SIGN_VERIFY","KeyManager":"CUSTOMER","KeyState":"Enabled"}
+]}

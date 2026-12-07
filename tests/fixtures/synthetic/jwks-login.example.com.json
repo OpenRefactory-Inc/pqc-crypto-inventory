@@ -1,0 +1,32 @@
+{
+ "pqcinv": "jwks",
+ "issuer": "https://login.example.com",
+ "jwks": {
+  "keys": [
+   {
+    "kty": "EC",
+    "crv": "P-256",
+    "alg": "ES256",
+    "use": "sig",
+    "kid": "ec1",
+    "x": "x",
+    "y": "y"
+   },
+   {
+    "kty": "RSA",
+    "alg": "RS256",
+    "use": "sig",
+    "kid": "rsa1",
+    "n": "cMtPN5gDj2PrEgau4sb4_OC0YlbnYpu_jIE996CLGImjfCFAA_U4lHnTbqdIgaN4HlU0SaM2iW75Bd-HZYH9nWZ4avz6-VYvow3J-lNZxDB70UWrVeMvVTY0y4XaYRuK_7V68pVWx9x7q-Ylwk5h_oMz7tFmumGRDZm84kjlN9xDXjeHsfkY65soqLYbzLvX3AoDBpmdnI_b5SJ7XGF7C36cy8R32VQAVVE1lzKCub8vmoiiIX1kn72ug8fCkazMWvDG8zJVMZquyuzNfdXe_IUck5xKLWYOaz3dtbdxR8Y2eiYbghQoP_jC-hZdJu_AqIAEwsuYix0Kx1GafISUkw",
+    "e": "AQAB"
+   },
+   {
+    "kty": "OKP",
+    "crv": "Ed25519",
+    "use": "sig",
+    "kid": "ed1",
+    "x": "x"
+   }
+  ]
+ }
+}

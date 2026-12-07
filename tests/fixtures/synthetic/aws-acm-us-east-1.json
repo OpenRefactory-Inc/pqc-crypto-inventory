@@ -1,0 +1,4 @@
+{"pqcinv":"aws-acm","region":"us-east-1","certificates":[
+ {"CertificateArn":"arn:aws:acm:us-east-1:111122223333:certificate/1","DomainName":"www.example.com","KeyAlgorithm":"EC_prime256v1","NotAfter":"2027-06-01T00:00:00Z"},
+ {"CertificateArn":"arn:aws:acm:us-east-1:111122223333:certificate/2","DomainName":"api.example.com","KeyAlgorithm":"RSA_2048","NotAfter":"2027-03-01T00:00:00Z"}
+]}

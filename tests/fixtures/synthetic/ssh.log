@@ -1,0 +1,10 @@
+#separator \x09
+#set_separator	,
+#empty_field	(empty)
+#unset_field	-
+#path	ssh
+#fields	ts	uid	id.orig_h	id.orig_p	id.resp_h	id.resp_p	version	auth_success	client	server	cipher_alg	mac_alg	kex_alg	host_key_alg
+#types	time	string	addr	port	addr	port	count	bool	string	string	string	string	string	string
+1733500010.1	S1	10.0.1.5	52000	10.0.3.20	22	2	T	SSH-2.0-OpenSSH_9.6	SSH-2.0-OpenSSH_8.2p1	chacha20-poly1305@openssh.com	umac-64-etm@openssh.com	curve25519-sha256	ssh-ed25519
+1733500011.1	S2	10.0.1.5	52001	10.0.3.21	22	2	T	SSH-2.0-OpenSSH_9.9	SSH-2.0-OpenSSH_9.9	aes256-gcm@openssh.com	-	mlkem768x25519-sha256	ssh-ed25519
+1733500012.1	S3	10.0.1.5	52002	10.0.3.22	22	2	T	SSH-2.0-OpenSSH_9.6	SSH-2.0-dropbear	aes128-ctr	hmac-sha1	diffie-hellman-group1-sha1	ssh-rsa

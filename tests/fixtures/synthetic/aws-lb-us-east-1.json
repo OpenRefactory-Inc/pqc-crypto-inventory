@@ -1,0 +1,6 @@
+{"pqcinv":"aws-lb","region":"us-east-1","listeners":[
+ {"LoadBalancerName":"web-alb","ListenerArn":"arn:aws:elasticloadbalancing:us-east-1:111122223333:listener/app/web-alb/1/a","Port":443,"Protocol":"HTTPS","SslPolicy":"ELBSecurityPolicy-TLS13-1-2-2021-06"},
+ {"LoadBalancerName":"old-alb","ListenerArn":"arn:aws:elasticloadbalancing:us-east-1:111122223333:listener/app/old-alb/2/b","Port":443,"Protocol":"HTTPS","SslPolicy":"ELBSecurityPolicy-2016-08"},
+ {"LoadBalancerName":"api-alb","ListenerArn":"arn:aws:elasticloadbalancing:us-east-1:111122223333:listener/app/api-alb/3/c","Port":443,"Protocol":"HTTPS","SslPolicy":"ELBSecurityPolicy-TLS13-1-2-PQ-2025-09"},
+ {"LoadBalancerName":"internal-nlb","ListenerArn":"arn:aws:elasticloadbalancing:us-east-1:111122223333:listener/net/internal-nlb/4/d","Port":80,"Protocol":"TCP"}
+]}

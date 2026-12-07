@@ -1,0 +1,450 @@
+[
+         {
+              "id"           : "engine_problem",
+              "ip"           : "/",
+              "port"         : "443",
+              "severity"     : "WARN",
+              "finding"      : "No engine or GOST support via engine with your /usr/bin/openssl"
+          }
+,         {
+              "id"           : "cmdline_ip-target",
+              "ip"           : "/",
+              "port"         : "443",
+              "severity"     : "WARN",
+              "finding"      : "Target is not a server name: results may be completely wrong, at minimum trust may show false results."
+          }
+,         {
+              "id"           : "DNS_HTTPS_rrecord",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "no resource record found"
+          }
+,         {
+              "id"           : "service",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "HTTP"
+          }
+,         {
+              "id"           : "pre_128cipher",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "No 128 cipher limit bug"
+          }
+,         {
+              "id"           : "SSLv2",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "OK",
+              "finding"      : "not offered"
+          }
+,         {
+              "id"           : "SSLv3",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "OK",
+              "finding"      : "not offered"
+          }
+,         {
+              "id"           : "TLS1",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "not offered"
+          }
+,         {
+              "id"           : "TLS1_1",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "not offered"
+          }
+,         {
+              "id"           : "TLS1_2",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "OK",
+              "finding"      : "offered"
+          }
+,         {
+              "id"           : "TLS1_3",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "OK",
+              "finding"      : "offered with final"
+          }
+,         {
+              "id"           : "QUIC",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "WARN",
+              "finding"      : "not tested due to lack of local OpenSSL support"
+          }
+,         {
+              "id"           : "NPN",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "not offered"
+          }
+,         {
+              "id"           : "ALPN",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "not offered"
+          }
+,         {
+              "id"           : "FS",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "OK",
+              "finding"      : "offered"
+          }
+,         {
+              "id"           : "FS_ciphers",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "TLS_AES_256_GCM_SHA384 TLS_CHACHA20_POLY1305_SHA256 ECDHE-ECDSA-AES256-GCM-SHA384 ECDHE-ECDSA-AES256-SHA384 ECDHE-ECDSA-AES256-SHA ECDHE-ECDSA-CHACHA20-POLY1305 TLS_AES_128_GCM_SHA256 ECDHE-ECDSA-AES128-GCM-SHA256 ECDHE-ECDSA-AES128-SHA256 ECDHE-ECDSA-AES128-SHA"
+          }
+,         {
+              "id"           : "FS_KEMs",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "MEDIUM",
+              "finding"      : "No KEMs offered, no PQ safe key exchange"
+          }
+,         {
+              "id"           : "FS_ECDHE_curves",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "OK",
+              "finding"      : "prime256v1 secp384r1 secp521r1 X25519 X448"
+          }
+,         {
+              "id"           : "DH_groups",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "OK",
+              "finding"      : "ffdhe2048 ffdhe3072 ffdhe4096 ffdhe6144 ffdhe8192"
+          }
+,         {
+              "id"           : "FS_TLS12_sig_algs",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "ECDSA+SHA512 ECDSA+SHA384 ECDSA+SHA256 ECDSA+SHA224"
+          }
+,         {
+              "id"           : "FS_TLS13_sig_algs",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "ECDSA+SHA256"
+          }
+,         {
+              "id"           : "TLS_extensions",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "'max fragment length/#1' 'EC point formats/#11' 'encrypt-then-mac/#22' 'extended main secret/#23' 'session ticket/#35' 'supported versions/#43' 'key share/#51' 'renegotiation info/#65281'"
+          }
+,         {
+              "id"           : "TLS_misses_extension_23",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "Extended main secret extension detected"
+          }
+,         {
+              "id"           : "TLS_session_ticket",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "valid for 7200 seconds only (<daily)"
+          }
+,         {
+              "id"           : "SSL_sessionID_support",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "yes"
+          }
+,         {
+              "id"           : "sessionresumption_ticket",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "supported"
+          }
+,         {
+              "id"           : "sessionresumption_ID",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "supported"
+          }
+,         {
+              "id"           : "early_data",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "OK",
+              "finding"      : "No early data"
+          }
+,         {
+              "id"           : "TLS_timestamp",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "random"
+          }
+,         {
+              "id"           : "certificate_compression",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "none"
+          }
+,         {
+              "id"           : "clientAuth",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "none"
+          }
+,         {
+              "id"           : "cert_numbers",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "1"
+          }
+,         {
+              "id"           : "cert_signatureAlgorithm",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "OK",
+              "finding"      : "ECDSA with SHA256"
+          }
+,         {
+              "id"           : "cert_keySize",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "OK",
+              "finding"      : "EC 256 bits (curve P-256)"
+          }
+,         {
+              "id"           : "cert_keyUsage",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "No server key usage information"
+          }
+,         {
+              "id"           : "cert_extKeyUsage",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "No server extended key usage information"
+          }
+,         {
+              "id"           : "cert_serialNumber",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "094050694F04458BE894E462D015D01814FA19D3"
+          }
+,         {
+              "id"           : "cert_serialNumberLen",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "20"
+          }
+,         {
+              "id"           : "cert_fingerprintSHA1",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "D162CC43B8183CD0233F163D721A5B1C36DE73D5"
+          }
+,         {
+              "id"           : "cert_fingerprintSHA256",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "8E16A9737BC2B8023BA016408A8603155E5ED01B8A6A3351CFCB4E612DEC9056"
+          }
+,         {
+              "id"           : "cert",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "-----BEGIN CERTIFICATE-----\nMIIBgzCCASmgAwIBAgIUCUBQaU8ERYvolORi0BXQGBT6GdMwCgYIKoZIzj0EAwIwFzEVMBMGA1UEAwwMZWMubGFiLmxvY2FsMB4XDTI2MTIwNjIzMjExNloXDTI3MDEwNTIzMjExNlowFzEVMBMGA1UEAwwMZWMubGFiLmxvY2FsMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5VcaaGt/8Px7e98pkijJcvS0jVpKMrj4jyfdYR+0X9PGEQ2IcIo1VD2ITZUbJCWxVC6LGcy2rskjL15Q/A7eEqNTMFEwHQYDVR0OBBYEFCCnARgvVS0TuJr6VPdAjPItSpoHMB8GA1UdIwQYMBaAFCCnARgvVS0TuJr6VPdAjPItSpoHMA8GA1UdEwEB/wQFMAMBAf8wCgYIKoZIzj0EAwIDSAAwRQIhANBa7Thu7Bf5nkBZJkt2qAowyDzUgj0Kcx7nuElg6TdyAiBtDqmkHQ+dDKfdHy97+jJXGgInq1CQIc0+BgAEMkQJvg==\n-----END CERTIFICATE-----"
+          }
+,         {
+              "id"           : "cert_commonName",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "OK",
+              "finding"      : "ec.lab.local"
+          }
+,         {
+              "id"           : "cert_commonName_wo_SNI",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "ec.lab.local"
+          }
+,         {
+              "id"           : "cert_subjectAltName",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "HIGH",
+              "finding"      : "No SAN, browsers are complaining"
+          }
+,         {
+              "id"           : "cert_trust",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "HIGH",
+              "finding"      : "certificate does not match supplied URI"
+          }
+,         {
+              "id"           : "cert_chain_of_trust",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "CRITICAL",
+              "finding"      : "failed (self signed)."
+          }
+,         {
+              "id"           : "cert_certificatePolicies_EV",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "no"
+          }
+,         {
+              "id"           : "cert_expirationStatus",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "HIGH",
+              "finding"      : "expires < 30 days (29)"
+          }
+,         {
+              "id"           : "cert_notBefore",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "2026-12-06 23:21"
+          }
+,         {
+              "id"           : "cert_notAfter",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "HIGH",
+              "finding"      : "2027-01-05 23:21"
+          }
+,         {
+              "id"           : "cert_extlifeSpan",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "OK",
+              "finding"      : "certificate has no extended life time according to browser forum"
+          }
+,         {
+              "id"           : "cert_eTLS",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "not present"
+          }
+,         {
+              "id"           : "cert_crlDistributionPoints",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "--"
+          }
+,         {
+              "id"           : "cert_ocspURL",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "--"
+          }
+,         {
+              "id"           : "cert_revocation",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "HIGH",
+              "finding"      : "Neither CRL nor OCSP URI provided"
+          }
+,         {
+              "id"           : "OCSP_stapling",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "not offered"
+          }
+,         {
+              "id"           : "cert_mustStapleExtension",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "--"
+          }
+,         {
+              "id"           : "DNS_CAArecord",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "not checked IP address scan, no domain to query"
+          }
+,         {
+              "id"           : "certificate_transparency",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "--"
+          }
+,         {
+              "id"           : "certs_countServer",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "1"
+          }
+,         {
+              "id"           : "certs_list_ordering_problem",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "no"
+          }
+,         {
+              "id"           : "cert_caIssuers",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "ec.lab.local"
+          }
+,         {
+              "id"           : "intermediate_cert_badOCSP",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "OK",
+              "finding"      : "intermediate certificate(s) is/are ok"
+          }
+,         {
+              "id"           : "scanTime",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "8443",
+              "severity"     : "INFO",
+              "finding"      : "18"
+          }
+]

@@ -1,0 +1,36 @@
+{
+ "pqcinv": "github-keys",
+ "org": "example-org",
+ "keys": [
+  {
+   "owner": "alice",
+   "kind": "auth",
+   "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFB9sRSpWNW6e8lZSog6JMlkv4gLxHDHwA2s2A/Je3jU",
+   "title": "laptop"
+  },
+  {
+   "owner": "alice",
+   "kind": "signing",
+   "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFB9sRSpWNW6e8lZSog6JMlkv4gLxHDHwA2s2A/Je3jU",
+   "title": "signing"
+  },
+  {
+   "owner": "bob",
+   "kind": "auth",
+   "key": "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBMIqyzeUlnF5d6tOg+U3MiKslWEcal+rKyECFHxjhxcIwfUkVc/5FdCD/2LneVXst0iX2YQ9kJBUoV/5dNHq68c=",
+   "title": "old"
+  },
+  {
+   "owner": "example-org/api",
+   "kind": "deploy",
+   "key": "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQDc+rmNbHk94dfgcEsTtE18FHkJtPFt0suwhXTI0uBW3Al6YtCJ3lQ6ypONF5cL0yLz1JxwnoE/l/Dswhv9rAhh+1LCb7DgxdxFk9rCUwSTUolr7b65EMc0c81Mk0i5xqFqC6CheRZi7wwiIe42YvbbJ4b0J43G4bxt90qmz+qqlgmA53jRDFTrncz0Jxyal3szNKKtRod8da4QgCwTwJojVsAuH2R29Zk8ceABatOV89ZKPz5OsJSKvHSQ9t5j3lxtRqgu0X2ZQ1UDR1ICSN2qUTKAkAxde+2idAfBGXxQZ4wSr84hoI7//apSTntV2HxbjkyUFkJobXcF+QYSGoClgCCAoH83MWqeBcSrWFWNoVNbPyzcqKi3S5Mp1PmgNlpWAJnIeSRw5aLfnYtntgiRNZPd+/Pjg0MmTSuqN3Pcyj+PhpUCnsvRfeg9NtmGk1NJ1kivggfa5xpy0oi0boHzQJk4ENvOFx0HaiQH1/O1cxSy9RT1KmQRCL8tvYb4I28=",
+   "title": "ci"
+  },
+  {
+   "owner": "carol",
+   "kind": "auth",
+   "key": "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBDjjfLkY24I7eYlBU//JEpafItgV6r/nHgE5BMwd5oALo6AmukrhZMS2OIA3oo9DhFZyNUSQvIcTKJ+/zPUacsdUf8rVzbHL6aNOnvkOG5gRkFKozW8Vj/wQj8pCzWntUg==",
+   "title": "new"
+  }
+ ]
+}

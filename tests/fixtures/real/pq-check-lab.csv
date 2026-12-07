@@ -1,0 +1,4 @@
+target,pq_hybrid_accepted,default_group
+127.0.0.1:10443,yes,X25519MLKEM768
+127.0.0.1:11443,yes,X25519MLKEM768
+127.0.0.1:8443,no,X25519

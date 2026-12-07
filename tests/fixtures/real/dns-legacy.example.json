@@ -1,0 +1,10 @@
+{
+  "pqcinv": "dns",
+  "domain": "legacy.example",
+  "dnskey": [
+    "256 3 8 AwEAAdJq3l3wAP6P6ttu9XeD44kl/ihH5CQjnCJgYY3fhzmxUpFaR3hE f6TkYOG3BTEXC5G2RZBOebLtnsLIZjDUYhCP75lzYnvgtjPyrmMzJjm1 nDWPy1zF16Oc/Ww9/T9DeHHw1mkv0/rT2vWuoCeu00MAa3v3XUm4WeDu P4OGQ0xp",
+    "257 3 8 AwEAAar7GNGIRjK7P1FF2zOK4A0qJskz2ko4+Wdjbjwz1lUpsMnlzgG4 Lg4QHAKSywaaisVwhvp/+ZulfE21lgye/HRHJ7JHUYgylabDgkmoyfTv Hkc7G7VDmNrhmSggo37tx2baJ5rF8oikz8ePx4fjJnCIyUZbskk5cGT6 GZmLcv4I5kLqzJpCjt/7I/rptlQyR0LTMoF2f9mBcPiUlGQGIkFzUGTK bo8+LjSazyOL2RmZcwAZAcPXLZvp075H3jeYYfQjZKQjBnTAKu5OR7Sc /4FYLLewdDF0VlsjhnoJvR0UuAEXjNjTJ6UCpOcgVXh7aJaOdIjsA4Gt EW2Gk+J4rbM="
+  ],
+  "https": [],
+  "dkim": []
+}

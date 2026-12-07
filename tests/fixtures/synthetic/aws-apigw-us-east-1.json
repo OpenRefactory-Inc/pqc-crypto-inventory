@@ -1,0 +1,14 @@
+{
+ "pqcinv": "aws-apigw",
+ "region": "us-east-1",
+ "domains": [
+  {
+   "DomainName": "api.example.com",
+   "SecurityPolicy": "TLS_1_2"
+  },
+  {
+   "DomainName": "legacy-api.example.com",
+   "SecurityPolicy": "TLS_1_0"
+  }
+ ]
+}

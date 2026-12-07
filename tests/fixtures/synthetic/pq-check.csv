@@ -1,0 +1,3 @@
+target,pq_hybrid_accepted,default_group
+app.example.com:443,no,X25519
+www.example.com:443,yes,X25519MLKEM768

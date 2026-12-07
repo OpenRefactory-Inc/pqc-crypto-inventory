@@ -1,0 +1,14 @@
+{"pqcinv": "ike", "target": "vpn.lab.example", "port": 500, "version": "IKEv2", "group_id": 1, "group": "DH-768", "result": "rejected", "detail": "NO_PROPOSAL_CHOSEN"}
+{"pqcinv": "ike", "target": "vpn.lab.example", "port": 500, "version": "IKEv2", "group_id": 2, "group": "DH-1024", "result": "accepted", "detail": "server chose the proposal"}
+{"pqcinv": "ike", "target": "vpn.lab.example", "port": 500, "version": "IKEv2", "group_id": 5, "group": "DH-1536", "result": "rejected", "detail": "NO_PROPOSAL_CHOSEN"}
+{"pqcinv": "ike", "target": "vpn.lab.example", "port": 500, "version": "IKEv2", "group_id": 14, "group": "DH-2048", "result": "accepted", "detail": "server wants group 14"}
+{"pqcinv": "ike", "target": "vpn.lab.example", "port": 500, "version": "IKEv2", "group_id": 15, "group": "DH-3072", "result": "rejected", "detail": "NO_PROPOSAL_CHOSEN"}
+{"pqcinv": "ike", "target": "vpn.lab.example", "port": 500, "version": "IKEv2", "group_id": 16, "group": "DH-4096", "result": "rejected", "detail": "NO_PROPOSAL_CHOSEN"}
+{"pqcinv": "ike", "target": "vpn.lab.example", "port": 500, "version": "IKEv2", "group_id": 19, "group": "P-256", "result": "accepted", "detail": "server wants group 19"}
+{"pqcinv": "ike", "target": "vpn.lab.example", "port": 500, "version": "IKEv2", "group_id": 20, "group": "P-384", "result": "accepted", "detail": "server wants group 20"}
+{"pqcinv": "ike", "target": "vpn.lab.example", "port": 500, "version": "IKEv2", "group_id": 21, "group": "P-521", "result": "rejected", "detail": "NO_PROPOSAL_CHOSEN"}
+{"pqcinv": "ike", "target": "vpn.lab.example", "port": 500, "version": "IKEv2", "group_id": 31, "group": "X25519", "result": "rejected", "detail": "NO_PROPOSAL_CHOSEN"}
+{"pqcinv": "ike", "target": "vpn.lab.example", "port": 500, "version": "IKEv2", "group_id": 32, "group": "X448", "result": "rejected", "detail": "NO_PROPOSAL_CHOSEN"}
+{"pqcinv": "ike", "target": "vpn.lab.example", "port": 500, "version": "IKEv2", "group_id": 35, "group": "ML-KEM-512", "result": "rejected", "detail": "NO_PROPOSAL_CHOSEN"}
+{"pqcinv": "ike", "target": "vpn.lab.example", "port": 500, "version": "IKEv2", "group_id": 36, "group": "ML-KEM-768", "result": "rejected", "detail": "NO_PROPOSAL_CHOSEN"}
+{"pqcinv": "ike", "target": "vpn.lab.example", "port": 500, "version": "IKEv2", "group_id": 37, "group": "ML-KEM-1024", "result": "rejected", "detail": "NO_PROPOSAL_CHOSEN"}

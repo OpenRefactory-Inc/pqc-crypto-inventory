@@ -1,0 +1,6360 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:c51289f3-708b-49bc-be56-a4d6cabefe8d",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-07T10:10:41Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqc-crypto-inventory",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "pqcinv:risk-levels",
+        "value": "weak-now, ec256, ec256-sig, quantum-vulnerable, review, pq-ready, ok"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/AES-256",
+      "name": "AES-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "parameterSetIdentifier": "256",
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 5,
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "kms:us-east-1:1111-aaaa",
+            "additionalContext": "key on kms, seen by aws (present)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ok"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Symmetric crypto. Not directly affected."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/DH-1024",
+      "name": "DH-1024",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "parameterSetIdentifier": "1024",
+          "classicalSecurityLevel": 80,
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "10.0.3.22:22",
+            "additionalContext": "key_exchange on ssh, seen by zeek (in_use)"
+          },
+          {
+            "location": "vpn-gw.lab:500",
+            "additionalContext": "key_exchange on ipsec, seen by host-crypto (configured)"
+          },
+          {
+            "location": "vpn.lab.example:500",
+            "additionalContext": "key_exchange on ike, seen by udp-check (supported)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "weak-now"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "1024-bit key is too small today."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/DH-2048",
+      "name": "DH-2048",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "parameterSetIdentifier": "2048",
+          "classicalSecurityLevel": 112,
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "vpn-gw.lab:500",
+            "additionalContext": "key_exchange on ipsec, seen by host-crypto (configured)"
+          },
+          {
+            "location": "vpn.lab.example:500",
+            "additionalContext": "key_exchange on ike, seen by udp-check (supported)"
+          },
+          {
+            "location": "127.0.0.1:8443",
+            "additionalContext": "key_exchange on tls, seen by testssl (supported)"
+          },
+          {
+            "location": "127.0.0.1:9443",
+            "additionalContext": "key_exchange on tls, seen by nmap, testssl (supported)"
+          },
+          {
+            "location": "127.0.0.1:2222",
+            "additionalContext": "key_exchange on ssh, seen by nmap, ssh-audit (supported)"
+          },
+          {
+            "location": "vm:22",
+            "additionalContext": "key_exchange on ssh, seen by host-crypto (configured)"
+          },
+          {
+            "location": "127.0.0.1:10443",
+            "additionalContext": "key_exchange on tls, seen by testssl (supported)"
+          },
+          {
+            "location": "127.0.0.1:11443",
+            "additionalContext": "key_exchange on tls, seen by testssl (supported)"
+          },
+          {
+            "location": "root@dev-laptop ssh client",
+            "additionalContext": "key_exchange on ssh-client, seen by credentials (configured)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/DH-3072",
+      "name": "DH-3072",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "parameterSetIdentifier": "3072",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "127.0.0.1:8443",
+            "additionalContext": "key_exchange on tls, seen by testssl (supported)"
+          },
+          {
+            "location": "127.0.0.1:10443",
+            "additionalContext": "key_exchange on tls, seen by testssl (supported)"
+          },
+          {
+            "location": "127.0.0.1:11443",
+            "additionalContext": "key_exchange on tls, seen by testssl (supported)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/DH-4096",
+      "name": "DH-4096",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "parameterSetIdentifier": "4096",
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "127.0.0.1:8443",
+            "additionalContext": "key_exchange on tls, seen by testssl (supported)"
+          },
+          {
+            "location": "127.0.0.1:2222",
+            "additionalContext": "key_exchange on ssh, seen by nmap, ssh-audit (supported)"
+          },
+          {
+            "location": "vm:22",
+            "additionalContext": "key_exchange on ssh, seen by host-crypto (configured)"
+          },
+          {
+            "location": "root@dev-laptop ssh client",
+            "additionalContext": "key_exchange on ssh-client, seen by credentials (configured)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/DH-6144",
+      "name": "DH-6144",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "parameterSetIdentifier": "6144",
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "127.0.0.1:8443",
+            "additionalContext": "key_exchange on tls, seen by testssl (supported)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/DH-8192",
+      "name": "DH-8192",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "parameterSetIdentifier": "8192",
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "127.0.0.1:8443",
+            "additionalContext": "key_exchange on tls, seen by testssl (supported)"
+          },
+          {
+            "location": "127.0.0.1:2222",
+            "additionalContext": "key_exchange on ssh, seen by nmap, ssh-audit (supported)"
+          },
+          {
+            "location": "vm:22",
+            "additionalContext": "key_exchange on ssh, seen by host-crypto (configured)"
+          },
+          {
+            "location": "root@dev-laptop ssh client",
+            "additionalContext": "key_exchange on ssh-client, seen by credentials (configured)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/DH-GEX",
+      "name": "DH-GEX",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "127.0.0.1:2222",
+            "additionalContext": "key_exchange on ssh, seen by nmap, ssh-audit (supported)"
+          },
+          {
+            "location": "vm:22",
+            "additionalContext": "key_exchange on ssh, seen by host-crypto (configured)"
+          },
+          {
+            "location": "root@dev-laptop ssh client",
+            "additionalContext": "key_exchange on ssh-client, seen by credentials (configured)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ok"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Classical fallback. Post-quantum key exchange is offered here too, and up-to-date software picks it first; the fallback is for older software. Remove it once that is upgraded."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ECDSA_P-256",
+      "name": "ECDSA P-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "curve": "P-256",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ]
+        },
+        "oid": "1.2.840.10045.3.1.7"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "127.0.0.1:8443",
+            "additionalContext": "certificate on tls, seen by nmap, testssl (supported)"
+          },
+          {
+            "location": "Acme SSO",
+            "additionalContext": "signature on vendor, seen by vendor (reported)"
+          },
+          {
+            "location": "lab.example",
+            "additionalContext": "signature on dns, seen by dns (in_use)"
+          },
+          {
+            "location": "127.0.0.1:2222",
+            "additionalContext": "signature on ssh, seen by nmap, ssh-audit (supported)"
+          },
+          {
+            "location": "CN=backup.vendor.example",
+            "additionalContext": "certificate on tls, seen by zeek (in_use)"
+          },
+          {
+            "location": "github:bob SHA256:XW2Pf9wAmrF0",
+            "additionalContext": "signature on github, seen by github (present)"
+          },
+          {
+            "location": "http://www.okta.example/exk1example",
+            "additionalContext": "certificate on saml, seen by saml (in_use)"
+          },
+          {
+            "location": "https://login.example.com",
+            "additionalContext": "signature on sso, seen by jwks (in_use)"
+          },
+          {
+            "location": "kms:us-east-1:2222-bbbb",
+            "additionalContext": "key on kms, seen by aws (present)"
+          },
+          {
+            "location": "pca:us-east-1:11111111-2222-3333-4444-555555555555",
+            "additionalContext": "certificate on private-ca, seen by aws (present)"
+          },
+          {
+            "location": "root@dev-laptop SHA256:XW2Pf9wAmrF0",
+            "additionalContext": "signature on ssh-user-key, seen by credentials (in_use)"
+          },
+          {
+            "location": "vm:22",
+            "additionalContext": "signature on ssh, seen by host-crypto (present)"
+          },
+          {
+            "location": "www.example.com",
+            "additionalContext": "certificate on acm, seen by aws (present)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ec256-sig"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "256-bit elliptic curve signature or key. Not quantum-safe and under suspicion since Dec 2026, but recorded traffic isn't at risk from it. Plan the change."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ECDSA_P-384",
+      "name": "ECDSA P-384",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "curve": "P-384",
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ]
+        },
+        "oid": "1.3.132.0.34"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "vm:22",
+            "additionalContext": "signature on ssh, seen by host-crypto (configured)"
+          },
+          {
+            "location": "127.0.0.1:10443",
+            "additionalContext": "certificate on tls, seen by nmap, testssl (supported)"
+          },
+          {
+            "location": "github:carol SHA256:eUoAaPumIORv",
+            "additionalContext": "signature on github, seen by github (present)"
+          },
+          {
+            "location": "rds:us-east-1:analytics",
+            "additionalContext": "certificate on rds, seen by aws (configured)"
+          },
+          {
+            "location": "root@dev-laptop SHA256:eUoAaPumIORv",
+            "additionalContext": "signature on ssh-user-key, seen by credentials (present)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ECDSA_P-521",
+      "name": "ECDSA P-521",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "curve": "P-521",
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ]
+        },
+        "oid": "1.3.132.0.35"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "vm:22",
+            "additionalContext": "signature on ssh, seen by host-crypto (configured)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ECDSA_with_SHA-256",
+      "name": "ECDSA with SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ]
+        },
+        "oid": "1.2.840.10045.4.3.2"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "127.0.0.1:8443",
+            "additionalContext": "signature on tls, seen by nmap, testssl (supported)"
+          },
+          {
+            "location": "CN=backup.vendor.example",
+            "additionalContext": "signature on tls, seen by zeek (in_use)"
+          },
+          {
+            "location": "http://www.okta.example/exk1example",
+            "additionalContext": "signature on saml, seen by saml (in_use)"
+          },
+          {
+            "location": "pca:us-east-1:11111111-2222-3333-4444-555555555555",
+            "additionalContext": "signature on private-ca, seen by aws (present)"
+          },
+          {
+            "location": "127.0.0.1:10443",
+            "additionalContext": "signature on tls, seen by nmap, testssl (supported)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/Ed25519",
+      "name": "Ed25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "curve": "Ed25519",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ]
+        },
+        "oid": "1.3.101.112"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "10.0.3.20:22",
+            "additionalContext": "signature on ssh, seen by zeek (in_use)"
+          },
+          {
+            "location": "10.0.3.21:22",
+            "additionalContext": "signature on ssh, seen by zeek (in_use)"
+          },
+          {
+            "location": "127.0.0.1:2222",
+            "additionalContext": "signature on ssh, seen by nmap, ssh-audit (supported)"
+          },
+          {
+            "location": "ec2-key:us-east-1:bastion",
+            "additionalContext": "signature on ec2, seen by aws (present)"
+          },
+          {
+            "location": "ed._domainkey.lab.example",
+            "additionalContext": "signature on email, seen by dns (in_use)"
+          },
+          {
+            "location": "github:alice SHA256:JvYyucPr9hQX",
+            "additionalContext": "signature on github, seen by github (present)"
+          },
+          {
+            "location": "https://login.example.com",
+            "additionalContext": "signature on sso, seen by jwks (in_use)"
+          },
+          {
+            "location": "root@dev-laptop SHA256:JvYyucPr9hQX",
+            "additionalContext": "signature on ssh-user-key, seen by credentials (in_use)"
+          },
+          {
+            "location": "root@dev-laptop git signing",
+            "additionalContext": "signature on git-signing, seen by credentials (configured)"
+          },
+          {
+            "location": "root@dev-laptop gpg E6DD97DD94E5E179",
+            "additionalContext": "key on gpg, seen by credentials (present)"
+          },
+          {
+            "location": "vm:22",
+            "additionalContext": "signature on ssh, seen by host-crypto (present)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ec256-sig"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "256-bit elliptic curve signature or key. Not quantum-safe and under suspicion since Dec 2026, but recorded traffic isn't at risk from it. Plan the change."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ML-DSA-65",
+      "name": "ML-DSA-65",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "65",
+          "nistQuantumSecurityLevel": 3,
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ]
+        },
+        "oid": "2.16.840.1.101.3.4.3.18"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "127.0.0.1:11443",
+            "additionalContext": "certificate on tls, seen by testssl (supported)"
+          },
+          {
+            "location": "127.0.0.1:11443",
+            "additionalContext": "signature on tls, seen by testssl (supported)"
+          },
+          {
+            "location": "kms:us-east-1:4444-dddd",
+            "additionalContext": "key on kms, seen by aws (present)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "pq-ready"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Post-quantum or hybrid post-quantum."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/P-256",
+      "name": "P-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "curve": "P-256",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ]
+        },
+        "oid": "1.2.840.10045.3.1.7"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "vm",
+            "additionalContext": "key_exchange on tls, seen by host-crypto (configured)"
+          },
+          {
+            "location": "vpn-gw.lab:500",
+            "additionalContext": "key_exchange on ipsec, seen by host-crypto (configured)"
+          },
+          {
+            "location": "vpn.lab.example:500",
+            "additionalContext": "key_exchange on ike, seen by udp-check (supported)"
+          },
+          {
+            "location": "127.0.0.1:8443",
+            "additionalContext": "key_exchange on tls, seen by nmap, testssl (supported)"
+          },
+          {
+            "location": "127.0.0.1:9443",
+            "additionalContext": "key_exchange on tls, seen by nmap, testssl (supported)"
+          },
+          {
+            "location": "backup.vendor.example:443",
+            "additionalContext": "key_exchange on tls, seen by zeek (in_use)"
+          },
+          {
+            "location": "127.0.0.1:2222",
+            "additionalContext": "key_exchange on ssh, seen by nmap, ssh-audit (supported)"
+          },
+          {
+            "location": "vm:22",
+            "additionalContext": "key_exchange on ssh, seen by host-crypto (configured)"
+          },
+          {
+            "location": "127.0.0.1:10443",
+            "additionalContext": "key_exchange on tls, seen by nmap, testssl (supported)"
+          },
+          {
+            "location": "127.0.0.1:11443",
+            "additionalContext": "key_exchange on tls, seen by testssl (supported)"
+          },
+          {
+            "location": "root@dev-laptop ssh client",
+            "additionalContext": "key_exchange on ssh-client, seen by credentials (configured)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ec256"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "256-bit elliptic curve key exchange. Not quantum-safe: traffic recorded today could be read later. Under suspicion since Dec 2026."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/P-384",
+      "name": "P-384",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "curve": "P-384",
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ]
+        },
+        "oid": "1.3.132.0.34"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "vpn-gw.lab:500",
+            "additionalContext": "key_exchange on ipsec, seen by host-crypto (configured)"
+          },
+          {
+            "location": "vpn.lab.example:500",
+            "additionalContext": "key_exchange on ike, seen by udp-check (supported)"
+          },
+          {
+            "location": "127.0.0.1:8443",
+            "additionalContext": "key_exchange on tls, seen by testssl (supported)"
+          },
+          {
+            "location": "127.0.0.1:9443",
+            "additionalContext": "key_exchange on tls, seen by testssl (supported)"
+          },
+          {
+            "location": "127.0.0.1:2222",
+            "additionalContext": "key_exchange on ssh, seen by nmap, ssh-audit (supported)"
+          },
+          {
+            "location": "vm:22",
+            "additionalContext": "key_exchange on ssh, seen by host-crypto (configured)"
+          },
+          {
+            "location": "127.0.0.1:10443",
+            "additionalContext": "key_exchange on tls, seen by testssl (supported)"
+          },
+          {
+            "location": "VPNCo Gateway",
+            "additionalContext": "key_exchange on vendor, seen by vendor (reported)"
+          },
+          {
+            "location": "127.0.0.1:11443",
+            "additionalContext": "key_exchange on tls, seen by testssl (supported)"
+          },
+          {
+            "location": "root@dev-laptop ssh client",
+            "additionalContext": "key_exchange on ssh-client, seen by credentials (configured)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/P-521",
+      "name": "P-521",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "curve": "P-521",
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ]
+        },
+        "oid": "1.3.132.0.35"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "127.0.0.1:8443",
+            "additionalContext": "key_exchange on tls, seen by testssl (supported)"
+          },
+          {
+            "location": "127.0.0.1:9443",
+            "additionalContext": "key_exchange on tls, seen by testssl (supported)"
+          },
+          {
+            "location": "127.0.0.1:2222",
+            "additionalContext": "key_exchange on ssh, seen by nmap, ssh-audit (supported)"
+          },
+          {
+            "location": "vm:22",
+            "additionalContext": "key_exchange on ssh, seen by host-crypto (configured)"
+          },
+          {
+            "location": "127.0.0.1:10443",
+            "additionalContext": "key_exchange on tls, seen by testssl (supported)"
+          },
+          {
+            "location": "127.0.0.1:11443",
+            "additionalContext": "key_exchange on tls, seen by testssl (supported)"
+          },
+          {
+            "location": "root@dev-laptop ssh client",
+            "additionalContext": "key_exchange on ssh-client, seen by credentials (configured)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/RSA",
+      "name": "RSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ]
+        },
+        "oid": "1.2.840.113549.1.1.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "vm:22",
+            "additionalContext": "signature on ssh, seen by host-crypto (configured)"
+          },
+          {
+            "location": "ec2-key:us-east-1:deploy-2019",
+            "additionalContext": "signature on ec2, seen by aws (present)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/RSA-1024",
+      "name": "RSA-1024",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "1024",
+          "classicalSecurityLevel": 80,
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ]
+        },
+        "oid": "1.2.840.113549.1.1.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "CN=legacy-printer.example.com",
+            "additionalContext": "certificate on tls, seen by zeek (in_use)"
+          },
+          {
+            "location": "google._domainkey.lab.example",
+            "additionalContext": "signature on email, seen by dns (in_use)"
+          },
+          {
+            "location": "legacy.example",
+            "additionalContext": "signature on dns, seen by dns (in_use)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "weak-now"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "1024-bit key is too small today."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/RSA-2048",
+      "name": "RSA-2048",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "2048",
+          "classicalSecurityLevel": 112,
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ]
+        },
+        "oid": "1.2.840.113549.1.1.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "legacy.example",
+            "additionalContext": "signature on dns, seen by dns (in_use)"
+          },
+          {
+            "location": "127.0.0.1:9443",
+            "additionalContext": "certificate on tls, seen by nmap, testssl (supported)"
+          },
+          {
+            "location": "http://www.okta.example/exk1example",
+            "additionalContext": "certificate on saml, seen by saml (in_use)"
+          },
+          {
+            "location": "https://login.example.com",
+            "additionalContext": "signature on sso, seen by jwks (in_use)"
+          },
+          {
+            "location": "api.example.com",
+            "additionalContext": "certificate on acm, seen by aws (present)"
+          },
+          {
+            "location": "rds:us-east-1:orders-db",
+            "additionalContext": "certificate on rds, seen by aws (configured)"
+          },
+          {
+            "location": "selector1._domainkey.lab.example",
+            "additionalContext": "signature on email, seen by dns (in_use)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/RSA-3072",
+      "name": "RSA-3072",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "3072",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ]
+        },
+        "oid": "1.2.840.113549.1.1.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "vm:22",
+            "additionalContext": "signature on ssh, seen by host-crypto (present)"
+          },
+          {
+            "location": "VPNCo Gateway",
+            "additionalContext": "signature on vendor, seen by vendor (reported)"
+          },
+          {
+            "location": "github:example-org/api SHA256:8sdud5//nUPy",
+            "additionalContext": "signature on github, seen by github (present)"
+          },
+          {
+            "location": "root@dev-laptop SHA256:8sdud5//nUPy",
+            "additionalContext": "signature on ssh-user-key, seen by credentials (present)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/RSA-4096",
+      "name": "RSA-4096",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "4096",
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ]
+        },
+        "oid": "1.2.840.113549.1.1.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "root@dev-laptop gpg 5BA459F63F4FDA3E",
+            "additionalContext": "key on gpg, seen by credentials (present)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/RSA_key_transport_2048",
+      "name": "RSA key transport (2048)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "parameterSetIdentifier": "2048",
+          "classicalSecurityLevel": 112,
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ]
+        },
+        "oid": "1.2.840.113549.1.1.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "127.0.0.1:9443",
+            "additionalContext": "key_exchange on tls, seen by nmap (supported)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "RSA key transport: no forward secrecy, not quantum-safe."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/RSA_with_SHA-1",
+      "name": "RSA with SHA-1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ]
+        },
+        "oid": "1.2.840.113549.1.1.5"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "10.0.3.22:22",
+            "additionalContext": "signature on ssh, seen by zeek (in_use)"
+          },
+          {
+            "location": "CN=legacy-printer.example.com",
+            "additionalContext": "signature on tls, seen by zeek (in_use)"
+          },
+          {
+            "location": "old.example",
+            "additionalContext": "signature on dns, seen by dns (in_use)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "weak-now"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Uses SHA-1 or MD5 for signatures."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/RSA_with_SHA-256",
+      "name": "RSA with SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ]
+        },
+        "oid": "1.2.840.113549.1.1.11"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "127.0.0.1:9443",
+            "additionalContext": "signature on tls, seen by nmap, testssl (supported)"
+          },
+          {
+            "location": "http://www.okta.example/exk1example",
+            "additionalContext": "signature on saml, seen by saml (in_use)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/X25519",
+      "name": "X25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "curve": "Curve25519",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ]
+        },
+        "oid": "1.3.101.110"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "vm",
+            "additionalContext": "key_exchange on tls, seen by host-crypto (configured)"
+          },
+          {
+            "location": "10.0.3.20:22",
+            "additionalContext": "key_exchange on ssh, seen by zeek (in_use)"
+          },
+          {
+            "location": "127.0.0.1:8443",
+            "additionalContext": "key_exchange on tls, seen by nmap, openssl, testssl (supported)"
+          },
+          {
+            "location": "127.0.0.1:9443",
+            "additionalContext": "key_exchange on tls, seen by testssl (supported)"
+          },
+          {
+            "location": "Acme SSO",
+            "additionalContext": "key_exchange on vendor, seen by vendor (reported)"
+          },
+          {
+            "location": "app.example.com:443",
+            "additionalContext": "key_exchange on tls, seen by openssl, zeek (in_use)"
+          },
+          {
+            "location": "lab.example",
+            "additionalContext": "key_exchange on dns, seen by dns (configured)"
+          },
+          {
+            "location": "root@dev-laptop gpg 554B517C954D6E53",
+            "additionalContext": "key on gpg, seen by credentials (present)"
+          },
+          {
+            "location": "vpn-gw.lab/wg:wg0",
+            "additionalContext": "key_exchange on wireguard, seen by host-crypto (configured)"
+          },
+          {
+            "location": "127.0.0.1:2222",
+            "additionalContext": "key_exchange on ssh, seen by nmap, ssh-audit (supported)"
+          },
+          {
+            "location": "vm:22",
+            "additionalContext": "key_exchange on ssh, seen by host-crypto (configured)"
+          },
+          {
+            "location": "127.0.0.1:10443",
+            "additionalContext": "key_exchange on tls, seen by testssl (supported)"
+          },
+          {
+            "location": "127.0.0.1:11443",
+            "additionalContext": "key_exchange on tls, seen by testssl (supported)"
+          },
+          {
+            "location": "root@dev-laptop ssh client",
+            "additionalContext": "key_exchange on ssh-client, seen by credentials (configured)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ec256"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "256-bit elliptic curve key exchange. Not quantum-safe: traffic recorded today could be read later. Under suspicion since Dec 2026."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/X25519MLKEM768",
+      "name": "X25519MLKEM768",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "parameterSetIdentifier": "768",
+          "nistQuantumSecurityLevel": 3,
+          "cryptoFunctions": [
+            "keygen",
+            "encapsulate",
+            "decapsulate"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "127.0.0.1:10443",
+            "additionalContext": "key_exchange on tls, seen by openssl, testssl (supported)"
+          },
+          {
+            "location": "VPNCo Gateway",
+            "additionalContext": "key_exchange on vendor, seen by vendor (reported)"
+          },
+          {
+            "location": "www.example.com:443",
+            "additionalContext": "key_exchange on tls, seen by openssl, zeek (in_use)"
+          },
+          {
+            "location": "127.0.0.1:11443",
+            "additionalContext": "key_exchange on tls, seen by openssl, testssl (supported)"
+          },
+          {
+            "location": "old-zeek.example.com:443",
+            "additionalContext": "key_exchange on tls, seen by zeek (in_use)"
+          }
+        ]
+      },
+      "description": "Hybrid key exchange: X25519 + ML-KEM-768",
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "pq-ready"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Post-quantum or hybrid post-quantum."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/X448",
+      "name": "X448",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "curve": "Curve448",
+          "classicalSecurityLevel": 224,
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ]
+        },
+        "oid": "1.3.101.111"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "127.0.0.1:8443",
+            "additionalContext": "key_exchange on tls, seen by testssl (supported)"
+          },
+          {
+            "location": "127.0.0.1:9443",
+            "additionalContext": "key_exchange on tls, seen by testssl (supported)"
+          },
+          {
+            "location": "127.0.0.1:10443",
+            "additionalContext": "key_exchange on tls, seen by testssl (supported)"
+          },
+          {
+            "location": "127.0.0.1:11443",
+            "additionalContext": "key_exchange on tls, seen by testssl (supported)"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/mlkem768x25519_hybrid_PQ",
+      "name": "mlkem768x25519 (hybrid PQ)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "parameterSetIdentifier": "768",
+          "nistQuantumSecurityLevel": 3,
+          "cryptoFunctions": [
+            "keygen",
+            "encapsulate",
+            "decapsulate"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "10.0.3.21:22",
+            "additionalContext": "key_exchange on ssh, seen by zeek (in_use)"
+          }
+        ]
+      },
+      "description": "Hybrid key exchange: X25519 + ML-KEM-768 (SSH)",
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "pq-ready"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Post-quantum or hybrid post-quantum."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/sntrup761x25519_hybrid_PQ",
+      "name": "sntrup761x25519 (hybrid PQ)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "parameterSetIdentifier": "sntrup761",
+          "cryptoFunctions": [
+            "keygen",
+            "encapsulate",
+            "decapsulate"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "127.0.0.1:2222",
+            "additionalContext": "key_exchange on ssh, seen by nmap, ssh-audit (supported)"
+          },
+          {
+            "location": "vm:22",
+            "additionalContext": "key_exchange on ssh, seen by host-crypto (configured)"
+          },
+          {
+            "location": "root@dev-laptop ssh client",
+            "additionalContext": "key_exchange on ssh-client, seen by credentials (configured)"
+          }
+        ]
+      },
+      "description": "Hybrid key exchange: X25519 + Streamlined NTRU Prime 761 (SSH)",
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "pq-ready"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Hybrid post-quantum, but not a NIST standard. Prefer ML-KEM when available."
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/127.0.0.1:10443/CN_pq.lab.local",
+      "name": "CN=pq.lab.local",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/key/127.0.0.1:10443_certificate_CN_pq.lab.local",
+          "subjectName": "CN=pq.lab.local",
+          "issuerName": "CN=pq.lab.local",
+          "notValidBefore": "2026-12-06T23:39:31Z",
+          "notValidAfter": "2027-01-05T23:39:31Z",
+          "signatureAlgorithmRef": "crypto/algorithm/ECDSA_with_SHA-256"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "127.0.0.1:10443"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "nmap, testssl"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/127.0.0.1:11443/CN_mldsa.lab.local",
+      "name": "CN=mldsa.lab.local",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/key/127.0.0.1:11443_certificate_CN_mldsa.lab.local",
+          "subjectName": "CN=mldsa.lab.local",
+          "issuerName": "CN=mldsa.lab.local",
+          "notValidBefore": "2026-12-06T23:39:00Z",
+          "notValidAfter": "2027-01-05T23:39:00Z",
+          "signatureAlgorithmRef": "crypto/algorithm/ML-DSA-65"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "pq-ready"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Post-quantum or hybrid post-quantum."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "127.0.0.1:11443"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "testssl"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/127.0.0.1:8443/CN_ec.lab.local",
+      "name": "CN=ec.lab.local",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/key/127.0.0.1:8443_certificate_CN_ec.lab.local",
+          "subjectName": "CN=ec.lab.local",
+          "issuerName": "CN=ec.lab.local",
+          "notValidBefore": "2026-12-06T23:21:16Z",
+          "notValidAfter": "2027-01-05T23:21:16Z",
+          "signatureAlgorithmRef": "crypto/algorithm/ECDSA_with_SHA-256"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ec256-sig"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "256-bit elliptic curve signature or key. Not quantum-safe and under suspicion since Dec 2026, but recorded traffic isn't at risk from it. Plan the change."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "127.0.0.1:8443"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "nmap, testssl"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/127.0.0.1:9443/CN_rsa.lab.local",
+      "name": "CN=rsa.lab.local",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/key/127.0.0.1:9443_certificate_CN_rsa.lab.local",
+          "subjectName": "CN=rsa.lab.local",
+          "issuerName": "CN=rsa.lab.local",
+          "notValidBefore": "2026-12-06T23:21:16Z",
+          "notValidAfter": "2027-01-05T23:21:16Z",
+          "signatureAlgorithmRef": "crypto/algorithm/RSA_with_SHA-256"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "127.0.0.1:9443"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "nmap, testssl"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/CN_backup.vendor.example/CN_backup.vendor.example",
+      "name": "CN=backup.vendor.example",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/key/CN_backup.vendor.example_certificate_CN_backup.vendor.example",
+          "subjectName": "CN=backup.vendor.example",
+          "issuerName": "CN=Example CA",
+          "signatureAlgorithmRef": "crypto/algorithm/ECDSA_with_SHA-256"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ec256-sig"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "256-bit elliptic curve signature or key. Not quantum-safe and under suspicion since Dec 2026, but recorded traffic isn't at risk from it. Plan the change."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "CN=backup.vendor.example"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "zeek"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/CN_legacy-printer.example.com/CN_legacy-printer.example.com",
+      "name": "CN=legacy-printer.example.com",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/key/CN_legacy-printer.example.com_certificate_CN_legacy-printer.example.com",
+          "subjectName": "CN=legacy-printer.example.com",
+          "issuerName": "CN=legacy-printer.example.com",
+          "signatureAlgorithmRef": "crypto/algorithm/RSA_with_SHA-1"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "weak-now"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "1024-bit key is too small today."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "CN=legacy-printer.example.com"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "zeek"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/api.example.com/CN_api.example.com",
+      "name": "CN=api.example.com",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/key/api.example.com_certificate_CN_api.example.com",
+          "subjectName": "CN=api.example.com",
+          "notValidAfter": "2027-03-01T00:00:00Z"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "api.example.com"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "aws"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/http:_www.okta.example_exk1example/CN_accounts.idp.example",
+      "name": "CN=accounts.idp.example",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/key/http:_www.okta.example_exk1example_certificate_CN_accounts.idp.example",
+          "subjectName": "CN=accounts.idp.example",
+          "issuerName": "CN=accounts.idp.example",
+          "notValidBefore": "2026-12-07T09:40:55Z",
+          "notValidAfter": "2029-12-06T09:40:55Z"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ec256-sig"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "256-bit elliptic curve signature or key. Not quantum-safe and under suspicion since Dec 2026, but recorded traffic isn't at risk from it. Plan the change."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "http://www.okta.example/exk1example"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "saml"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/http:_www.okta.example_exk1example/CN_dev-1234.okta.example",
+      "name": "CN=dev-1234.okta.example",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/key/http:_www.okta.example_exk1example_certificate_CN_dev-1234.okta.example",
+          "subjectName": "CN=dev-1234.okta.example",
+          "issuerName": "CN=dev-1234.okta.example",
+          "notValidBefore": "2026-12-07T09:40:55Z",
+          "notValidAfter": "2036-12-04T09:40:55Z"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "http://www.okta.example/exk1example"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "saml"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/pca:us-east-1:11111111-2222-3333-4444-555555555555/CN_Example_Internal_Root",
+      "name": "CN=Example Internal Root",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/key/pca:us-east-1:11111111-2222-3333-4444-555555555555_certificate_CN_Example_Internal_Root",
+          "subjectName": "CN=Example Internal Root",
+          "notValidAfter": "2034-01-01T00:00:00Z",
+          "signatureAlgorithmRef": "crypto/algorithm/ECDSA_with_SHA-256"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ec256-sig"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "256-bit elliptic curve signature or key. Not quantum-safe and under suspicion since Dec 2026, but recorded traffic isn't at risk from it. Plan the change."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "pca:us-east-1:11111111-2222-3333-4444-555555555555"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "aws"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/rds:us-east-1:analytics/ECDSA_P-384",
+      "name": "certificate at rds:us-east-1:analytics",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/key/rds:us-east-1:analytics_certificate",
+          "issuerName": "rds-ca-ecc384-g1"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "rds:us-east-1:analytics"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "aws"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/rds:us-east-1:orders-db/RSA-2048",
+      "name": "certificate at rds:us-east-1:orders-db",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/key/rds:us-east-1:orders-db_certificate",
+          "issuerName": "rds-ca-rsa2048-g1"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "rds:us-east-1:orders-db"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "aws"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/www.example.com/CN_www.example.com",
+      "name": "CN=www.example.com",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "certificateFormat": "X.509",
+          "subjectPublicKeyRef": "crypto/key/www.example.com_certificate_CN_www.example.com",
+          "subjectName": "CN=www.example.com",
+          "notValidAfter": "2027-06-01T00:00:00Z"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ec256-sig"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "256-bit elliptic curve signature or key. Not quantum-safe and under suspicion since Dec 2026, but recorded traffic isn't at risk from it. Plan the change."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "www.example.com"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "aws"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/10.0.3.20:22_host_key_Ed25519",
+      "name": "Ed25519 public-key (10.0.3.20:22)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/Ed25519",
+          "size": 256
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ec256-sig"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "256-bit elliptic curve signature or key. Not quantum-safe and under suspicion since Dec 2026, but recorded traffic isn't at risk from it. Plan the change."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "10.0.3.20:22"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "zeek"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/10.0.3.21:22_host_key_Ed25519",
+      "name": "Ed25519 public-key (10.0.3.21:22)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/Ed25519",
+          "size": 256
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ec256-sig"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "256-bit elliptic curve signature or key. Not quantum-safe and under suspicion since Dec 2026, but recorded traffic isn't at risk from it. Plan the change."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "10.0.3.21:22"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "zeek"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/10.0.3.22:22_host_key_RSA_with_SHA-1",
+      "name": "RSA with SHA-1 public-key (10.0.3.22:22)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/RSA_with_SHA-1"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "weak-now"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Uses SHA-1 or MD5 for signatures."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "10.0.3.22:22"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "zeek"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/127.0.0.1:10443_certificate_CN_pq.lab.local",
+      "name": "ECDSA P-384 public-key (127.0.0.1:10443)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ECDSA_P-384",
+          "size": 384
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "127.0.0.1:10443"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "nmap, testssl"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/127.0.0.1:11443_certificate_CN_mldsa.lab.local",
+      "name": "ML-DSA-65 public-key (127.0.0.1:11443)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ML-DSA-65"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "pq-ready"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Post-quantum or hybrid post-quantum."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "127.0.0.1:11443"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "testssl"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/127.0.0.1:2222_host_key_ECDSA_P-256",
+      "name": "ECDSA P-256 public-key (127.0.0.1:2222)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ECDSA_P-256",
+          "size": 256
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ec256-sig"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "256-bit elliptic curve signature or key. Not quantum-safe and under suspicion since Dec 2026, but recorded traffic isn't at risk from it. Plan the change."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "127.0.0.1:2222"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "nmap, ssh-audit"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/127.0.0.1:2222_host_key_Ed25519",
+      "name": "Ed25519 public-key (127.0.0.1:2222)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/Ed25519",
+          "size": 256
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ec256-sig"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "256-bit elliptic curve signature or key. Not quantum-safe and under suspicion since Dec 2026, but recorded traffic isn't at risk from it. Plan the change."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "127.0.0.1:2222"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "nmap, ssh-audit"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/127.0.0.1:8443_certificate_CN_ec.lab.local",
+      "name": "ECDSA P-256 public-key (127.0.0.1:8443)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ECDSA_P-256",
+          "size": 256
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ec256-sig"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "256-bit elliptic curve signature or key. Not quantum-safe and under suspicion since Dec 2026, but recorded traffic isn't at risk from it. Plan the change."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "127.0.0.1:8443"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "nmap, testssl"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/127.0.0.1:9443_certificate_CN_rsa.lab.local",
+      "name": "RSA-2048 public-key (127.0.0.1:9443)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/RSA-2048",
+          "size": 2048
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "127.0.0.1:9443"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "nmap, testssl"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/CN_backup.vendor.example_certificate_CN_backup.vendor.example",
+      "name": "ECDSA P-256 public-key (CN=backup.vendor.example)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ECDSA_P-256",
+          "size": 256
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ec256-sig"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "256-bit elliptic curve signature or key. Not quantum-safe and under suspicion since Dec 2026, but recorded traffic isn't at risk from it. Plan the change."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "CN=backup.vendor.example"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "zeek"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/CN_legacy-printer.example.com_certificate_CN_legacy-printer.example.com",
+      "name": "RSA-1024 public-key (CN=legacy-printer.example.com)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/RSA-1024",
+          "size": 1024
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "weak-now"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "1024-bit key is too small today."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "CN=legacy-printer.example.com"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "zeek"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/api.example.com_certificate_CN_api.example.com",
+      "name": "RSA-2048 public-key (api.example.com)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/RSA-2048",
+          "id": "arn:aws:acm:us-east-1:111122223333:certificate/2",
+          "size": 2048
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "api.example.com"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "aws"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/ec2-key:us-east-1:bastion_user_key_Ed25519_key-0a1b2c3d4e5f60002",
+      "name": "Ed25519 public-key (ec2-key:us-east-1:bastion)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/Ed25519",
+          "id": "key-0a1b2c3d4e5f60002",
+          "size": 256
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ec256-sig"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "256-bit elliptic curve signature or key. Not quantum-safe and under suspicion since Dec 2026, but recorded traffic isn't at risk from it. Plan the change."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "ec2-key:us-east-1:bastion"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "aws"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/ec2-key:us-east-1:deploy-2019_user_key_RSA_key-0a1b2c3d4e5f60001",
+      "name": "RSA public-key (ec2-key:us-east-1:deploy-2019)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/RSA",
+          "id": "key-0a1b2c3d4e5f60001"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "ec2-key:us-east-1:deploy-2019"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "aws"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/ed._domainkey.lab.example_dkim_key_Ed25519_ed._domainkey.lab.example",
+      "name": "Ed25519 public-key (ed._domainkey.lab.example)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/Ed25519",
+          "id": "ed._domainkey.lab.example",
+          "size": 256
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ec256-sig"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "256-bit elliptic curve signature or key. Not quantum-safe and under suspicion since Dec 2026, but recorded traffic isn't at risk from it. Plan the change."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "ed._domainkey.lab.example"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "dns"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/github:alice_SHA256:JvYyucPr9hQX_user_key_Ed25519_SHA256:JvYyucPr9hQXxIo1JlKnGQdTAdclx6x4W4TVKvMJVts",
+      "name": "Ed25519 public-key (github:alice SHA256:JvYyucPr9hQX)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/Ed25519",
+          "id": "SHA256:JvYyucPr9hQXxIo1JlKnGQdTAdclx6x4W4TVKvMJVts",
+          "size": 256
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ec256-sig"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "256-bit elliptic curve signature or key. Not quantum-safe and under suspicion since Dec 2026, but recorded traffic isn't at risk from it. Plan the change."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "github:alice SHA256:JvYyucPr9hQX"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "github"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/github:bob_SHA256:XW2Pf9wAmrF0_user_key_ECDSA_P-256_SHA256:XW2Pf9wAmrF0zF2HLeQ0qDaF9MUHL39pB83GTMlUlzE",
+      "name": "ECDSA P-256 public-key (github:bob SHA256:XW2Pf9wAmrF0)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ECDSA_P-256",
+          "id": "SHA256:XW2Pf9wAmrF0zF2HLeQ0qDaF9MUHL39pB83GTMlUlzE",
+          "size": 256
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ec256-sig"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "256-bit elliptic curve signature or key. Not quantum-safe and under suspicion since Dec 2026, but recorded traffic isn't at risk from it. Plan the change."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "github:bob SHA256:XW2Pf9wAmrF0"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "github"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/github:carol_SHA256:eUoAaPumIORv_user_key_ECDSA_P-384_SHA256:eUoAaPumIORvuFvFJe2N7sXN_wvGvmupf_BWnixj0Uk",
+      "name": "ECDSA P-384 public-key (github:carol SHA256:eUoAaPumIORv)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ECDSA_P-384",
+          "id": "SHA256:eUoAaPumIORvuFvFJe2N7sXN/wvGvmupf+BWnixj0Uk",
+          "size": 384
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "github:carol SHA256:eUoAaPumIORv"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "github"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/github:example-org_api_SHA256:8sdud5_nUPy_deploy_key_RSA-3072_SHA256:8sdud5_nUPyfhirEWDeLZO_iRpq7NlQTLr7DLs2HFs",
+      "name": "RSA-3072 public-key (github:example-org/api SHA256:8sdud5//nUPy)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/RSA-3072",
+          "id": "SHA256:8sdud5//nUPyfhirEWDeLZO+iRpq7NlQTLr7DLs2HFs",
+          "size": 3072
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "github:example-org/api SHA256:8sdud5//nUPy"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "github"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/google._domainkey.lab.example_dkim_key_RSA-1024_google._domainkey.lab.example",
+      "name": "RSA-1024 public-key (google._domainkey.lab.example)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/RSA-1024",
+          "id": "google._domainkey.lab.example",
+          "size": 1024
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "weak-now"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "1024-bit key is too small today."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "google._domainkey.lab.example"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "dns"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/http:_www.okta.example_exk1example_certificate_CN_accounts.idp.example",
+      "name": "ECDSA P-256 public-key (http://www.okta.example/exk1example)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ECDSA_P-256",
+          "size": 256
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ec256-sig"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "256-bit elliptic curve signature or key. Not quantum-safe and under suspicion since Dec 2026, but recorded traffic isn't at risk from it. Plan the change."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "http://www.okta.example/exk1example"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "saml"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/http:_www.okta.example_exk1example_certificate_CN_dev-1234.okta.example",
+      "name": "RSA-2048 public-key (http://www.okta.example/exk1example)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/RSA-2048",
+          "size": 2048
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "http://www.okta.example/exk1example"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "saml"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/https:_login.example.com_sso_key_ECDSA_P-256_ec1",
+      "name": "ECDSA P-256 public-key (https://login.example.com)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ECDSA_P-256",
+          "id": "ec1",
+          "size": 256
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ec256-sig"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "256-bit elliptic curve signature or key. Not quantum-safe and under suspicion since Dec 2026, but recorded traffic isn't at risk from it. Plan the change."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "https://login.example.com"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "jwks"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/https:_login.example.com_sso_key_Ed25519_ed1",
+      "name": "Ed25519 public-key (https://login.example.com)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/Ed25519",
+          "id": "ed1",
+          "size": 256
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ec256-sig"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "256-bit elliptic curve signature or key. Not quantum-safe and under suspicion since Dec 2026, but recorded traffic isn't at risk from it. Plan the change."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "https://login.example.com"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "jwks"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/https:_login.example.com_sso_key_RSA-2048_rsa1",
+      "name": "RSA-2048 public-key (https://login.example.com)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/RSA-2048",
+          "id": "rsa1",
+          "size": 2048
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "https://login.example.com"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "jwks"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/kms:us-east-1:1111-aaaa",
+      "name": "AES-256 secret-key (kms:us-east-1:1111-aaaa)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "secret-key",
+          "algorithmRef": "crypto/algorithm/AES-256",
+          "id": "1111-aaaa",
+          "size": 256,
+          "state": "active"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ok"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Symmetric crypto. Not directly affected."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "kms:us-east-1:1111-aaaa"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "aws"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/kms:us-east-1:2222-bbbb",
+      "name": "ECDSA P-256 key (kms:us-east-1:2222-bbbb)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "key",
+          "algorithmRef": "crypto/algorithm/ECDSA_P-256",
+          "id": "2222-bbbb",
+          "size": 256,
+          "state": "active"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ec256-sig"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "256-bit elliptic curve signature or key. Not quantum-safe and under suspicion since Dec 2026, but recorded traffic isn't at risk from it. Plan the change."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "kms:us-east-1:2222-bbbb"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "aws"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/kms:us-east-1:4444-dddd",
+      "name": "ML-DSA-65 key (kms:us-east-1:4444-dddd)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "key",
+          "algorithmRef": "crypto/algorithm/ML-DSA-65",
+          "id": "4444-dddd",
+          "state": "active"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "pq-ready"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Post-quantum or hybrid post-quantum."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "kms:us-east-1:4444-dddd"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "aws"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/lab.example_dnssec_key_ECDSA_P-256_ZSK_60744_KSK_12442",
+      "name": "ECDSA P-256 public-key (lab.example)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ECDSA_P-256",
+          "id": "ZSK 60744, KSK 12442",
+          "size": 256
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ec256-sig"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "256-bit elliptic curve signature or key. Not quantum-safe and under suspicion since Dec 2026, but recorded traffic isn't at risk from it. Plan the change."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "lab.example"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "dns"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/legacy.example_dnssec_key_RSA-1024_ZSK_35604",
+      "name": "RSA-1024 public-key (legacy.example)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/RSA-1024",
+          "id": "ZSK 35604",
+          "size": 1024
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "weak-now"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "1024-bit key is too small today."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "legacy.example"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "dns"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/legacy.example_dnssec_key_RSA-2048_KSK_55486",
+      "name": "RSA-2048 public-key (legacy.example)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/RSA-2048",
+          "id": "KSK 55486",
+          "size": 2048
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "legacy.example"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "dns"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/old.example_dnssec_key_RSA_with_SHA-1_KSK_36257_ZSK_36600",
+      "name": "RSA with SHA-1 public-key (old.example)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/RSA_with_SHA-1",
+          "id": "KSK 36257, ZSK 36600",
+          "size": 1024
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "weak-now"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Uses SHA-1 or MD5 for signatures."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "old.example"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "dns"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/pca:us-east-1:11111111-2222-3333-4444-555555555555_certificate_CN_Example_Internal_Root",
+      "name": "ECDSA P-256 public-key (pca:us-east-1:11111111-2222-3333-4444-555555555555)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ECDSA_P-256",
+          "id": "arn:aws:acm-pca:us-east-1:111122223333:certificate-authority/11111111-2222-3333-4444-555555555555",
+          "size": 256
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ec256-sig"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "256-bit elliptic curve signature or key. Not quantum-safe and under suspicion since Dec 2026, but recorded traffic isn't at risk from it. Plan the change."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "pca:us-east-1:11111111-2222-3333-4444-555555555555"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "aws"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/rds:us-east-1:analytics_certificate",
+      "name": "ECDSA P-384 public-key (rds:us-east-1:analytics)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ECDSA_P-384",
+          "size": 384
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "rds:us-east-1:analytics"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "aws"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/rds:us-east-1:orders-db_certificate",
+      "name": "RSA-2048 public-key (rds:us-east-1:orders-db)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/RSA-2048",
+          "size": 2048
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "rds:us-east-1:orders-db"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "aws"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/root@dev-laptop_SHA256:8sdud5_nUPy_user_key_RSA-3072_SHA256:8sdud5_nUPyfhirEWDeLZO_iRpq7NlQTLr7DLs2HFs",
+      "name": "RSA-3072 public-key (root@dev-laptop SHA256:8sdud5//nUPy)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/RSA-3072",
+          "id": "SHA256:8sdud5//nUPyfhirEWDeLZO+iRpq7NlQTLr7DLs2HFs",
+          "size": 3072
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "root@dev-laptop SHA256:8sdud5//nUPy"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "credentials"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/root@dev-laptop_SHA256:JvYyucPr9hQX_user_key_Ed25519_SHA256:JvYyucPr9hQXxIo1JlKnGQdTAdclx6x4W4TVKvMJVts",
+      "name": "Ed25519 public-key (root@dev-laptop SHA256:JvYyucPr9hQX)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/Ed25519",
+          "id": "SHA256:JvYyucPr9hQXxIo1JlKnGQdTAdclx6x4W4TVKvMJVts",
+          "size": 256
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ec256-sig"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "256-bit elliptic curve signature or key. Not quantum-safe and under suspicion since Dec 2026, but recorded traffic isn't at risk from it. Plan the change."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "root@dev-laptop SHA256:JvYyucPr9hQX"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "credentials"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/root@dev-laptop_SHA256:XW2Pf9wAmrF0_user_key_ECDSA_P-256_SHA256:XW2Pf9wAmrF0zF2HLeQ0qDaF9MUHL39pB83GTMlUlzE",
+      "name": "ECDSA P-256 public-key (root@dev-laptop SHA256:XW2Pf9wAmrF0)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ECDSA_P-256",
+          "id": "SHA256:XW2Pf9wAmrF0zF2HLeQ0qDaF9MUHL39pB83GTMlUlzE",
+          "size": 256
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ec256-sig"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "256-bit elliptic curve signature or key. Not quantum-safe and under suspicion since Dec 2026, but recorded traffic isn't at risk from it. Plan the change."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "root@dev-laptop SHA256:XW2Pf9wAmrF0"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "credentials"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/root@dev-laptop_SHA256:eUoAaPumIORv_user_key_ECDSA_P-384_SHA256:eUoAaPumIORvuFvFJe2N7sXN_wvGvmupf_BWnixj0Uk",
+      "name": "ECDSA P-384 public-key (root@dev-laptop SHA256:eUoAaPumIORv)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ECDSA_P-384",
+          "id": "SHA256:eUoAaPumIORvuFvFJe2N7sXN/wvGvmupf+BWnixj0Uk",
+          "size": 384
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "root@dev-laptop SHA256:eUoAaPumIORv"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "credentials"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/root@dev-laptop_git_signing_signing_key_Ed25519",
+      "name": "Ed25519 public-key (root@dev-laptop git signing)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/Ed25519",
+          "size": 256
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ec256-sig"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "256-bit elliptic curve signature or key. Not quantum-safe and under suspicion since Dec 2026, but recorded traffic isn't at risk from it. Plan the change."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "root@dev-laptop git signing"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "credentials"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/root@dev-laptop_gpg_554B517C954D6E53",
+      "name": "X25519 public-key (root@dev-laptop gpg 554B517C954D6E53)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/X25519",
+          "id": "554B517C954D6E53",
+          "size": 255
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ec256"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "256-bit elliptic curve key exchange. Not quantum-safe: traffic recorded today could be read later. Under suspicion since Dec 2026."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "root@dev-laptop gpg 554B517C954D6E53"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "credentials"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/root@dev-laptop_gpg_5BA459F63F4FDA3E",
+      "name": "RSA-4096 public-key (root@dev-laptop gpg 5BA459F63F4FDA3E)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/RSA-4096",
+          "id": "5BA459F63F4FDA3E",
+          "size": 4096
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "root@dev-laptop gpg 5BA459F63F4FDA3E"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "credentials"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/root@dev-laptop_gpg_E6DD97DD94E5E179",
+      "name": "Ed25519 public-key (root@dev-laptop gpg E6DD97DD94E5E179)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/Ed25519",
+          "id": "E6DD97DD94E5E179",
+          "size": 255
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ec256-sig"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "256-bit elliptic curve signature or key. Not quantum-safe and under suspicion since Dec 2026, but recorded traffic isn't at risk from it. Plan the change."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "root@dev-laptop gpg E6DD97DD94E5E179"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "credentials"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/selector1._domainkey.lab.example_dkim_key_RSA-2048_selector1._domainkey.lab.example",
+      "name": "RSA-2048 public-key (selector1._domainkey.lab.example)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/RSA-2048",
+          "id": "selector1._domainkey.lab.example",
+          "size": 2048
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "selector1._domainkey.lab.example"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "dns"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/vm:22_host_key_ECDSA_P-256",
+      "name": "ECDSA P-256 public-key (vm:22)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ECDSA_P-256",
+          "size": 256
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ec256-sig"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "256-bit elliptic curve signature or key. Not quantum-safe and under suspicion since Dec 2026, but recorded traffic isn't at risk from it. Plan the change."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "vm:22"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "host-crypto"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/vm:22_host_key_Ed25519",
+      "name": "Ed25519 public-key (vm:22)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/Ed25519",
+          "size": 256
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ec256-sig"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "256-bit elliptic curve signature or key. Not quantum-safe and under suspicion since Dec 2026, but recorded traffic isn't at risk from it. Plan the change."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "vm:22"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "host-crypto"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/vm:22_host_key_RSA-3072",
+      "name": "RSA-3072 public-key (vm:22)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/RSA-3072",
+          "size": 3072
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "vm:22"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "host-crypto"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/www.example.com_certificate_CN_www.example.com",
+      "name": "ECDSA P-256 public-key (www.example.com)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ECDSA_P-256",
+          "id": "arn:aws:acm:us-east-1:111122223333:certificate/1",
+          "size": 256
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ec256-sig"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "256-bit elliptic curve signature or key. Not quantum-safe and under suspicion since Dec 2026, but recorded traffic isn't at risk from it. Plan the change."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "www.example.com"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "aws"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/127.0.0.1:10443/TLS_1.2",
+      "name": "TLS 1.2 on 127.0.0.1:10443",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.2",
+          "cryptoRefArray": [
+            "crypto/algorithm/DH-2048",
+            "crypto/algorithm/DH-3072",
+            "crypto/algorithm/ECDSA_with_SHA-256",
+            "crypto/algorithm/P-256",
+            "crypto/algorithm/P-384",
+            "crypto/algorithm/P-521",
+            "crypto/algorithm/X25519",
+            "crypto/algorithm/X448"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ok"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Fine today, but hybrid post-quantum key exchange needs TLS 1.3."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "127.0.0.1:10443"
+        },
+        {
+          "name": "pqcinv:observed",
+          "value": "supported"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "nmap, testssl"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/127.0.0.1:10443/TLS_1.3",
+      "name": "TLS 1.3 on 127.0.0.1:10443",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3",
+          "cryptoRefArray": [
+            "crypto/algorithm/DH-2048",
+            "crypto/algorithm/DH-3072",
+            "crypto/algorithm/ECDSA_with_SHA-256",
+            "crypto/algorithm/P-256",
+            "crypto/algorithm/P-384",
+            "crypto/algorithm/P-521",
+            "crypto/algorithm/X25519",
+            "crypto/algorithm/X25519MLKEM768",
+            "crypto/algorithm/X448"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ok"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Current protocol version."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "127.0.0.1:10443"
+        },
+        {
+          "name": "pqcinv:observed",
+          "value": "supported"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "testssl"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/127.0.0.1:11443/TLS_1.3",
+      "name": "TLS 1.3 on 127.0.0.1:11443",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3",
+          "cryptoRefArray": [
+            "crypto/algorithm/DH-2048",
+            "crypto/algorithm/DH-3072",
+            "crypto/algorithm/ML-DSA-65",
+            "crypto/algorithm/P-256",
+            "crypto/algorithm/P-384",
+            "crypto/algorithm/P-521",
+            "crypto/algorithm/X25519",
+            "crypto/algorithm/X25519MLKEM768",
+            "crypto/algorithm/X448"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ok"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Current protocol version."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "127.0.0.1:11443"
+        },
+        {
+          "name": "pqcinv:observed",
+          "value": "supported"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "testssl"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/127.0.0.1:2222/SSH-2",
+      "name": "SSH-2 on 127.0.0.1:2222",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "ssh",
+          "version": "2.0",
+          "cryptoRefArray": [
+            "crypto/algorithm/DH-2048",
+            "crypto/algorithm/DH-4096",
+            "crypto/algorithm/DH-8192",
+            "crypto/algorithm/DH-GEX",
+            "crypto/algorithm/ECDSA_P-256",
+            "crypto/algorithm/Ed25519",
+            "crypto/algorithm/P-256",
+            "crypto/algorithm/P-384",
+            "crypto/algorithm/P-521",
+            "crypto/algorithm/X25519",
+            "crypto/algorithm/sntrup761x25519_hybrid_PQ"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ok"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Current protocol version."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "127.0.0.1:2222"
+        },
+        {
+          "name": "pqcinv:observed",
+          "value": "supported"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "nmap, ssh-audit"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/127.0.0.1:8443/TLS_1.2",
+      "name": "TLS 1.2 on 127.0.0.1:8443",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.2",
+          "cryptoRefArray": [
+            "crypto/algorithm/DH-2048",
+            "crypto/algorithm/DH-3072",
+            "crypto/algorithm/DH-4096",
+            "crypto/algorithm/DH-6144",
+            "crypto/algorithm/DH-8192",
+            "crypto/algorithm/ECDSA_with_SHA-256",
+            "crypto/algorithm/P-256",
+            "crypto/algorithm/P-384",
+            "crypto/algorithm/P-521",
+            "crypto/algorithm/X25519",
+            "crypto/algorithm/X448"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ok"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Fine today, but hybrid post-quantum key exchange needs TLS 1.3."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "127.0.0.1:8443"
+        },
+        {
+          "name": "pqcinv:observed",
+          "value": "supported"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "nmap, testssl"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/127.0.0.1:8443/TLS_1.3",
+      "name": "TLS 1.3 on 127.0.0.1:8443",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3",
+          "cryptoRefArray": [
+            "crypto/algorithm/DH-2048",
+            "crypto/algorithm/DH-3072",
+            "crypto/algorithm/DH-4096",
+            "crypto/algorithm/DH-6144",
+            "crypto/algorithm/DH-8192",
+            "crypto/algorithm/ECDSA_with_SHA-256",
+            "crypto/algorithm/P-256",
+            "crypto/algorithm/P-384",
+            "crypto/algorithm/P-521",
+            "crypto/algorithm/X25519",
+            "crypto/algorithm/X448"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ok"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Current protocol version."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "127.0.0.1:8443"
+        },
+        {
+          "name": "pqcinv:observed",
+          "value": "supported"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "nmap, testssl"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/127.0.0.1:9443/TLS_1.2",
+      "name": "TLS 1.2 on 127.0.0.1:9443",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.2",
+          "cryptoRefArray": [
+            "crypto/algorithm/DH-2048",
+            "crypto/algorithm/P-256",
+            "crypto/algorithm/P-384",
+            "crypto/algorithm/P-521",
+            "crypto/algorithm/RSA_key_transport_2048",
+            "crypto/algorithm/RSA_with_SHA-256",
+            "crypto/algorithm/X25519",
+            "crypto/algorithm/X448"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ok"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Fine today, but hybrid post-quantum key exchange needs TLS 1.3."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "127.0.0.1:9443"
+        },
+        {
+          "name": "pqcinv:observed",
+          "value": "supported"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "nmap, testssl"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/app.example.com:443/TLS_1.3",
+      "name": "TLS 1.3 on app.example.com:443",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3",
+          "cryptoRefArray": [
+            "crypto/algorithm/X25519"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ok"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Current protocol version."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "app.example.com:443"
+        },
+        {
+          "name": "pqcinv:observed",
+          "value": "in_use"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "zeek"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/backup.vendor.example:443/TLS_1.2",
+      "name": "TLS 1.2 on backup.vendor.example:443",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.2",
+          "cryptoRefArray": [
+            "crypto/algorithm/P-256"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ok"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Fine today, but hybrid post-quantum key exchange needs TLS 1.3."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "backup.vendor.example:443"
+        },
+        {
+          "name": "pqcinv:observed",
+          "value": "in_use"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "zeek"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/lab.example:443/QUIC",
+      "name": "QUIC on lab.example:443",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "other",
+          "version": "1"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ok"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "QUIC uses TLS 1.3 key exchange. Step 2 checks the groups over TCP; they usually match."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "lab.example:443"
+        },
+        {
+          "name": "pqcinv:observed",
+          "value": "configured"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "dns"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/legacy-printer.example.com:8443/TLS_1.0",
+      "name": "TLS 1.0 on legacy-printer.example.com:8443",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.0"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "weak-now"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "TLS 1.0 is deprecated. Turn it off."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "legacy-printer.example.com:8443"
+        },
+        {
+          "name": "pqcinv:observed",
+          "value": "in_use"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "zeek"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/old-zeek.example.com:443/TLS_1.3",
+      "name": "TLS 1.3 on old-zeek.example.com:443",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3",
+          "cryptoRefArray": [
+            "crypto/algorithm/X25519MLKEM768"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ok"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Current protocol version."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "old-zeek.example.com:443"
+        },
+        {
+          "name": "pqcinv:observed",
+          "value": "in_use"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "zeek"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/vm/TLS_1.0",
+      "name": "TLS 1.0 on vm",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.0",
+          "cryptoRefArray": [
+            "crypto/algorithm/P-256",
+            "crypto/algorithm/X25519"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "weak-now"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "TLS 1.0 is deprecated, and a config file turns it on. Turn it off. Another setting may override this one; Step 2's scan shows what servers accept."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "vm"
+        },
+        {
+          "name": "pqcinv:observed",
+          "value": "configured"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "host-crypto"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/vm/TLS_1.1",
+      "name": "TLS 1.1 on vm",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.1",
+          "cryptoRefArray": [
+            "crypto/algorithm/P-256",
+            "crypto/algorithm/X25519"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "weak-now"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "TLS 1.1 is deprecated, and a config file turns it on. Turn it off. Another setting may override this one; Step 2's scan shows what servers accept."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "vm"
+        },
+        {
+          "name": "pqcinv:observed",
+          "value": "configured"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "host-crypto"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/vm/TLS_1.2",
+      "name": "TLS 1.2 on vm",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.2",
+          "cryptoRefArray": [
+            "crypto/algorithm/P-256",
+            "crypto/algorithm/X25519"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ok"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Fine today, but hybrid post-quantum key exchange needs TLS 1.3."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "vm"
+        },
+        {
+          "name": "pqcinv:observed",
+          "value": "configured"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "host-crypto"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/vm/TLS_1.3",
+      "name": "TLS 1.3 on vm",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3",
+          "cryptoRefArray": [
+            "crypto/algorithm/P-256",
+            "crypto/algorithm/X25519"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ok"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Current protocol version."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "vm"
+        },
+        {
+          "name": "pqcinv:observed",
+          "value": "configured"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "host-crypto"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/vpn.lab.example:500/IKEv2",
+      "name": "IKEv2 on vpn.lab.example:500",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "ike",
+          "version": "2",
+          "cryptoRefArray": [
+            "crypto/algorithm/DH-1024",
+            "crypto/algorithm/DH-2048",
+            "crypto/algorithm/P-256",
+            "crypto/algorithm/P-384"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ok"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Current protocol version."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "vpn.lab.example:500"
+        },
+        {
+          "name": "pqcinv:observed",
+          "value": "supported"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "udp-check"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/www.example.com:443/TLS_1.3",
+      "name": "TLS 1.3 on www.example.com:443",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3",
+          "cryptoRefArray": [
+            "crypto/algorithm/X25519MLKEM768"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ok"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Current protocol version."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "www.example.com:443"
+        },
+        {
+          "name": "pqcinv:observed",
+          "value": "in_use"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "zeek"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "library/127.0.0.1/OpenSSH_9.6p1",
+      "name": "OpenSSH",
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "pq-ready"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "OpenSSH 9.0+ supports hybrid post-quantum key exchange."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "127.0.0.1"
+        },
+        {
+          "name": "pqcinv:found-in",
+          "value": "ssh"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "ssh-audit"
+        }
+      ],
+      "version": "9.6p1"
+    },
+    {
+      "type": "library",
+      "bom-ref": "library/build-server/Go_1.23.4",
+      "name": "Go",
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "review"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Go 1.23 offers only the pre-standard Kyber draft. Go 1.24+ uses ML-KEM by default."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "build-server"
+        },
+        {
+          "name": "pqcinv:found-in",
+          "value": "binary"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "host-crypto"
+        }
+      ],
+      "version": "1.23.4"
+    },
+    {
+      "type": "library",
+      "bom-ref": "library/build-server/Go_1.26.1",
+      "name": "Go",
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "pq-ready"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Go 1.24+ offers hybrid ML-KEM key exchange by default in crypto/tls."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "build-server"
+        },
+        {
+          "name": "pqcinv:found-in",
+          "value": "binary"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "host-crypto"
+        }
+      ],
+      "version": "1.26.1"
+    },
+    {
+      "type": "library",
+      "bom-ref": "library/build-server/aws-lc-rs_1.16.2",
+      "name": "aws-lc-rs",
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "pq-ready"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "AWS-LC supports ML-KEM."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "build-server"
+        },
+        {
+          "name": "pqcinv:found-in",
+          "value": "binary"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "host-crypto"
+        }
+      ],
+      "version": "1.16.2"
+    },
+    {
+      "type": "library",
+      "bom-ref": "library/build-server/rustls_0.23.41",
+      "name": "rustls",
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "pq-ready"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "rustls 0.23.27+ uses post-quantum key exchange by default, unless the project turned off default features. 0.23.48+ always prefers it."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "build-server"
+        },
+        {
+          "name": "pqcinv:found-in",
+          "value": "binary"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "host-crypto"
+        }
+      ],
+      "version": "0.23.41"
+    },
+    {
+      "type": "library",
+      "bom-ref": "library/registry.example.com_billing-api:1.4.2/GnuTLS_3.8.3",
+      "name": "GnuTLS",
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "review"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Installed in the container image. Check whether the app actually uses it."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "registry.example.com/billing-api:1.4.2"
+        },
+        {
+          "name": "pqcinv:found-in",
+          "value": "container"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "syft"
+        }
+      ],
+      "version": "3.8.3"
+    },
+    {
+      "type": "library",
+      "bom-ref": "library/registry.example.com_billing-api:1.4.2/NSS_3.98",
+      "name": "NSS",
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "review"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Installed in the container image. Check whether the app actually uses it."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "registry.example.com/billing-api:1.4.2"
+        },
+        {
+          "name": "pqcinv:found-in",
+          "value": "container"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "syft"
+        }
+      ],
+      "version": "3.98"
+    },
+    {
+      "type": "library",
+      "bom-ref": "library/registry.example.com_billing-api:1.4.2/OpenSSL_3.0.13",
+      "name": "OpenSSL",
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "No built-in ML-KEM or ML-DSA. Upgrade to OpenSSL 3.5 or newer."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "registry.example.com/billing-api:1.4.2"
+        },
+        {
+          "name": "pqcinv:found-in",
+          "value": "container"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "syft"
+        }
+      ],
+      "version": "3.0.13"
+    },
+    {
+      "type": "library",
+      "bom-ref": "library/registry.example.com_billing-api:1.4.2/libgcrypt_1.10.3",
+      "name": "libgcrypt",
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "review"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Installed in the container image. Check whether the app actually uses it."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "registry.example.com/billing-api:1.4.2"
+        },
+        {
+          "name": "pqcinv:found-in",
+          "value": "container"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "syft"
+        }
+      ],
+      "version": "1.10.3"
+    },
+    {
+      "type": "library",
+      "bom-ref": "library/root@dev-laptop_ssh_client/OpenSSH_9.6p1",
+      "name": "OpenSSH",
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "pq-ready"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "OpenSSH 9.0+ supports hybrid post-quantum key exchange."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "root@dev-laptop ssh client"
+        },
+        {
+          "name": "pqcinv:found-in",
+          "value": "ssh-client"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "credentials"
+        }
+      ],
+      "version": "9.6p1"
+    },
+    {
+      "type": "library",
+      "bom-ref": "library/vm/GnuTLS_3.8.3",
+      "name": "GnuTLS",
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ok"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Installed, but no running program had it loaded when the server was checked. Recheck if that changes. (Otherwise: Crypto library found. Check whether this version supports post-quantum.)"
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "vm"
+        },
+        {
+          "name": "pqcinv:found-in",
+          "value": "gnutls"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "host-crypto"
+        }
+      ],
+      "version": "3.8.3"
+    },
+    {
+      "type": "library",
+      "bom-ref": "library/vm/NSS_3.98",
+      "name": "NSS",
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ok"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Installed, but no running program had it loaded when the server was checked. Recheck if that changes. (Otherwise: Crypto library found. Check whether this version supports post-quantum.)"
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "vm"
+        },
+        {
+          "name": "pqcinv:found-in",
+          "value": "nss"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "host-crypto"
+        }
+      ],
+      "version": "3.98"
+    },
+    {
+      "type": "library",
+      "bom-ref": "library/vm/OpenSSL_3.0.13",
+      "name": "OpenSSL",
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "No built-in ML-KEM or ML-DSA. Upgrade to OpenSSL 3.5 or newer."
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "vm"
+        },
+        {
+          "name": "pqcinv:found-in",
+          "value": "openssl"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "host-crypto"
+        }
+      ],
+      "version": "3.0.13"
+    },
+    {
+      "type": "library",
+      "bom-ref": "library/vm/libgcrypt_1.10.3",
+      "name": "libgcrypt",
+      "properties": [
+        {
+          "name": "pqcinv:risk",
+          "value": "ok"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Installed, but no running program had it loaded when the server was checked. Recheck if that changes. (Otherwise: Crypto library found. Check whether this version supports post-quantum.)"
+        },
+        {
+          "name": "pqcinv:asset",
+          "value": "vm"
+        },
+        {
+          "name": "pqcinv:found-in",
+          "value": "libgcrypt"
+        },
+        {
+          "name": "pqcinv:sources",
+          "value": "host-crypto"
+        }
+      ],
+      "version": "1.10.3"
+    }
+  ],
+  "services": [
+    {
+      "bom-ref": "service/10.0.3.20:22",
+      "name": "10.0.3.20:22",
+      "endpoints": [
+        "ssh://10.0.3.20:22"
+      ],
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "ssh"
+        },
+        {
+          "name": "pqcinv:pq-key-exchange",
+          "value": "no"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "ec256"
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/10.0.3.21:22",
+      "name": "10.0.3.21:22",
+      "endpoints": [
+        "ssh://10.0.3.21:22"
+      ],
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "ssh"
+        },
+        {
+          "name": "pqcinv:pq-key-exchange",
+          "value": "yes"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "ec256-sig"
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/10.0.3.22:22",
+      "name": "10.0.3.22:22",
+      "endpoints": [
+        "ssh://10.0.3.22:22"
+      ],
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "ssh"
+        },
+        {
+          "name": "pqcinv:pq-key-exchange",
+          "value": "no"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "weak-now"
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/127.0.0.1:10443",
+      "name": "127.0.0.1:10443",
+      "endpoints": [
+        "tls://127.0.0.1:10443"
+      ],
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "tls"
+        },
+        {
+          "name": "pqcinv:pq-key-exchange",
+          "value": "yes"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "quantum-vulnerable"
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/127.0.0.1:11443",
+      "name": "127.0.0.1:11443",
+      "endpoints": [
+        "tls://127.0.0.1:11443"
+      ],
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "tls"
+        },
+        {
+          "name": "pqcinv:pq-key-exchange",
+          "value": "yes"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "pq-ready"
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/127.0.0.1:2222",
+      "name": "127.0.0.1:2222",
+      "endpoints": [
+        "ssh://127.0.0.1:2222"
+      ],
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "ssh"
+        },
+        {
+          "name": "pqcinv:pq-key-exchange",
+          "value": "yes"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "ec256-sig"
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/127.0.0.1:8443",
+      "name": "127.0.0.1:8443",
+      "endpoints": [
+        "tls://127.0.0.1:8443"
+      ],
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "tls"
+        },
+        {
+          "name": "pqcinv:pq-key-exchange",
+          "value": "no"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "ec256"
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/127.0.0.1:9443",
+      "name": "127.0.0.1:9443",
+      "endpoints": [
+        "tls://127.0.0.1:9443"
+      ],
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "tls"
+        },
+        {
+          "name": "pqcinv:pq-key-exchange",
+          "value": "no"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "ec256"
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/app.example.com:443",
+      "name": "app.example.com:443",
+      "endpoints": [
+        "tls://app.example.com:443"
+      ],
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "tls"
+        },
+        {
+          "name": "pqcinv:pq-key-exchange",
+          "value": "no"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "ec256"
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/backup.vendor.example:443",
+      "name": "backup.vendor.example:443",
+      "endpoints": [
+        "tls://backup.vendor.example:443"
+      ],
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "tls"
+        },
+        {
+          "name": "pqcinv:pq-key-exchange",
+          "value": "no"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "ec256"
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/dns/lab.example",
+      "name": "lab.example",
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "DNS (DNSSEC and HTTPS records)"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "ec256"
+        },
+        {
+          "name": "pqcinv:pq-key-exchange",
+          "value": "no"
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/dns/legacy.example",
+      "name": "legacy.example",
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "DNS (DNSSEC and HTTPS records)"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "weak-now"
+        },
+        {
+          "name": "pqcinv:pq-key-exchange",
+          "value": "no"
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/dns/old.example",
+      "name": "old.example",
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "DNS (DNSSEC and HTTPS records)"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "weak-now"
+        },
+        {
+          "name": "pqcinv:pq-key-exchange",
+          "value": "no"
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/ec2/ec2-key:us-east-1:bastion",
+      "name": "ec2-key:us-east-1:bastion",
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "EC2 key pair"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "ec256-sig"
+        },
+        {
+          "name": "pqcinv:pq-key-exchange",
+          "value": "no"
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/ec2/ec2-key:us-east-1:deploy-2019",
+      "name": "ec2-key:us-east-1:deploy-2019",
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "EC2 key pair"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:pq-key-exchange",
+          "value": "no"
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/email/ed._domainkey.lab.example",
+      "name": "ed._domainkey.lab.example",
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "email signing (DKIM)"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "ec256-sig"
+        },
+        {
+          "name": "pqcinv:pq-key-exchange",
+          "value": "no"
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/email/google._domainkey.lab.example",
+      "name": "google._domainkey.lab.example",
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "email signing (DKIM)"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "weak-now"
+        },
+        {
+          "name": "pqcinv:pq-key-exchange",
+          "value": "no"
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/email/selector1._domainkey.lab.example",
+      "name": "selector1._domainkey.lab.example",
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "email signing (DKIM)"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:pq-key-exchange",
+          "value": "no"
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/ike/vpn.lab.example:500",
+      "name": "vpn.lab.example:500",
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "IPsec VPN (IKE)"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "weak-now"
+        },
+        {
+          "name": "pqcinv:pq-key-exchange",
+          "value": "no"
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/ipsec/vpn-gw.lab:500",
+      "name": "vpn-gw.lab:500",
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "IPsec VPN settings"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "weak-now"
+        },
+        {
+          "name": "pqcinv:pq-key-exchange",
+          "value": "no"
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/lb/api-alb:443",
+      "name": "api-alb:443",
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "https-lb"
+        },
+        {
+          "name": "pqcinv:tls-policy",
+          "value": "ELBSecurityPolicy-TLS13-1-2-PQ-2025-09"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "pq-ready"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Managed policy with post-quantum key exchange."
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/lb/api.example.com:443",
+      "name": "api.example.com:443",
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "apigateway"
+        },
+        {
+          "name": "pqcinv:tls-policy",
+          "value": "TLS_1_2"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "review"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "This setting only sets the minimum TLS version. Check the hostname with Step 2 to see whether post-quantum key exchange is offered."
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/lb/d222222abcdef8.cloudfront.net:443",
+      "name": "d222222abcdef8.cloudfront.net:443",
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "cloudfront"
+        },
+        {
+          "name": "pqcinv:tls-policy",
+          "value": "TLSv1"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "weak-now"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Managed policy that likely still allows TLS 1.0. Check and replace."
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/lb/legacy-api.example.com:443",
+      "name": "legacy-api.example.com:443",
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "apigateway"
+        },
+        {
+          "name": "pqcinv:tls-policy",
+          "value": "TLS_1_0"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "weak-now"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Managed policy that likely still allows TLS 1.0. Check and replace."
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/lb/old-alb:443",
+      "name": "old-alb:443",
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "https-lb"
+        },
+        {
+          "name": "pqcinv:tls-policy",
+          "value": "ELBSecurityPolicy-2016-08"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "weak-now"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Managed policy that likely still allows TLS 1.0. Check and replace."
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/lb/web-alb:443",
+      "name": "web-alb:443",
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "https-lb"
+        },
+        {
+          "name": "pqcinv:tls-policy",
+          "value": "ELBSecurityPolicy-TLS13-1-2-2021-06"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "Managed policy without post-quantum key exchange."
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/lb/www.example.com:443",
+      "name": "www.example.com:443",
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "cloudfront"
+        },
+        {
+          "name": "pqcinv:tls-policy",
+          "value": "TLSv1.2_2021"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "review"
+        },
+        {
+          "name": "pqcinv:reason",
+          "value": "This setting only sets the minimum TLS version. Check the hostname with Step 2 to see whether post-quantum key exchange is offered."
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/legacy-printer.example.com:8443",
+      "name": "legacy-printer.example.com:8443",
+      "endpoints": [
+        "tls://legacy-printer.example.com:8443"
+      ],
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "tls"
+        },
+        {
+          "name": "pqcinv:pq-key-exchange",
+          "value": "no"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "weak-now"
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/old-zeek.example.com:443",
+      "name": "old-zeek.example.com:443",
+      "endpoints": [
+        "tls://old-zeek.example.com:443"
+      ],
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "tls"
+        },
+        {
+          "name": "pqcinv:pq-key-exchange",
+          "value": "yes"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "pq-ready"
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/private-ca/pca:us-east-1:11111111-2222-3333-4444-555555555555",
+      "name": "pca:us-east-1:11111111-2222-3333-4444-555555555555",
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "AWS Private CA"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "ec256-sig"
+        },
+        {
+          "name": "pqcinv:pq-key-exchange",
+          "value": "no"
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/quic/lab.example:443",
+      "name": "lab.example:443",
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "QUIC (HTTP/3)"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "ok"
+        },
+        {
+          "name": "pqcinv:pq-key-exchange",
+          "value": "no"
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/rds/rds:us-east-1:analytics",
+      "name": "rds:us-east-1:analytics",
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "RDS database"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:pq-key-exchange",
+          "value": "no"
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/rds/rds:us-east-1:orders-db",
+      "name": "rds:us-east-1:orders-db",
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "RDS database"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:pq-key-exchange",
+          "value": "no"
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/saml/http:_www.okta.example_exk1example",
+      "name": "http://www.okta.example/exk1example",
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "SAML identity provider"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "ec256-sig"
+        },
+        {
+          "name": "pqcinv:pq-key-exchange",
+          "value": "no"
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/sso/https:_login.example.com",
+      "name": "https://login.example.com",
+      "endpoints": [
+        "https://login.example.com"
+      ],
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "sso"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "ec256-sig"
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/vendor/Acme_SSO",
+      "name": "Acme SSO",
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "vendor"
+        },
+        {
+          "name": "pqcinv:post-quantum",
+          "value": "post-quantum: planned (2027-Q2)"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "ec256"
+        },
+        {
+          "name": "pqcinv:answer",
+          "value": "answered 2026-12-05. Hybrid TLS in beta"
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/vendor/PayrollNow",
+      "name": "PayrollNow",
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "vendor"
+        },
+        {
+          "name": "pqcinv:post-quantum",
+          "value": "post-quantum: unknown"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "review"
+        },
+        {
+          "name": "pqcinv:answer",
+          "value": "answered . No reply yet"
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/vendor/VPNCo_Gateway",
+      "name": "VPNCo Gateway",
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "vendor"
+        },
+        {
+          "name": "pqcinv:post-quantum",
+          "value": "post-quantum: yes"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcinv:answer",
+          "value": "answered 2026-12-04. PQ on by default since 7.2"
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/vm:22",
+      "name": "vm:22",
+      "endpoints": [
+        "ssh://vm:22"
+      ],
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "ssh"
+        },
+        {
+          "name": "pqcinv:pq-key-exchange",
+          "value": "yes"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "ec256-sig"
+        }
+      ]
+    },
+    {
+      "bom-ref": "service/wireguard/vpn-gw.lab_wg:wg0",
+      "name": "vpn-gw.lab/wg:wg0",
+      "properties": [
+        {
+          "name": "pqcinv:service",
+          "value": "WireGuard VPN"
+        },
+        {
+          "name": "pqcinv:worst-risk",
+          "value": "ec256"
+        },
+        {
+          "name": "pqcinv:pq-key-exchange",
+          "value": "no"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "crypto/algorithm/AES-256"
+    },
+    {
+      "ref": "crypto/algorithm/DH-1024"
+    },
+    {
+      "ref": "crypto/algorithm/DH-2048"
+    },
+    {
+      "ref": "crypto/algorithm/DH-3072"
+    },
+    {
+      "ref": "crypto/algorithm/DH-4096"
+    },
+    {
+      "ref": "crypto/algorithm/DH-6144"
+    },
+    {
+      "ref": "crypto/algorithm/DH-8192"
+    },
+    {
+      "ref": "crypto/algorithm/DH-GEX"
+    },
+    {
+      "ref": "crypto/algorithm/ECDSA_P-256"
+    },
+    {
+      "ref": "crypto/algorithm/ECDSA_P-384"
+    },
+    {
+      "ref": "crypto/algorithm/ECDSA_P-521"
+    },
+    {
+      "ref": "crypto/algorithm/ECDSA_with_SHA-256"
+    },
+    {
+      "ref": "crypto/algorithm/Ed25519"
+    },
+    {
+      "ref": "crypto/algorithm/ML-DSA-65"
+    },
+    {
+      "ref": "crypto/algorithm/P-256"
+    },
+    {
+      "ref": "crypto/algorithm/P-384"
+    },
+    {
+      "ref": "crypto/algorithm/P-521"
+    },
+    {
+      "ref": "crypto/algorithm/RSA"
+    },
+    {
+      "ref": "crypto/algorithm/RSA-1024"
+    },
+    {
+      "ref": "crypto/algorithm/RSA-2048"
+    },
+    {
+      "ref": "crypto/algorithm/RSA-3072"
+    },
+    {
+      "ref": "crypto/algorithm/RSA-4096"
+    },
+    {
+      "ref": "crypto/algorithm/RSA_key_transport_2048"
+    },
+    {
+      "ref": "crypto/algorithm/RSA_with_SHA-1"
+    },
+    {
+      "ref": "crypto/algorithm/RSA_with_SHA-256"
+    },
+    {
+      "ref": "crypto/algorithm/X25519"
+    },
+    {
+      "ref": "crypto/algorithm/X25519MLKEM768"
+    },
+    {
+      "ref": "crypto/algorithm/X448"
+    },
+    {
+      "ref": "crypto/algorithm/mlkem768x25519_hybrid_PQ"
+    },
+    {
+      "ref": "crypto/algorithm/sntrup761x25519_hybrid_PQ"
+    },
+    {
+      "ref": "crypto/certificate/127.0.0.1:10443/CN_pq.lab.local",
+      "dependsOn": [
+        "crypto/algorithm/ECDSA_with_SHA-256",
+        "crypto/key/127.0.0.1:10443_certificate_CN_pq.lab.local"
+      ]
+    },
+    {
+      "ref": "crypto/certificate/127.0.0.1:11443/CN_mldsa.lab.local",
+      "dependsOn": [
+        "crypto/algorithm/ML-DSA-65",
+        "crypto/key/127.0.0.1:11443_certificate_CN_mldsa.lab.local"
+      ]
+    },
+    {
+      "ref": "crypto/certificate/127.0.0.1:8443/CN_ec.lab.local",
+      "dependsOn": [
+        "crypto/algorithm/ECDSA_with_SHA-256",
+        "crypto/key/127.0.0.1:8443_certificate_CN_ec.lab.local"
+      ]
+    },
+    {
+      "ref": "crypto/certificate/127.0.0.1:9443/CN_rsa.lab.local",
+      "dependsOn": [
+        "crypto/algorithm/RSA_with_SHA-256",
+        "crypto/key/127.0.0.1:9443_certificate_CN_rsa.lab.local"
+      ]
+    },
+    {
+      "ref": "crypto/certificate/CN_backup.vendor.example/CN_backup.vendor.example",
+      "dependsOn": [
+        "crypto/algorithm/ECDSA_with_SHA-256",
+        "crypto/key/CN_backup.vendor.example_certificate_CN_backup.vendor.example"
+      ]
+    },
+    {
+      "ref": "crypto/certificate/CN_legacy-printer.example.com/CN_legacy-printer.example.com",
+      "dependsOn": [
+        "crypto/algorithm/RSA_with_SHA-1",
+        "crypto/key/CN_legacy-printer.example.com_certificate_CN_legacy-printer.example.com"
+      ]
+    },
+    {
+      "ref": "crypto/certificate/api.example.com/CN_api.example.com",
+      "dependsOn": [
+        "crypto/key/api.example.com_certificate_CN_api.example.com"
+      ]
+    },
+    {
+      "ref": "crypto/certificate/http:_www.okta.example_exk1example/CN_accounts.idp.example",
+      "dependsOn": [
+        "crypto/key/http:_www.okta.example_exk1example_certificate_CN_accounts.idp.example"
+      ]
+    },
+    {
+      "ref": "crypto/certificate/http:_www.okta.example_exk1example/CN_dev-1234.okta.example",
+      "dependsOn": [
+        "crypto/key/http:_www.okta.example_exk1example_certificate_CN_dev-1234.okta.example"
+      ]
+    },
+    {
+      "ref": "crypto/certificate/pca:us-east-1:11111111-2222-3333-4444-555555555555/CN_Example_Internal_Root",
+      "dependsOn": [
+        "crypto/algorithm/ECDSA_with_SHA-256",
+        "crypto/key/pca:us-east-1:11111111-2222-3333-4444-555555555555_certificate_CN_Example_Internal_Root"
+      ]
+    },
+    {
+      "ref": "crypto/certificate/rds:us-east-1:analytics/ECDSA_P-384",
+      "dependsOn": [
+        "crypto/key/rds:us-east-1:analytics_certificate"
+      ]
+    },
+    {
+      "ref": "crypto/certificate/rds:us-east-1:orders-db/RSA-2048",
+      "dependsOn": [
+        "crypto/key/rds:us-east-1:orders-db_certificate"
+      ]
+    },
+    {
+      "ref": "crypto/certificate/www.example.com/CN_www.example.com",
+      "dependsOn": [
+        "crypto/key/www.example.com_certificate_CN_www.example.com"
+      ]
+    },
+    {
+      "ref": "crypto/key/10.0.3.20:22_host_key_Ed25519",
+      "dependsOn": [
+        "crypto/algorithm/Ed25519"
+      ]
+    },
+    {
+      "ref": "crypto/key/10.0.3.21:22_host_key_Ed25519",
+      "dependsOn": [
+        "crypto/algorithm/Ed25519"
+      ]
+    },
+    {
+      "ref": "crypto/key/10.0.3.22:22_host_key_RSA_with_SHA-1",
+      "dependsOn": [
+        "crypto/algorithm/RSA_with_SHA-1"
+      ]
+    },
+    {
+      "ref": "crypto/key/127.0.0.1:10443_certificate_CN_pq.lab.local",
+      "dependsOn": [
+        "crypto/algorithm/ECDSA_P-384"
+      ]
+    },
+    {
+      "ref": "crypto/key/127.0.0.1:11443_certificate_CN_mldsa.lab.local",
+      "dependsOn": [
+        "crypto/algorithm/ML-DSA-65"
+      ]
+    },
+    {
+      "ref": "crypto/key/127.0.0.1:2222_host_key_ECDSA_P-256",
+      "dependsOn": [
+        "crypto/algorithm/ECDSA_P-256"
+      ]
+    },
+    {
+      "ref": "crypto/key/127.0.0.1:2222_host_key_Ed25519",
+      "dependsOn": [
+        "crypto/algorithm/Ed25519"
+      ]
+    },
+    {
+      "ref": "crypto/key/127.0.0.1:8443_certificate_CN_ec.lab.local",
+      "dependsOn": [
+        "crypto/algorithm/ECDSA_P-256"
+      ]
+    },
+    {
+      "ref": "crypto/key/127.0.0.1:9443_certificate_CN_rsa.lab.local",
+      "dependsOn": [
+        "crypto/algorithm/RSA-2048"
+      ]
+    },
+    {
+      "ref": "crypto/key/CN_backup.vendor.example_certificate_CN_backup.vendor.example",
+      "dependsOn": [
+        "crypto/algorithm/ECDSA_P-256"
+      ]
+    },
+    {
+      "ref": "crypto/key/CN_legacy-printer.example.com_certificate_CN_legacy-printer.example.com",
+      "dependsOn": [
+        "crypto/algorithm/RSA-1024"
+      ]
+    },
+    {
+      "ref": "crypto/key/api.example.com_certificate_CN_api.example.com",
+      "dependsOn": [
+        "crypto/algorithm/RSA-2048"
+      ]
+    },
+    {
+      "ref": "crypto/key/ec2-key:us-east-1:bastion_user_key_Ed25519_key-0a1b2c3d4e5f60002",
+      "dependsOn": [
+        "crypto/algorithm/Ed25519"
+      ]
+    },
+    {
+      "ref": "crypto/key/ec2-key:us-east-1:deploy-2019_user_key_RSA_key-0a1b2c3d4e5f60001",
+      "dependsOn": [
+        "crypto/algorithm/RSA"
+      ]
+    },
+    {
+      "ref": "crypto/key/ed._domainkey.lab.example_dkim_key_Ed25519_ed._domainkey.lab.example",
+      "dependsOn": [
+        "crypto/algorithm/Ed25519"
+      ]
+    },
+    {
+      "ref": "crypto/key/github:alice_SHA256:JvYyucPr9hQX_user_key_Ed25519_SHA256:JvYyucPr9hQXxIo1JlKnGQdTAdclx6x4W4TVKvMJVts",
+      "dependsOn": [
+        "crypto/algorithm/Ed25519"
+      ]
+    },
+    {
+      "ref": "crypto/key/github:bob_SHA256:XW2Pf9wAmrF0_user_key_ECDSA_P-256_SHA256:XW2Pf9wAmrF0zF2HLeQ0qDaF9MUHL39pB83GTMlUlzE",
+      "dependsOn": [
+        "crypto/algorithm/ECDSA_P-256"
+      ]
+    },
+    {
+      "ref": "crypto/key/github:carol_SHA256:eUoAaPumIORv_user_key_ECDSA_P-384_SHA256:eUoAaPumIORvuFvFJe2N7sXN_wvGvmupf_BWnixj0Uk",
+      "dependsOn": [
+        "crypto/algorithm/ECDSA_P-384"
+      ]
+    },
+    {
+      "ref": "crypto/key/github:example-org_api_SHA256:8sdud5_nUPy_deploy_key_RSA-3072_SHA256:8sdud5_nUPyfhirEWDeLZO_iRpq7NlQTLr7DLs2HFs",
+      "dependsOn": [
+        "crypto/algorithm/RSA-3072"
+      ]
+    },
+    {
+      "ref": "crypto/key/google._domainkey.lab.example_dkim_key_RSA-1024_google._domainkey.lab.example",
+      "dependsOn": [
+        "crypto/algorithm/RSA-1024"
+      ]
+    },
+    {
+      "ref": "crypto/key/http:_www.okta.example_exk1example_certificate_CN_accounts.idp.example",
+      "dependsOn": [
+        "crypto/algorithm/ECDSA_P-256"
+      ]
+    },
+    {
+      "ref": "crypto/key/http:_www.okta.example_exk1example_certificate_CN_dev-1234.okta.example",
+      "dependsOn": [
+        "crypto/algorithm/RSA-2048"
+      ]
+    },
+    {
+      "ref": "crypto/key/https:_login.example.com_sso_key_ECDSA_P-256_ec1",
+      "dependsOn": [
+        "crypto/algorithm/ECDSA_P-256"
+      ]
+    },
+    {
+      "ref": "crypto/key/https:_login.example.com_sso_key_Ed25519_ed1",
+      "dependsOn": [
+        "crypto/algorithm/Ed25519"
+      ]
+    },
+    {
+      "ref": "crypto/key/https:_login.example.com_sso_key_RSA-2048_rsa1",
+      "dependsOn": [
+        "crypto/algorithm/RSA-2048"
+      ]
+    },
+    {
+      "ref": "crypto/key/kms:us-east-1:1111-aaaa",
+      "dependsOn": [
+        "crypto/algorithm/AES-256"
+      ]
+    },
+    {
+      "ref": "crypto/key/kms:us-east-1:2222-bbbb",
+      "dependsOn": [
+        "crypto/algorithm/ECDSA_P-256"
+      ]
+    },
+    {
+      "ref": "crypto/key/kms:us-east-1:4444-dddd",
+      "dependsOn": [
+        "crypto/algorithm/ML-DSA-65"
+      ]
+    },
+    {
+      "ref": "crypto/key/lab.example_dnssec_key_ECDSA_P-256_ZSK_60744_KSK_12442",
+      "dependsOn": [
+        "crypto/algorithm/ECDSA_P-256"
+      ]
+    },
+    {
+      "ref": "crypto/key/legacy.example_dnssec_key_RSA-1024_ZSK_35604",
+      "dependsOn": [
+        "crypto/algorithm/RSA-1024"
+      ]
+    },
+    {
+      "ref": "crypto/key/legacy.example_dnssec_key_RSA-2048_KSK_55486",
+      "dependsOn": [
+        "crypto/algorithm/RSA-2048"
+      ]
+    },
+    {
+      "ref": "crypto/key/old.example_dnssec_key_RSA_with_SHA-1_KSK_36257_ZSK_36600",
+      "dependsOn": [
+        "crypto/algorithm/RSA_with_SHA-1"
+      ]
+    },
+    {
+      "ref": "crypto/key/pca:us-east-1:11111111-2222-3333-4444-555555555555_certificate_CN_Example_Internal_Root",
+      "dependsOn": [
+        "crypto/algorithm/ECDSA_P-256"
+      ]
+    },
+    {
+      "ref": "crypto/key/rds:us-east-1:analytics_certificate",
+      "dependsOn": [
+        "crypto/algorithm/ECDSA_P-384"
+      ]
+    },
+    {
+      "ref": "crypto/key/rds:us-east-1:orders-db_certificate",
+      "dependsOn": [
+        "crypto/algorithm/RSA-2048"
+      ]
+    },
+    {
+      "ref": "crypto/key/root@dev-laptop_SHA256:8sdud5_nUPy_user_key_RSA-3072_SHA256:8sdud5_nUPyfhirEWDeLZO_iRpq7NlQTLr7DLs2HFs",
+      "dependsOn": [
+        "crypto/algorithm/RSA-3072"
+      ]
+    },
+    {
+      "ref": "crypto/key/root@dev-laptop_SHA256:JvYyucPr9hQX_user_key_Ed25519_SHA256:JvYyucPr9hQXxIo1JlKnGQdTAdclx6x4W4TVKvMJVts",
+      "dependsOn": [
+        "crypto/algorithm/Ed25519"
+      ]
+    },
+    {
+      "ref": "crypto/key/root@dev-laptop_SHA256:XW2Pf9wAmrF0_user_key_ECDSA_P-256_SHA256:XW2Pf9wAmrF0zF2HLeQ0qDaF9MUHL39pB83GTMlUlzE",
+      "dependsOn": [
+        "crypto/algorithm/ECDSA_P-256"
+      ]
+    },
+    {
+      "ref": "crypto/key/root@dev-laptop_SHA256:eUoAaPumIORv_user_key_ECDSA_P-384_SHA256:eUoAaPumIORvuFvFJe2N7sXN_wvGvmupf_BWnixj0Uk",
+      "dependsOn": [
+        "crypto/algorithm/ECDSA_P-384"
+      ]
+    },
+    {
+      "ref": "crypto/key/root@dev-laptop_git_signing_signing_key_Ed25519",
+      "dependsOn": [
+        "crypto/algorithm/Ed25519"
+      ]
+    },
+    {
+      "ref": "crypto/key/root@dev-laptop_gpg_554B517C954D6E53",
+      "dependsOn": [
+        "crypto/algorithm/X25519"
+      ]
+    },
+    {
+      "ref": "crypto/key/root@dev-laptop_gpg_5BA459F63F4FDA3E",
+      "dependsOn": [
+        "crypto/algorithm/RSA-4096"
+      ]
+    },
+    {
+      "ref": "crypto/key/root@dev-laptop_gpg_E6DD97DD94E5E179",
+      "dependsOn": [
+        "crypto/algorithm/Ed25519"
+      ]
+    },
+    {
+      "ref": "crypto/key/selector1._domainkey.lab.example_dkim_key_RSA-2048_selector1._domainkey.lab.example",
+      "dependsOn": [
+        "crypto/algorithm/RSA-2048"
+      ]
+    },
+    {
+      "ref": "crypto/key/vm:22_host_key_ECDSA_P-256",
+      "dependsOn": [
+        "crypto/algorithm/ECDSA_P-256"
+      ]
+    },
+    {
+      "ref": "crypto/key/vm:22_host_key_Ed25519",
+      "dependsOn": [
+        "crypto/algorithm/Ed25519"
+      ]
+    },
+    {
+      "ref": "crypto/key/vm:22_host_key_RSA-3072",
+      "dependsOn": [
+        "crypto/algorithm/RSA-3072"
+      ]
+    },
+    {
+      "ref": "crypto/key/www.example.com_certificate_CN_www.example.com",
+      "dependsOn": [
+        "crypto/algorithm/ECDSA_P-256"
+      ]
+    },
+    {
+      "ref": "crypto/protocol/127.0.0.1:10443/TLS_1.2",
+      "dependsOn": [
+        "crypto/algorithm/DH-2048",
+        "crypto/algorithm/DH-3072",
+        "crypto/algorithm/ECDSA_with_SHA-256",
+        "crypto/algorithm/P-256",
+        "crypto/algorithm/P-384",
+        "crypto/algorithm/P-521",
+        "crypto/algorithm/X25519",
+        "crypto/algorithm/X448"
+      ]
+    },
+    {
+      "ref": "crypto/protocol/127.0.0.1:10443/TLS_1.3",
+      "dependsOn": [
+        "crypto/algorithm/DH-2048",
+        "crypto/algorithm/DH-3072",
+        "crypto/algorithm/ECDSA_with_SHA-256",
+        "crypto/algorithm/P-256",
+        "crypto/algorithm/P-384",
+        "crypto/algorithm/P-521",
+        "crypto/algorithm/X25519",
+        "crypto/algorithm/X25519MLKEM768",
+        "crypto/algorithm/X448"
+      ]
+    },
+    {
+      "ref": "crypto/protocol/127.0.0.1:11443/TLS_1.3",
+      "dependsOn": [
+        "crypto/algorithm/DH-2048",
+        "crypto/algorithm/DH-3072",
+        "crypto/algorithm/ML-DSA-65",
+        "crypto/algorithm/P-256",
+        "crypto/algorithm/P-384",
+        "crypto/algorithm/P-521",
+        "crypto/algorithm/X25519",
+        "crypto/algorithm/X25519MLKEM768",
+        "crypto/algorithm/X448"
+      ]
+    },
+    {
+      "ref": "crypto/protocol/127.0.0.1:2222/SSH-2",
+      "dependsOn": [
+        "crypto/algorithm/DH-2048",
+        "crypto/algorithm/DH-4096",
+        "crypto/algorithm/DH-8192",
+        "crypto/algorithm/DH-GEX",
+        "crypto/algorithm/ECDSA_P-256",
+        "crypto/algorithm/Ed25519",
+        "crypto/algorithm/P-256",
+        "crypto/algorithm/P-384",
+        "crypto/algorithm/P-521",
+        "crypto/algorithm/X25519",
+        "crypto/algorithm/sntrup761x25519_hybrid_PQ"
+      ]
+    },
+    {
+      "ref": "crypto/protocol/127.0.0.1:8443/TLS_1.2",
+      "dependsOn": [
+        "crypto/algorithm/DH-2048",
+        "crypto/algorithm/DH-3072",
+        "crypto/algorithm/DH-4096",
+        "crypto/algorithm/DH-6144",
+        "crypto/algorithm/DH-8192",
+        "crypto/algorithm/ECDSA_with_SHA-256",
+        "crypto/algorithm/P-256",
+        "crypto/algorithm/P-384",
+        "crypto/algorithm/P-521",
+        "crypto/algorithm/X25519",
+        "crypto/algorithm/X448"
+      ]
+    },
+    {
+      "ref": "crypto/protocol/127.0.0.1:8443/TLS_1.3",
+      "dependsOn": [
+        "crypto/algorithm/DH-2048",
+        "crypto/algorithm/DH-3072",
+        "crypto/algorithm/DH-4096",
+        "crypto/algorithm/DH-6144",
+        "crypto/algorithm/DH-8192",
+        "crypto/algorithm/ECDSA_with_SHA-256",
+        "crypto/algorithm/P-256",
+        "crypto/algorithm/P-384",
+        "crypto/algorithm/P-521",
+        "crypto/algorithm/X25519",
+        "crypto/algorithm/X448"
+      ]
+    },
+    {
+      "ref": "crypto/protocol/127.0.0.1:9443/TLS_1.2",
+      "dependsOn": [
+        "crypto/algorithm/DH-2048",
+        "crypto/algorithm/P-256",
+        "crypto/algorithm/P-384",
+        "crypto/algorithm/P-521",
+        "crypto/algorithm/RSA_key_transport_2048",
+        "crypto/algorithm/RSA_with_SHA-256",
+        "crypto/algorithm/X25519",
+        "crypto/algorithm/X448"
+      ]
+    },
+    {
+      "ref": "crypto/protocol/app.example.com:443/TLS_1.3",
+      "dependsOn": [
+        "crypto/algorithm/X25519"
+      ]
+    },
+    {
+      "ref": "crypto/protocol/backup.vendor.example:443/TLS_1.2",
+      "dependsOn": [
+        "crypto/algorithm/P-256"
+      ]
+    },
+    {
+      "ref": "crypto/protocol/lab.example:443/QUIC"
+    },
+    {
+      "ref": "crypto/protocol/legacy-printer.example.com:8443/TLS_1.0"
+    },
+    {
+      "ref": "crypto/protocol/old-zeek.example.com:443/TLS_1.3",
+      "dependsOn": [
+        "crypto/algorithm/X25519MLKEM768"
+      ]
+    },
+    {
+      "ref": "crypto/protocol/vm/TLS_1.0",
+      "dependsOn": [
+        "crypto/algorithm/P-256",
+        "crypto/algorithm/X25519"
+      ]
+    },
+    {
+      "ref": "crypto/protocol/vm/TLS_1.1",
+      "dependsOn": [
+        "crypto/algorithm/P-256",
+        "crypto/algorithm/X25519"
+      ]
+    },
+    {
+      "ref": "crypto/protocol/vm/TLS_1.2",
+      "dependsOn": [
+        "crypto/algorithm/P-256",
+        "crypto/algorithm/X25519"
+      ]
+    },
+    {
+      "ref": "crypto/protocol/vm/TLS_1.3",
+      "dependsOn": [
+        "crypto/algorithm/P-256",
+        "crypto/algorithm/X25519"
+      ]
+    },
+    {
+      "ref": "crypto/protocol/vpn.lab.example:500/IKEv2",
+      "dependsOn": [
+        "crypto/algorithm/DH-1024",
+        "crypto/algorithm/DH-2048",
+        "crypto/algorithm/P-256",
+        "crypto/algorithm/P-384"
+      ]
+    },
+    {
+      "ref": "crypto/protocol/www.example.com:443/TLS_1.3",
+      "dependsOn": [
+        "crypto/algorithm/X25519MLKEM768"
+      ]
+    },
+    {
+      "ref": "library/127.0.0.1/OpenSSH_9.6p1"
+    },
+    {
+      "ref": "library/build-server/Go_1.23.4"
+    },
+    {
+      "ref": "library/build-server/Go_1.26.1"
+    },
+    {
+      "ref": "library/build-server/aws-lc-rs_1.16.2"
+    },
+    {
+      "ref": "library/build-server/rustls_0.23.41"
+    },
+    {
+      "ref": "library/registry.example.com_billing-api:1.4.2/GnuTLS_3.8.3"
+    },
+    {
+      "ref": "library/registry.example.com_billing-api:1.4.2/NSS_3.98"
+    },
+    {
+      "ref": "library/registry.example.com_billing-api:1.4.2/OpenSSL_3.0.13"
+    },
+    {
+      "ref": "library/registry.example.com_billing-api:1.4.2/libgcrypt_1.10.3"
+    },
+    {
+      "ref": "library/root@dev-laptop_ssh_client/OpenSSH_9.6p1"
+    },
+    {
+      "ref": "library/vm/GnuTLS_3.8.3"
+    },
+    {
+      "ref": "library/vm/NSS_3.98"
+    },
+    {
+      "ref": "library/vm/OpenSSL_3.0.13"
+    },
+    {
+      "ref": "library/vm/libgcrypt_1.10.3"
+    },
+    {
+      "ref": "service/10.0.3.20:22",
+      "dependsOn": [
+        "crypto/key/10.0.3.20:22_host_key_Ed25519"
+      ]
+    },
+    {
+      "ref": "service/10.0.3.21:22",
+      "dependsOn": [
+        "crypto/key/10.0.3.21:22_host_key_Ed25519"
+      ]
+    },
+    {
+      "ref": "service/10.0.3.22:22",
+      "dependsOn": [
+        "crypto/key/10.0.3.22:22_host_key_RSA_with_SHA-1"
+      ]
+    },
+    {
+      "ref": "service/127.0.0.1:10443",
+      "dependsOn": [
+        "crypto/certificate/127.0.0.1:10443/CN_pq.lab.local",
+        "crypto/protocol/127.0.0.1:10443/TLS_1.2",
+        "crypto/protocol/127.0.0.1:10443/TLS_1.3"
+      ]
+    },
+    {
+      "ref": "service/127.0.0.1:11443",
+      "dependsOn": [
+        "crypto/certificate/127.0.0.1:11443/CN_mldsa.lab.local",
+        "crypto/protocol/127.0.0.1:11443/TLS_1.3"
+      ]
+    },
+    {
+      "ref": "service/127.0.0.1:2222",
+      "dependsOn": [
+        "crypto/key/127.0.0.1:2222_host_key_ECDSA_P-256",
+        "crypto/key/127.0.0.1:2222_host_key_Ed25519",
+        "crypto/protocol/127.0.0.1:2222/SSH-2",
+        "library/127.0.0.1/OpenSSH_9.6p1"
+      ]
+    },
+    {
+      "ref": "service/127.0.0.1:8443",
+      "dependsOn": [
+        "crypto/certificate/127.0.0.1:8443/CN_ec.lab.local",
+        "crypto/protocol/127.0.0.1:8443/TLS_1.2",
+        "crypto/protocol/127.0.0.1:8443/TLS_1.3"
+      ]
+    },
+    {
+      "ref": "service/127.0.0.1:9443",
+      "dependsOn": [
+        "crypto/certificate/127.0.0.1:9443/CN_rsa.lab.local",
+        "crypto/protocol/127.0.0.1:9443/TLS_1.2"
+      ]
+    },
+    {
+      "ref": "service/app.example.com:443",
+      "dependsOn": [
+        "crypto/protocol/app.example.com:443/TLS_1.3"
+      ]
+    },
+    {
+      "ref": "service/backup.vendor.example:443",
+      "dependsOn": [
+        "crypto/protocol/backup.vendor.example:443/TLS_1.2"
+      ]
+    },
+    {
+      "ref": "service/dns/lab.example",
+      "dependsOn": [
+        "crypto/algorithm/ECDSA_P-256",
+        "crypto/algorithm/X25519",
+        "crypto/key/lab.example_dnssec_key_ECDSA_P-256_ZSK_60744_KSK_12442"
+      ]
+    },
+    {
+      "ref": "service/dns/legacy.example",
+      "dependsOn": [
+        "crypto/algorithm/RSA-1024",
+        "crypto/algorithm/RSA-2048",
+        "crypto/key/legacy.example_dnssec_key_RSA-1024_ZSK_35604",
+        "crypto/key/legacy.example_dnssec_key_RSA-2048_KSK_55486"
+      ]
+    },
+    {
+      "ref": "service/dns/old.example",
+      "dependsOn": [
+        "crypto/algorithm/RSA_with_SHA-1",
+        "crypto/key/old.example_dnssec_key_RSA_with_SHA-1_KSK_36257_ZSK_36600"
+      ]
+    },
+    {
+      "ref": "service/ec2/ec2-key:us-east-1:bastion",
+      "dependsOn": [
+        "crypto/algorithm/Ed25519",
+        "crypto/key/ec2-key:us-east-1:bastion_user_key_Ed25519_key-0a1b2c3d4e5f60002"
+      ]
+    },
+    {
+      "ref": "service/ec2/ec2-key:us-east-1:deploy-2019",
+      "dependsOn": [
+        "crypto/algorithm/RSA",
+        "crypto/key/ec2-key:us-east-1:deploy-2019_user_key_RSA_key-0a1b2c3d4e5f60001"
+      ]
+    },
+    {
+      "ref": "service/email/ed._domainkey.lab.example",
+      "dependsOn": [
+        "crypto/algorithm/Ed25519",
+        "crypto/key/ed._domainkey.lab.example_dkim_key_Ed25519_ed._domainkey.lab.example"
+      ]
+    },
+    {
+      "ref": "service/email/google._domainkey.lab.example",
+      "dependsOn": [
+        "crypto/algorithm/RSA-1024",
+        "crypto/key/google._domainkey.lab.example_dkim_key_RSA-1024_google._domainkey.lab.example"
+      ]
+    },
+    {
+      "ref": "service/email/selector1._domainkey.lab.example",
+      "dependsOn": [
+        "crypto/algorithm/RSA-2048",
+        "crypto/key/selector1._domainkey.lab.example_dkim_key_RSA-2048_selector1._domainkey.lab.example"
+      ]
+    },
+    {
+      "ref": "service/ike/vpn.lab.example:500",
+      "dependsOn": [
+        "crypto/algorithm/DH-1024",
+        "crypto/algorithm/DH-2048",
+        "crypto/algorithm/P-256",
+        "crypto/algorithm/P-384",
+        "crypto/protocol/vpn.lab.example:500/IKEv2"
+      ]
+    },
+    {
+      "ref": "service/ipsec/vpn-gw.lab:500",
+      "dependsOn": [
+        "crypto/algorithm/DH-1024",
+        "crypto/algorithm/DH-2048",
+        "crypto/algorithm/P-256",
+        "crypto/algorithm/P-384"
+      ]
+    },
+    {
+      "ref": "service/lb/api-alb:443"
+    },
+    {
+      "ref": "service/lb/api.example.com:443"
+    },
+    {
+      "ref": "service/lb/d222222abcdef8.cloudfront.net:443"
+    },
+    {
+      "ref": "service/lb/legacy-api.example.com:443"
+    },
+    {
+      "ref": "service/lb/old-alb:443"
+    },
+    {
+      "ref": "service/lb/web-alb:443"
+    },
+    {
+      "ref": "service/lb/www.example.com:443",
+      "dependsOn": [
+        "crypto/protocol/www.example.com:443/TLS_1.3"
+      ]
+    },
+    {
+      "ref": "service/legacy-printer.example.com:8443",
+      "dependsOn": [
+        "crypto/protocol/legacy-printer.example.com:8443/TLS_1.0"
+      ]
+    },
+    {
+      "ref": "service/old-zeek.example.com:443",
+      "dependsOn": [
+        "crypto/protocol/old-zeek.example.com:443/TLS_1.3"
+      ]
+    },
+    {
+      "ref": "service/private-ca/pca:us-east-1:11111111-2222-3333-4444-555555555555",
+      "dependsOn": [
+        "crypto/algorithm/ECDSA_with_SHA-256",
+        "crypto/certificate/pca:us-east-1:11111111-2222-3333-4444-555555555555/CN_Example_Internal_Root"
+      ]
+    },
+    {
+      "ref": "service/quic/lab.example:443",
+      "dependsOn": [
+        "crypto/protocol/lab.example:443/QUIC"
+      ]
+    },
+    {
+      "ref": "service/rds/rds:us-east-1:analytics",
+      "dependsOn": [
+        "crypto/certificate/rds:us-east-1:analytics/ECDSA_P-384"
+      ]
+    },
+    {
+      "ref": "service/rds/rds:us-east-1:orders-db",
+      "dependsOn": [
+        "crypto/certificate/rds:us-east-1:orders-db/RSA-2048"
+      ]
+    },
+    {
+      "ref": "service/saml/http:_www.okta.example_exk1example",
+      "dependsOn": [
+        "crypto/algorithm/ECDSA_with_SHA-256",
+        "crypto/algorithm/RSA_with_SHA-256",
+        "crypto/certificate/http:_www.okta.example_exk1example/CN_accounts.idp.example",
+        "crypto/certificate/http:_www.okta.example_exk1example/CN_dev-1234.okta.example"
+      ]
+    },
+    {
+      "ref": "service/sso/https:_login.example.com",
+      "dependsOn": [
+        "crypto/key/https:_login.example.com_sso_key_ECDSA_P-256_ec1",
+        "crypto/key/https:_login.example.com_sso_key_Ed25519_ed1",
+        "crypto/key/https:_login.example.com_sso_key_RSA-2048_rsa1"
+      ]
+    },
+    {
+      "ref": "service/vendor/Acme_SSO"
+    },
+    {
+      "ref": "service/vendor/PayrollNow"
+    },
+    {
+      "ref": "service/vendor/VPNCo_Gateway"
+    },
+    {
+      "ref": "service/vm:22",
+      "dependsOn": [
+        "crypto/key/vm:22_host_key_ECDSA_P-256",
+        "crypto/key/vm:22_host_key_Ed25519",
+        "crypto/key/vm:22_host_key_RSA-3072"
+      ]
+    },
+    {
+      "ref": "service/wireguard/vpn-gw.lab_wg:wg0",
+      "dependsOn": [
+        "crypto/algorithm/X25519"
+      ]
+    }
+  ]
+}

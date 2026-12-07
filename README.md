@@ -1,0 +1,247 @@
+# pqc-crypto-inventory
+
+Find the cryptography in the software you run, and get one ranked list of what to fix
+for the move to post-quantum cryptography.
+
+You probably don't have the source code for most of what your company runs: web servers,
+databases, VPNs, SSO, vendor appliances, SaaS. This tool looks at your systems from the outside
+(the network, the servers and the cloud) and works whatever language the software is written in.
+
+It uses scanners you may already know (nmap, testssl.sh, ssh-audit, Zeek, Syft, the AWS CLI).
+What it adds is the part nobody wants to do by hand: it reads all their different output formats,
+puts every finding into one common format, decides how risky each one is, merges duplicates
+and writes a report that says what to fix first.
+
+> **Only scan networks and systems you own or have written permission to test.**
+> Tell your security and network teams before you run anything. Scans can trip alarms.
+
+## What you get
+
+`run-all.sh` writes these files to `./inventory`:
+
+| File | What it is |
+| --- | --- |
+| `report.md` | Start here. Endpoints without post-quantum key exchange, then findings ranked by what to fix first. |
+| `inventory.csv` | One row per finding. Open it in a spreadsheet and add owners and dates. |
+| `assets.csv` | One row per endpoint or asset: does it do post-quantum key exchange, and what is its worst problem? |
+| `cbom.json` | A CycloneDX cryptographic bill of materials (CBOM), validated against the official schema. For other tools. |
+| `findings.jsonl` | The findings in this tool's own format, with every detail. |
+
+Every finding gets one of these risk levels:
+
+| Risk | Meaning |
+| --- | --- |
+| `weak-now` | Broken or deprecated today, quantum or not. TLS 1.0, SHA-1 signatures, 1024-bit keys. |
+| `ec256` | Key exchange on a 256-bit elliptic curve (P-256, X25519), including encryption keys like GPG X25519 subkeys. Not quantum-safe, and traffic or files recorded today could be read later. Under suspicion since December 2026. |
+| `ec256-sig` | A signature, certificate or signing key on a 256-bit curve (P-256, Ed25519). Not quantum-safe and under suspicion, but recorded traffic isn't at risk from it. Plan the change; public P-256 CA certificates have a deadline. |
+| `quantum-vulnerable` | Fine today, broken by a future quantum computer. RSA, P-384, finite-field DH. |
+| `review` | Not enough information to decide. A person should look. |
+| `pq-ready` | Post-quantum or hybrid: ML-KEM, X25519MLKEM768, ML-DSA. This is the goal. |
+| `ok` | Not affected: symmetric crypto, current protocol versions. |
+
+The rules are in one file, [`pqcinv/classify.py`](pqcinv/classify.py), so they are easy to read and update.
+
+## Quick start
+
+```bash
+git clone <this repo> && cd pqc-crypto-inventory
+cp config.env.example config.env
+# Edit config.env: your ranges, domains, and SCAN_I_HAVE_PERMISSION=yes
+./run-all.sh --playbook quick
+```
+
+You need bash, Python 3.9+ (no extra packages), `jq`, `curl` and `nmap`.
+For better results also install [testssl.sh](https://testssl.sh), [ssh-audit](https://github.com/jtesta/ssh-audit)
+(`pip install ssh-audit`) and OpenSSL 3.5 or newer for the post-quantum check.
+
+## Playbooks
+
+| Playbook | Steps | When to use it |
+| --- | --- | --- |
+| `quick` | 2, 3, 8 | A first answer fast. Needs only a laptop and permission to scan. |
+| `full` | 2 to 8 | The real inventory. Adds servers, containers, traffic, cloud and vendors. |
+| `full-extras` | 2 to 8 and extras | Adds eBPF tracing on servers and a schedule to keep it current. |
+
+## The steps
+
+| Step | Collector | What it finds |
+| --- | --- | --- |
+| 1. List what you run | `config.env` | Your ranges, domains, servers, images, cloud accounts and vendors. |
+| 2. Scan your network | `collectors/02-network/` | Every TLS and SSH service, what it supports, and whether it accepts post-quantum key exchange. Over UDP: the key exchange groups each IPsec VPN gateway accepts, whether old IKEv1 still works, and which web hosts offer QUIC. |
+| 3. Certificates, login keys and DNS | `collectors/03-identity/` | Public certificates from Certificate Transparency, the signing keys of your SSO (OpenID Connect and SAML) and of CI token issuers such as GitHub Actions, and (with `GITHUB_ORG`) the SSH and signing keys your organization's members and repos have registered on GitHub. From DNS: DNSSEC signing keys, DKIM email signing keys and Encrypted Client Hello keys. |
+| 4. Servers, containers and credentials | `collectors/04-hosts/` | Crypto libraries installed and loaded, crypto built into running programs (the Go version, Rust crates like rustls and ring, or a compiled-in OpenSSL), SSH and web server settings, WireGuard and strongSwan VPN settings, container image libraries, and the keys people use: SSH keys in the agent, in `~/.ssh` and in `authorized_keys`, GPG keys, Git commit signing, and whether the SSH client asks for post-quantum key exchange. |
+| 5. Listen to your network | `collectors/05-network-listen/` | What real traffic uses, in both directions, from Zeek logs. |
+| 6. Cloud settings | `collectors/06-cloud/aws-collect.sh` | On AWS: load balancer, CloudFront and API Gateway TLS settings, ACM certificates, KMS keys, EC2 SSH key pairs, Private CA authorities, and the CA behind each RDS database's certificate. |
+| 7. Ask your vendors | `collectors/07-vendors/` | Questions to send, and a CSV for the answers. |
+| 8. Put it together | `pqc-inventory build` | The report and inventory files above. |
+
+You can run any collector on its own. You can also skip the collectors and drop tool output
+you already have into `results/`: files are recognized by their content, not their name.
+Then run `./run-all.sh --build-only`.
+
+## Supported inputs
+
+| Tool | Output it reads |
+| --- | --- |
+| nmap | XML (`-oX`) with `ssl-cert`, `ssl-enum-ciphers`, `ssh2-enum-algos` |
+| testssl.sh | JSON (`--jsonfile`) from `--protocols --fs --server-defaults` |
+| ssh-audit | JSON (`-j`) |
+| pq-check.sh | CSV from `collectors/02-network/pq-check.sh` (needs OpenSSL 3.5+) |
+| ike-probe.py | JSON lines from `collectors/02-network/udp-check.sh`: IKEv2 groups, plus IKEv1 via ike-scan if installed |
+| dig | JSON from `collectors/03-identity/dns-crypto.sh`: DNSKEY, DKIM TXT and HTTPS records |
+| SAML metadata | XML from your identity provider, fetched by `collect-identity.sh` from `SAML_METADATA_URLS` |
+| Zeek | `ssl.log`, `ssh.log`, `x509.log`, JSON or TSV |
+| host-crypto.sh | JSON lines from `collectors/04-hosts/host-crypto.sh` |
+| credentials-crypto.sh | JSON lines from `collectors/04-hosts/credentials-crypto.sh` (public key details only, no comments) |
+| GitHub | JSON from `collectors/03-identity/github-keys.sh` (needs the `gh` CLI) |
+| Syft | JSON (`-o json`) |
+| AWS CLI | JSON from `collectors/06-cloud/aws-collect.sh` |
+| OpenID Connect | JWKS from `collectors/03-identity/collect-identity.sh` |
+| Vendors | `vendor-answers.csv` |
+
+## The CBOM
+
+`cbom.json` follows the cryptography part of CycloneDX, the OWASP bill-of-materials standard.
+CycloneDX 1.6 added it in 2024 and is also published as Ecma standard ECMA-424. The default is 1.6;
+set `CBOM_SPEC=1.7` in `config.env` (or `--cbom-spec 1.7`) for the newer version.
+
+| CycloneDX | What goes in it |
+| --- | --- |
+| `algorithm` asset | Every distinct algorithm, with primitive (`kem`, `key-agree`, `signature`, ...), curve, parameter set, OID, classical security level and NIST quantum security level (0 means not quantum-safe). 1.7 adds the algorithm family and the standard curve name. |
+| `certificate` asset | Every certificate seen, with subject, issuer, validity dates, a link to its signature algorithm and a link to its public key. 1.7 adds the serial number and SHA-256 fingerprint. |
+| `related-crypto-material` asset | Certificate public keys, SSH host keys, SSO signing keys, DNSSEC and DKIM keys and cloud KMS keys, each linked to its algorithm, with key size and state where known. |
+| `protocol` asset | Each TLS, SSH or IKE version on each endpoint, and QUIC, linked to the algorithms seen there. (QUIC is type `quic` in 1.7 and `other` in 1.6, which has no QUIC type.) |
+| `library` component | Crypto libraries on servers and in container images, with versions. |
+| `services` | Each network endpoint, VPN, DNS zone, email signing key, cloud load balancer, SSO provider and vendor product. |
+| `dependencies` | The graph: service, then protocol, certificate and key, then algorithm. |
+
+Risk levels are kept as `pqcinv:risk` and `pqcinv:reason` properties, so tools that read CycloneDX
+see them too. Each algorithm lists where it was seen in its `evidence.occurrences`.
+
+Two simplifications to know about: a protocol is linked to every algorithm seen on its endpoint
+(except that post-quantum KEMs are left off TLS 1.2, which can't use them), and certificate chains
+are not modeled, only the certificate each endpoint presents.
+
+The common finding format is described in [`docs/finding-format.md`](docs/finding-format.md).
+To add a tool, write a parser in `pqcinv/parsers/` with a `sniff()` and a `parse()` function.
+
+## Credentials: run it on laptops too
+
+`credentials-crypto.sh` finds the long-lived keys people use: SSH keys, GPG keys and Git signing keys.
+`run-on-hosts.sh` runs it on every server (as root, so it covers every account), and `run-all.sh`
+runs it for you on the machine you start from. Engineers' laptops hold keys too, so ask each person
+to run it once and drop the output in `results/04-hosts/`:
+
+```bash
+./collectors/04-hosts/credentials-crypto.sh > "$(hostname)-$(whoami)-credentials.jsonl"
+```
+
+It reads only public information (key types, sizes and fingerprints) and leaves out key comments,
+which often hold email addresses. The same key seen in the agent, on disk, in `authorized_keys` and on
+GitHub shows up under the same fingerprint, so you can tell where each key is trusted.
+
+## What it covers, and what it doesn't
+
+This map is here so the gaps are visible instead of silent. "Partly" means some of it is seen, and the note says what's missing.
+
+| Area | Covered? | How, or what's missing |
+| --- | --- | --- |
+| TLS and SSH services | Yes | Steps 2 and 5. Only on the ports in `SCAN_PORTS`, so add any STARTTLS ports (SMTP 25 and 587, IMAP 143, LDAP 389) you use. |
+| Post-quantum key exchange in TLS | Yes | Step 2's check, which also tells "supported" apart from "used by default". |
+| Public certificates | Yes | Step 3, from Certificate Transparency. |
+| DNSSEC, DKIM and ECH keys | Yes | Step 3, from DNS. DKIM needs your selector names, because DNS can't list them. |
+| SSO signing keys (OpenID Connect and SAML) | Yes | Step 3. |
+| CI token signing keys | Yes | Step 3, through the issuer's OpenID configuration. |
+| Developer keys (SSH, GPG, Git signing) | Yes | Steps 3 and 4. |
+| IPsec VPNs | Partly | Step 2 finds the main IKEv2 key exchange groups. Post-quantum "additional key exchanges" (RFC 9370) are only read from strongSwan configs on hosts, not probed over the network. |
+| WireGuard | Partly | Step 4 reads the settings on hosts you can log in to. It can't be seen from the network. |
+| QUIC (HTTP/3) | Partly | Step 2 and the DNS check find where it's offered. Its key exchange groups aren't probed directly; they usually match the TCP side. |
+| Linux servers and containers | Yes | Step 4. |
+| Crypto built into programs | Partly | Go, Rust and compiled-in OpenSSL. Not crypto bundled inside Python packages or other language libraries. |
+| AWS | Yes | Step 6. |
+| Azure, Google Cloud, Cloudflare | Not yet | Contributions welcome. |
+| SaaS and appliances | Partly | Step 7: vendor answers, not measurement. |
+| Windows servers and laptops | Not yet | The host and credential collectors are bash. No Windows certificate store, Schannel, IIS or RDP settings. |
+| Internal PKI | Not yet | Private CAs (Active Directory Certificate Services, Vault, step-ca), client certificates, and certificates or keystores on disk. AWS Private CA is the exception, through step 6. |
+| Kubernetes | Not yet | Service mesh mTLS (Istio, Linkerd), ingress TLS settings, cert-manager and secrets. Only what step 2 reaches over the network. |
+| Secrets managers and HSMs | Not yet | Except AWS KMS. |
+| Software signing keys | Not yet | Package repository keys, container signing (cosign), code signing and Secure Boot keys. |
+| Hardware authenticators | Not yet | Smart cards, YubiKey PIV and passkeys. |
+| Crypto inside your own code | No | Use a source-code scanner such as CBOMkit alongside this tool. |
+
+## Fixing what you find
+
+This tool finds problems; it doesn't change anything. For SSH and PGP keys, Seth Larson's
+[How to find and upgrade SSH and PGP keys using P-256, ED25519, and Curve25519](https://sethmlarson.dev/how-to-find-and-upgrade-256-bit-curve-keys)
+walks through the fixes: turning on `mlkem768x25519-sha256` key exchange in `ssh_config`, generating
+replacement keys, the hardware-key and password-manager catches, and removing old keys from services.
+
+## Known limits
+
+- **See the coverage map above.** Windows, internal PKI, Kubernetes, secrets managers and software
+  signing keys are not covered yet.
+- **It only sees connection-level crypto.** Crypto inside an application (signing a token,
+  encrypting a database column) needs a source-code scan.
+- **Each method has blind spots.** Network scans miss outgoing-only programs. TLS 1.3 hides certificates
+  from traffic capture. The host check reads the crypto built into Go and Rust programs and compiled-in
+  OpenSSL, but not every language's (Java's is covered by its runtime version). SaaS needs vendor
+  answers. That's why the full playbook layers all of them.
+- **How endpoints are rated.** A server that offers hybrid post-quantum key exchange still has to offer
+  classical groups to older clients. Those fallbacks are listed in the notes and rated `ok`, so a
+  well-configured server isn't flagged for them. Two exceptions keep their rating: groups weak today,
+  and groups seen in real traffic, since then real clients are using them.
+- **Installed isn't the same as loaded.** A crypto library that no running program had loaded when a
+  server was checked is rated `ok`, with the reason saying so (unless it's out of support). A program
+  that only starts later, like a nightly job, won't be counted, so rerun the check now and then.
+- **The same machine can show up twice.** The tool can't tell that a hostname from one check and an
+  IP address from another are the same server.
+- **CNSA notes are off by default.** CNSA 1.0 and 2.0 only bind US national security systems. Set
+  `NATIONAL_SECURITY_SYSTEMS=yes` (or `build --nss`) to add notes like "below the CNSA minimum of
+  3072 bits".
+- **Supported isn't the same as used.** A library can support post-quantum key exchange and still not
+  use it by default, for example when a project turns off a library's default features. The network
+  scan checks both, and the report notes endpoints that accept post-quantum key exchange but don't use
+  it by default.
+- **nmap is for discovery.** Version 7.94 doesn't recognize post-quantum groups or ML-DSA certificates.
+  testssl.sh and the post-quantum check are the authority for those.
+- **The classification is a starting point.** Check every finding before acting on it.
+- **Post-quantum support changes fast.** Library versions and cloud policy names in the rules
+  reflect what was known in late 2026.
+
+## Testing
+
+```bash
+pip install jsonschema rfc3339-validator rfc3987   # only needed for the CBOM schema tests
+python3 -m unittest discover -s tests
+```
+
+Every test run validates the CBOM against the official CycloneDX 1.6 and 1.7 JSON schemas
+(copied into `tests/schema`), with strict date and IRI checks, and checks that every internal
+reference points to something that exists.
+
+`tests/fixtures/real` holds real output captured from a lab: OpenSSL 3.0 and 3.5 `s_server`
+(P-256, RSA, P-384 with hybrid ML-KEM, and an ML-DSA-65 certificate), OpenSSH 9.6, nmap 7.94,
+testssl.sh 3.3dev, ssh-audit, Syft 1.18, the host collector, the DNS collector against BIND 9.18
+zones signed with ECDSA P-256, RSA-SHA256 and RSA-SHA1 keys (with DKIM and ECH records), and the
+IKEv2 probe against strongSwan 5.9.
+`tests/fixtures/synthetic` holds hand-written samples for Zeek, AWS, JWKS, SAML metadata and vendor answers,
+which the lab could not produce. Real-world samples of those are very welcome.
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).
+
+This tool runs other people's tools and reads their output; it doesn't bundle any of them.
+All are free to use. All but nmap are open source:
+[nmap](https://nmap.org) (Nmap Public Source License),
+[testssl.sh](https://testssl.sh) (GPL 2.0),
+[ssh-audit](https://github.com/jtesta/ssh-audit) (MIT),
+[Zeek](https://zeek.org) (BSD),
+[Syft](https://github.com/anchore/syft) (Apache 2.0),
+[OpenSSL](https://www.openssl.org) (Apache 2.0),
+[dig from BIND](https://www.isc.org/bind/) (MPL 2.0),
+[ike-scan](https://github.com/royhills/ike-scan) (GPL 3.0, optional),
+[wireguard-tools](https://www.wireguard.com) (GPL 2.0, optional),
+[bpftrace](https://github.com/bpftrace/bpftrace) (Apache 2.0, optional)
+and the [AWS CLI](https://aws.amazon.com/cli/) (Apache 2.0).
+The CycloneDX schemas in `tests/schema` are from the [CycloneDX project](https://cyclonedx.org) (Apache 2.0).

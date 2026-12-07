@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<md:EntityDescriptor xmlns:md="urn:oasis:names:tc:SAML:2.0:metadata" entityID="http://www.okta.example/exk1example">
+  <md:IDPSSODescriptor WantAuthnRequestsSigned="false" protocolSupportEnumeration="urn:oasis:names:tc:SAML:2.0:protocol">
+    <md:KeyDescriptor use="signing">
+      <ds:KeyInfo xmlns:ds="http://www.w3.org/2000/09/xmldsig#"><ds:X509Data><ds:X509Certificate>MIIDITCCAgmgAwIBAgIUQsjzxo6RWJ1VQHg81l5sUswPyJEwDQYJKoZIhvcNAQELBQAwIDEeMBwGA1UEAwwVZGV2LTEyMzQub2t0YS5leGFtcGxlMB4XDTI2MTIwNzA5NDA1NVoXDTM2MTIwNDA5NDA1NVowIDEeMBwGA1UEAwwVZGV2LTEyMzQub2t0YS5leGFtcGxlMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArBO8wd2iY5595/nYhJ8SO0/5/UWnktDPyTSL1ibaAcAC7GJh/q6yRi4igu8XvLUymOYA8sP9FYYPRk0bPF4fflNYE7EM6zI4asCd+mhx2WIOUFkgdRNjtftPxyQP+bQjTszkZm8sQDJgje0KQaUkYJyrWrltAuOU92LqMd0/inklaNoUfWGlvfDfuhR5d9xP4iAtQ5JF/liQoGpH5qvkdqDSI0Rrhq713R9xgFZB7Q7qVHoVPk4lvEeLD7YXQgC/Q0Cn9mmeGfPxiWg1AE+e2+RE2pnNPKZrrKt0LQ5n6dZ9Se62gPBegTC+y+tf0nuVLOnDCBkTtcQNm0olvxUOUQIDAQABo1MwUTAdBgNVHQ4EFgQUOZzFH0CAQXInAH186SrBL+mdm7owHwYDVR0jBBgwFoAUOZzFH0CAQXInAH186SrBL+mdm7owDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAQEAPUer7j+j9ebNEqngSPlysOf6crPsvaf8hsUAj7KNfHIeNS0qLRz/KYgd+fj9fdQd978+RM5LWKKpftANgwqeRlhbrDq9g5sfcrAXEX6D4LtT606UlOuocHBvkvUfUTN6VPtpssw3/2wB4tKFMxoZKGeoQMpoQFYXlGimYFJBEme8P0YNLRKMI4SyTKIppXC4QEtXc8PP65MIekN6nm4Wv6M9Qr8Pr3hgP+QpCgw5HY/08rSO6ayZDIFZ2jTYATuSzHrUOjxSpTxkKB7l4Al+E1yva5HF7ds0Ty1bXSeNza1760KjTP/xSi8G3ny6lmM6+/aEi528+ODCo9mrhpDx2w==</ds:X509Certificate></ds:X509Data></ds:KeyInfo>
+    </md:KeyDescriptor>
+    <md:KeyDescriptor>
+      <ds:KeyInfo xmlns:ds="http://www.w3.org/2000/09/xmldsig#"><ds:X509Data><ds:X509Certificate>MIIBkzCCATmgAwIBAgIUVvDYfRpDan9X3BCqcCHFzXM3KE8wCgYIKoZIzj0EAwIwHzEdMBsGA1UEAwwUYWNjb3VudHMuaWRwLmV4YW1wbGUwHhcNMjYxMjA3MDk0MDU1WhcNMjkxMjA2MDk0MDU1WjAfMR0wGwYDVQQDDBRhY2NvdW50cy5pZHAuZXhhbXBsZTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABL+AxxjGnLfbxK4N2hy0N9JUihC2NGCm32S6PFCavCEOBaEyvavctL9RjUIJTrCyZCxCGc2BTLpNGuZugypXDZyjUzBRMB0GA1UdDgQWBBTEspIITohUg+g74OTJOPINM2bWFjAfBgNVHSMEGDAWgBTEspIITohUg+g74OTJOPINM2bWFjAPBgNVHRMBAf8EBTADAQH/MAoGCCqGSM49BAMCA0gAMEUCIEY9r/NpjF9IXdSRiNEHWwSw4avwZa8D2zKlP5te5VfxAiEA/Gb9nhpmDzYcFc5UtcHKbu8JMA5SaJCgtN18a2bW89k=</ds:X509Certificate></ds:X509Data></ds:KeyInfo>
+    </md:KeyDescriptor>
+    <md:SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="https://dev-1234.okta.example/app/sso/saml"/>
+  </md:IDPSSODescriptor>
+</md:EntityDescriptor>

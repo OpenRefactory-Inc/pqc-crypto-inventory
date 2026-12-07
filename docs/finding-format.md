@@ -1,0 +1,35 @@
+# The common finding format
+
+Every parser turns its tool's output into findings with the same fields.
+`findings.jsonl` holds one finding per line as JSON.
+
+| Field | Example | Meaning |
+| --- | --- | --- |
+| `asset` | `10.0.2.10`, `www.example.com`, `kms:us-east-1:2222-bbbb` | What the finding is about: a host, hostname, cloud resource, image or product. |
+| `port` | `443` | Network port, if there is one. |
+| `service` | `tls`, `ssh`, `https-lb`, `kms`, `container` | The kind of service. |
+| `category` | `key_exchange` | One of `key_exchange`, `signature`, `certificate`, `protocol`, `key`, `library`, `policy`, `vendor`. |
+| `algorithm` | `X25519`, `ECDSA P-256`, `TLS 1.0`, `OpenSSL 3.0.13` | The normalized name. Each algorithm has exactly one spelling. |
+| `observed` | `in_use` | How sure we are it is used: `supported` < `configured` < `present` < `in_use` < `reported`. |
+| `risk` | `ec256` | `weak-now`, `ec256`, `ec256-sig`, `quantum-vulnerable`, `review`, `pq-ready` or `ok`. |
+| `reason` | `256-bit elliptic curve...` | One line explaining the risk. |
+| `sources` | `["nmap", "testssl", "zeek"]` | Every tool that reported it. |
+| `detail` | `FS_ECDHE_curves: X25519` | The raw value from the tool(s). |
+| `source_file` | `results/02-network/testssl/...json` | Where it came from. |
+| `attrs` | `{"role": "cert_key", "subject": "CN=www.example.com", "not_after": "2027-06-01T00:00:00Z"}` | Extra details some sources know: `role` (`cert_key`, `cert_signature`, `host_key`, `sso_key`, `kms_key`, `user_key`, `signing_key`, `deploy_key`, `gpg_key`), `hardware` (a security-key-backed SSH key), `subject`, `issuer`, `not_before`, `not_after`, `serial`, `key_id`, `key_usage`, `key_bits`. Used for the CBOM. |
+
+## Normalized algorithm names
+
+| Kind | Names |
+| --- | --- |
+| Classical key exchange | `X25519`, `X448`, `P-256`, `P-384`, `P-521`, `secp256k1`, `DH-2048` (and other sizes), `DH-GEX`, `RSA key transport (2048)` |
+| Post-quantum key exchange | `X25519MLKEM768`, `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`, `ML-KEM-512/768/1024`, `mlkem768x25519 (hybrid PQ)`, `sntrup761x25519 (hybrid PQ)` |
+| Keys and signatures | `ECDSA P-256`, `ECDSA P-384`, `ECDSA P-521`, `Ed25519`, `Ed448`, `RSA-2048` (and other sizes), `RSA`, `DSA`, `RSA with SHA-1`, `ECDSA with SHA-256` |
+| Post-quantum signatures | `ML-DSA-44`, `ML-DSA-65`, `ML-DSA-87`, `SLH-DSA-...` |
+| Protocols | `SSLv2`, `SSLv3`, `TLS 1.0` to `TLS 1.3`, `SSH-1`, `SSH-2` |
+| Anything unrecognized | `unknown:<raw value>`, classified as `review` |
+
+## Merging
+
+Two findings are the same when `asset`, `port`, `category` and `algorithm` match.
+Merged findings keep every source and the strongest `observed` value.

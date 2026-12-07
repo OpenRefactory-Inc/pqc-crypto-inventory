@@ -1,0 +1,20 @@
+{"pqcinv":"host","host":"vm","type":"library","name":"libcurl3t64-gnutls","version":"8.5.0-2ubuntu10.16"}
+{"pqcinv":"host","host":"vm","type":"library","name":"libgcrypt20","version":"1.10.3-2ubuntu0.2"}
+{"pqcinv":"host","host":"vm","type":"library","name":"libgnutls30t64","version":"3.8.3-1.1ubuntu3.6"}
+{"pqcinv":"host","host":"vm","type":"library","name":"libnss3","version":"2:3.98-1ubuntu0.3"}
+{"pqcinv":"host","host":"vm","type":"library","name":"libnss3-tools","version":"2:3.98-1ubuntu0.3"}
+{"pqcinv":"host","host":"vm","type":"library","name":"libsrt1.5-gnutls","version":"1.5.3-1build2"}
+{"pqcinv":"host","host":"vm","type":"library","name":"libssl-dev","version":"3.0.13-0ubuntu3.16"}
+{"pqcinv":"host","host":"vm","type":"library","name":"libssl3t64","version":"3.0.13-0ubuntu3.16"}
+{"pqcinv":"host","host":"vm","type":"library","name":"openssl","version":"3.0.13-0ubuntu3.16"}
+{"pqcinv":"host","host":"vm","type":"openssl_cli","version":"OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)"}
+{"pqcinv":"host","host":"vm","type":"process_lib","process":"openssl","lib":"libcrypto.so.3"}
+{"pqcinv":"host","host":"vm","type":"process_lib","process":"openssl","lib":"libssl.so.3"}
+{"pqcinv":"host","host":"vm","type":"process_lib","process":"sshd","lib":"libcrypto.so.3"}
+{"pqcinv":"host","host":"vm","type":"sshd","kexalgorithms":"sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group14-sha256","hostkeyalgorithms":"ssh-ed25519-cert-v01@openssh.com,ecdsa-sha2-nistp256-cert-v01@openssh.com,ecdsa-sha2-nistp384-cert-v01@openssh.com,ecdsa-sha2-nistp521-cert-v01@openssh.com,sk-ssh-ed25519-cert-v01@openssh.com,sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,rsa-sha2-512-cert-v01@openssh.com,rsa-sha2-256-cert-v01@openssh.com,ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,rsa-sha2-512,rsa-sha2-256"}
+{"pqcinv":"host","host":"vm","type":"ssh_hostkey","file":"/etc/ssh/ssh_host_ecdsa_key.pub","bits":"256","alg":"ECDSA"}
+{"pqcinv":"host","host":"vm","type":"ssh_hostkey","file":"/etc/ssh/ssh_host_ed25519_key.pub","bits":"256","alg":"ED25519"}
+{"pqcinv":"host","host":"vm","type":"ssh_hostkey","file":"/etc/ssh/ssh_host_rsa_key.pub","bits":"3072","alg":"RSA"}
+{"pqcinv":"host","host":"vm","type":"tls_config","file":"/etc/nginx/conf.d/tls.conf","line":"ssl_protocols TLSv1.2 TLSv1.3;"}
+{"pqcinv":"host","host":"vm","type":"tls_config","file":"/etc/nginx/conf.d/tls.conf","line":"ssl_ecdh_curve X25519:prime256v1;"}
+{"pqcinv":"host","host":"vm","type":"tls_config","file":"/etc/nginx/nginx.conf","line":"ssl_protocols TLSv1 TLSv1.1 TLSv1.2 TLSv1.3; # Dropping SSLv3, ref: POODLE"}

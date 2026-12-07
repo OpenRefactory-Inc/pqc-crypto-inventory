@@ -1,0 +1,10 @@
+{
+  "pqcinv": "dns",
+  "domain": "old.example",
+  "dnskey": [
+    "257 3 5 AwEAAct66VxjWxDQMJEz+oHpMXSH9ZVSJMeijnowzxhrGGg/9BtTV+Dd Ic8uAJmglMQ6RiWOoeyPnvP8LMB6HRPGtKAzycRaaEIHsLqEfqQnDRJf h/kDXAkEAmgeR8MuzZGtP7I08H0gg/Sw1GmvRxt7eLeedEh9kFD6ikbR 8ZikxLzL",
+    "256 3 5 AwEAAdcCUZFVOUecD02JYaqW/YNWmL8kLj/Do7PAGeUJ4rwxBk8RP2ks 12ionue5dMWWSllSphfjnoekGnn1BjbDUzhqiG1MhZkC8E4aIeEACpwv zf1qpPetbibTBcGRSoXCbgZ+IRqleDi3GqeY9zUBbgWu292XePEwkRCc cp41zPav"
+  ],
+  "https": [],
+  "dkim": []
+}

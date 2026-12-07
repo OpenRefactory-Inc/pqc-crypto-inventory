@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE nmaprun>
+<?xml-stylesheet href="file:///usr/bin/../share/nmap/nmap.xsl" type="text/xsl"?>
+<!-- Nmap 7.94SVN scan initiated Sun Dec  6 15:40:23 2026 as: nmap -sV -p 10443,11443 -&#45;script ssl-cert,ssl-enum-ciphers -oX out/nmap-pq.xml 127.0.0.1 -->
+<nmaprun scanner="nmap" args="nmap -sV -p 10443,11443 -&#45;script ssl-cert,ssl-enum-ciphers -oX out/nmap-pq.xml 127.0.0.1" start="1796600423" startstr="Sun Dec  6 15:40:23 2026" version="7.94SVN" xmloutputversion="1.05">
+<scaninfo type="syn" protocol="tcp" numservices="2" services="10443,11443"/>
+<verbose level="0"/>
+<debugging level="0"/>
+<host starttime="1796600423" endtime="1796600577"><status state="up" reason="localhost-response" reason_ttl="0"/>
+<address addr="127.0.0.1" addrtype="ipv4"/>
+<hostnames>
+<hostname name="localhost" type="PTR"/>
+</hostnames>
+<ports><port protocol="tcp" portid="10443"><state state="open" reason="syn-ack" reason_ttl="64"/><service name="cirrossp" servicefp="SF-Port10443-TCP:V=7.94SVN%T=SSL%I=7%D=12/6%Time=6B15F274%P=x86_64-pc-linux-gnu%r(GetRequest,1421,&quot;HTTP/1\.0\x20200\x20ok\r\nContent-type:\x20text/html\r\n\r\n&lt;HTML&gt;&lt;BODY\x20BGCOLOR=\&quot;#ffffff\&quot;&gt;\n&lt;pre&gt;\n\ns_server\x20-accept\x2010443\x20-cert\x20p384\.crt\x20-key\x20p384\.key\x20-www\x20-quiet\x20\nThis\x20TLS\x20version\x20forbids\x20renegotiation\.\nCiphers\x20supported\x20in\x20s_server\x20binary\nTLSv1\.3\x20\x20\x20\x20:TLS_AES_256_GCM_SHA384\x20\x20\x20\x20TLSv1\.3\x20\x20\x20\x20:TLS_CHACHA20_POLY1305_SHA256\x20\nTLSv1\.3\x20\x20\x20\x20:TLS_AES_128_GCM_SHA256\x20\x20\x20\x20TLSv1\.2\x20\x20\x20\x20:ECDHE-ECDSA-AES256-GCM-SHA384\x20\nTLSv1\.2\x20\x20\x20\x20:ECDHE-RSA-AES256-GCM-SHA384\x20TLSv1\.2\x20\x20\x20\x20:DHE-RSA-AES256-GCM-SHA384\x20\nTLSv1\.2\x20\x20\x20\x20:ECDHE-ECDSA-CHACHA20-POLY1305\x20TLSv1\.2\x20\x20\x20\x20:ECDHE-RSA-CHACHA20-POLY1305\x20\nTLSv1\.2\x20\x20\x20\x20:DHE-RSA-CHACHA20-POLY1305\x20TLSv1\.2\x20\x20\x20\x20:ECDHE-ECDSA-AES128-GCM-SHA256\x20\nTLSv1\.2\x20\x20\x20\x20:ECDHE-RSA-AES128-GCM-SHA256\x20TLSv1\.2\x20\x20\x20\x20:DHE-RSA-AES128-GCM-SHA256\x20\nTLSv1\.2\x20\x20\x20\x20:ECDHE-ECDSA-AES256-SHA384\x20TLSv1\.2\x20\x20\x20\x20:ECDHE-RSA-AES256-SHA384\x20\x20\x20\nTLSv1\.2\x20\x20\x20\x20:DHE-RSA-AES256-SHA256\x20\x20\x20\x20\x20TLSv1\.2\x20\x20\x20\x20:ECDHE-ECDSA-AES128-SHA256\x20\nTLSv1\.2\x20\x20\x20\x20:ECDHE-RSA-AES128-SHA256\x20\x20\x20T&quot;)%r(FourOhFourRequest,1421,&quot;HTTP/1\.0\x20200\x20ok\r\nContent-type:\x20text/html\r\n\r\n&lt;HTML&gt;&lt;BODY\x20BGCOLOR=\&quot;#ffffff\&quot;&gt;\n&lt;pre&gt;\n\ns_server\x20-accept\x2010443\x20-cert\x20p384\.crt\x20-key\x20p384\.key\x20-www\x20-quiet\x20\nThis\x20TLS\x20version\x20forbids\x20renegotiation\.\nCiphers\x20supported\x20in\x20s_server\x20binary\nTLSv1\.3\x20\x20\x20\x20:TLS_AES_256_GCM_SHA384\x20\x20\x20\x20TLSv1\.3\x20\x20\x20\x20:TLS_CHACHA20_POLY1305_SHA256\x20\nTLSv1\.3\x20\x20\x20\x20:TLS_AES_128_GCM_SHA256\x20\x20\x20\x20TLSv1\.2\x20\x20\x20\x20:ECDHE-ECDSA-AES256-GCM-SHA384\x20\nTLSv1\.2\x20\x20\x20\x20:ECDHE-RSA-AES256-GCM-SHA384\x20TLSv1\.2\x20\x20\x20\x20:DHE-RSA-AES256-GCM-SHA384\x20\nTLSv1\.2\x20\x20\x20\x20:ECDHE-ECDSA-CHACHA20-POLY1305\x20TLSv1\.2\x20\x20\x20\x20:ECDHE-RSA-CHACHA20-POLY1305\x20\nTLSv1\.2\x20\x20\x20\x20:DHE-RSA-CHACHA20-POLY1305\x20TLSv1\.2\x20\x20\x20\x20:ECDHE-ECDSA-AES128-GCM-SHA256\x20\nTLSv1\.2\x20\x20\x20\x20:ECDHE-RSA-AES128-GCM-SHA256\x20TLSv1\.2\x20\x20\x20\x20:DHE-RSA-AES128-GCM-SHA256\x20\nTLSv1\.2\x20\x20\x20\x20:ECDHE-ECDSA-AES256-SHA384\x20TLSv1\.2\x20\x20\x20\x20:ECDHE-RSA-AES256-SHA384\x20\x20\x20\nTLSv1\.2\x20\x20\x20\x20:DHE-RSA-AES256-SHA256\x20\x20\x20\x20\x20TLSv1\.2\x20\x20\x20\x20:ECDHE-ECDSA-AES128-SHA256\x20\nTLSv1\.2\x20\x20\x20\x20:ECDHE-RSA-AES128-SHA256\x20\x20\x20T&quot;);" tunnel="ssl" method="table" conf="3"/><script id="ssl-cert" output="Subject: commonName=pq.lab.local&#xa;Issuer: commonName=pq.lab.local&#xa;Public Key type: ec&#xa;Public Key bits: 384&#xa;Signature Algorithm: ecdsa-with-SHA256&#xa;Not valid before: 2026-12-06T23:39:31&#xa;Not valid after:  2027-01-05T23:39:31&#xa;MD5:   4598:be3b:3640:2413:2b1a:a64b:7746:a703&#xa;SHA-1: cff0:beb0:d465:70a6:9e52:60d1:a8df:9275:2f3d:2bbd"><table key="subject">
+<elem key="commonName">pq.lab.local</elem>
+</table>
+<table key="issuer">
+<elem key="commonName">pq.lab.local</elem>
+</table>
+<table key="pubkey">
+<elem key="type">ec</elem>
+<elem key="bits">384</elem>
+<table key="ecdhparams">
+<table key="curve_params">
+<elem key="ec_curve_type">namedcurve</elem>
+<elem key="curve">secp384r1</elem>
+</table>
+</table>
+</table>
+<table key="extensions">
+<table>
+<elem key="name">X509v3 Subject Key Identifier</elem>
+<elem key="value">F7:0F:EF:E4:05:8F:4A:92:53:25:21:A4:7E:D5:DD:FD:D2:3D:60:38</elem>
+</table>
+<table>
+<elem key="name">X509v3 Authority Key Identifier</elem>
+<elem key="value">F7:0F:EF:E4:05:8F:4A:92:53:25:21:A4:7E:D5:DD:FD:D2:3D:60:38</elem>
+</table>
+<table>
+<elem key="name">X509v3 Basic Constraints</elem>
+<elem key="value">CA:TRUE</elem>
+<elem key="critical">true</elem>
+</table>
+</table>
+<elem key="sig_algo">ecdsa-with-SHA256</elem>
+<table key="validity">
+<elem key="notBefore">2026-12-06T23:39:31</elem>
+<elem key="notAfter">2027-01-05T23:39:31</elem>
+</table>
+<elem key="md5">4598be3b364024132b1aa64b7746a703</elem>
+<elem key="sha1">cff0beb0d46570a69e5260d1a8df92752f3d2bbd</elem>
+<elem key="pem">-&#45;&#45;&#45;&#45;BEGIN CERTIFICATE-&#45;&#45;&#45;&#45;&#xa;MIIBwDCCAUagAwIBAgIUIYgnHvJ5XGFgl7sRU+Ur8Ezb3NgwCgYIKoZIzj0EAwIw&#xa;FzEVMBMGA1UEAwwMcHEubGFiLmxvY2FsMB4XDTI2MTIwNjIzMzkzMVoXDTI3MDEw&#xa;NTIzMzkzMVowFzEVMBMGA1UEAwwMcHEubGFiLmxvY2FsMHYwEAYHKoZIzj0CAQYF&#xa;K4EEACIDYgAEWKBcTzd80cTrTxfr1qN98V4kPRWdnBGLV12kLnh03RBVerGMmxYm&#xa;RevJZZIrV2XAhkB+EifYaWG9hVQYOE1XV8WBfVZYbFjyGSbRXTjFqkRE2CHOa9oo&#xa;FYw6RlmWAUhIo1MwUTAdBgNVHQ4EFgQU9w/v5AWPSpJTJSGkftXd/dI9YDgwHwYD&#xa;VR0jBBgwFoAU9w/v5AWPSpJTJSGkftXd/dI9YDgwDwYDVR0TAQH/BAUwAwEB/zAK&#xa;BggqhkjOPQQDAgNoADBlAjBTaKPMJ2tPtsKaP/3CkVx6EFXamvcOm4rFRg3fBgFH&#xa;YeQ8aLltRIez1zJNwOV4IqUCMQD/gkb79JwPvA7y0VjuOZvlZgCEfIG2P2FxUs2L&#xa;aXUtLrhDryy63f4mfKFwGrQYz04=&#xa;-&#45;&#45;&#45;&#45;END CERTIFICATE-&#45;&#45;&#45;&#45;&#xa;</elem>
+</script><script id="ssl-enum-ciphers" output="&#xa;  TLSv1.2: &#xa;    ciphers: &#xa;      TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA (secp256r1) - A&#xa;      TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256 (secp256r1) - A&#xa;      TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256 (secp256r1) - A&#xa;      TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA (secp256r1) - A&#xa;      TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384 (secp256r1) - A&#xa;      TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384 (secp256r1) - A&#xa;      TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256 (secp256r1) - A&#xa;    compressors: &#xa;      NULL&#xa;    cipher preference: client&#xa;    warnings: &#xa;      Key exchange (secp256r1) of lower strength than certificate key&#xa;  least strength: A"><table key="TLSv1.2">
+<table key="ciphers">
+<table>
+<elem key="name">TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA</elem>
+<elem key="strength">A</elem>
+<elem key="kex_info">secp256r1</elem>
+</table>
+<table>
+<elem key="name">TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256</elem>
+<elem key="strength">A</elem>
+<elem key="kex_info">secp256r1</elem>
+</table>
+<table>
+<elem key="name">TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256</elem>
+<elem key="strength">A</elem>
+<elem key="kex_info">secp256r1</elem>
+</table>
+<table>
+<elem key="name">TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA</elem>
+<elem key="strength">A</elem>
+<elem key="kex_info">secp256r1</elem>
+</table>
+<table>
+<elem key="name">TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384</elem>
+<elem key="strength">A</elem>
+<elem key="kex_info">secp256r1</elem>
+</table>
+<table>
+<elem key="name">TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384</elem>
+<elem key="strength">A</elem>
+<elem key="kex_info">secp256r1</elem>
+</table>
+<table>
+<elem key="name">TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256</elem>
+<elem key="strength">A</elem>
+<elem key="kex_info">secp256r1</elem>
+</table>
+</table>
+<table key="compressors">
+<elem>NULL</elem>
+</table>
+<elem key="cipher preference">client</elem>
+<table key="warnings">
+<elem>Key exchange (secp256r1) of lower strength than certificate key</elem>
+</table>
+</table>
+<elem key="least strength">A</elem>
+</script><script id="fingerprint-strings" output="&#xa;  FourOhFourRequest, GetRequest: &#xa;    HTTP/1.0 200 ok&#xa;    Content-type: text/html&#xa;    &lt;HTML&gt;&lt;BODY BGCOLOR=&quot;#ffffff&quot;&gt;&#xa;    &lt;pre&gt;&#xa;    s_server -accept 10443 -cert p384.crt -key p384.key -www -quiet &#xa;    This TLS version forbids renegotiation.&#xa;    Ciphers supported in s_server binary&#xa;    TLSv1.3 :TLS_AES_256_GCM_SHA384 TLSv1.3 :TLS_CHACHA20_POLY1305_SHA256 &#xa;    TLSv1.3 :TLS_AES_128_GCM_SHA256 TLSv1.2 :ECDHE-ECDSA-AES256-GCM-SHA384 &#xa;    TLSv1.2 :ECDHE-RSA-AES256-GCM-SHA384 TLSv1.2 :DHE-RSA-AES256-GCM-SHA384 &#xa;    TLSv1.2 :ECDHE-ECDSA-CHACHA20-POLY1305 TLSv1.2 :ECDHE-RSA-CHACHA20-POLY1305 &#xa;    TLSv1.2 :DHE-RSA-CHACHA20-POLY1305 TLSv1.2 :ECDHE-ECDSA-AES128-GCM-SHA256 &#xa;    TLSv1.2 :ECDHE-RSA-AES128-GCM-SHA256 TLSv1.2 :DHE-RSA-AES128-GCM-SHA256 &#xa;    TLSv1.2 :ECDHE-ECDSA-AES256-SHA384 TLSv1.2 :ECDHE-RSA-AES256-SHA384 &#xa;    TLSv1.2 :DHE-RSA-AES256-SHA256 TLSv1.2 :ECDHE-ECDSA-AES128-SHA256 &#xa;    TLSv1.2 :ECDHE-RSA-AES128-SHA256 T"><elem key="FourOhFourRequest, GetRequest">&#xa;    HTTP/1.0 200 ok&#xa;    Content-type: text/html&#xa;    &lt;HTML&gt;&lt;BODY BGCOLOR=&quot;#ffffff&quot;&gt;&#xa;    &lt;pre&gt;&#xa;    s_server -accept 10443 -cert p384.crt -key p384.key -www -quiet &#xa;    This TLS version forbids renegotiation.&#xa;    Ciphers supported in s_server binary&#xa;    TLSv1.3 :TLS_AES_256_GCM_SHA384 TLSv1.3 :TLS_CHACHA20_POLY1305_SHA256 &#xa;    TLSv1.3 :TLS_AES_128_GCM_SHA256 TLSv1.2 :ECDHE-ECDSA-AES256-GCM-SHA384 &#xa;    TLSv1.2 :ECDHE-RSA-AES256-GCM-SHA384 TLSv1.2 :DHE-RSA-AES256-GCM-SHA384 &#xa;    TLSv1.2 :ECDHE-ECDSA-CHACHA20-POLY1305 TLSv1.2 :ECDHE-RSA-CHACHA20-POLY1305 &#xa;    TLSv1.2 :DHE-RSA-CHACHA20-POLY1305 TLSv1.2 :ECDHE-ECDSA-AES128-GCM-SHA256 &#xa;    TLSv1.2 :ECDHE-RSA-AES128-GCM-SHA256 TLSv1.2 :DHE-RSA-AES128-GCM-SHA256 &#xa;    TLSv1.2 :ECDHE-ECDSA-AES256-SHA384 TLSv1.2 :ECDHE-RSA-AES256-SHA384 &#xa;    TLSv1.2 :DHE-RSA-AES256-SHA256 TLSv1.2 :ECDHE-ECDSA-AES128-SHA256 &#xa;    TLSv1.2 :ECDHE-RSA-AES128-SHA256 T</elem>
+</script></port>
+<port protocol="tcp" portid="11443"><state state="open" reason="syn-ack" reason_ttl="64"/><service name="unknown" tunnel="ssl" method="table" conf="3"/></port>
+</ports>
+<times srtt="47" rttvar="3762" to="100000"/>
+</host>
+<runstats><finished time="1796600577" timestr="Sun Dec  6 15:42:57 2026" summary="Nmap done at Sun Dec  6 15:42:57 2026; 1 IP address (1 host up) scanned in 154.10 seconds" elapsed="154.10" exit="success"/><hosts up="1" down="0" total="1"/>
+</runstats>
+</nmaprun>

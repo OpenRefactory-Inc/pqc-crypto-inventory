@@ -1,0 +1,16 @@
+{
+ "pqcinv": "aws-rds",
+ "region": "us-east-1",
+ "databases": [
+  {
+   "DBInstanceIdentifier": "orders-db",
+   "Engine": "postgres",
+   "CACertificateIdentifier": "rds-ca-rsa2048-g1"
+  },
+  {
+   "DBInstanceIdentifier": "analytics",
+   "Engine": "mysql",
+   "CACertificateIdentifier": "rds-ca-ecc384-g1"
+  }
+ ]
+}

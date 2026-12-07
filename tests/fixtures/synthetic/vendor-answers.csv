@@ -1,0 +1,4 @@
+vendor,product,owner,key_exchange,signatures,pq_support,pq_date,answer_date,notes
+Acme SSO,Acme SSO,IT,X25519,ES256,planned,2027-Q2,2026-12-05,Hybrid TLS in beta
+VPNCo,VPNCo Gateway,Network,X25519MLKEM768;P-384,RSA 3072 bits,yes,,2026-12-04,PQ on by default since 7.2
+PayrollNow,PayrollNow,Finance,,,unknown,,,No reply yet

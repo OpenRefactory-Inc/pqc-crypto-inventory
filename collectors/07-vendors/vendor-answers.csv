@@ -1,0 +1,3 @@
+vendor,product,owner,key_exchange,signatures,pq_support,pq_date,answer_date,notes
+# One row per product. pq_support is yes, planned, no or unknown. Separate several algorithms with ";".
+# Example: Acme,Acme SSO,IT,X25519,ES256,planned,2027-Q2,2026-12-05,Hybrid TLS in beta

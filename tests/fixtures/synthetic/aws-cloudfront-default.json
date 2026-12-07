@@ -1,0 +1,22 @@
+{
+ "pqcinv": "aws-cloudfront",
+ "region": "global",
+ "distributions": [
+  {
+   "Id": "E1EXAMPLE",
+   "DomainName": "d111111abcdef8.cloudfront.net",
+   "Aliases": [
+    "www.example.com"
+   ],
+   "MinimumProtocolVersion": "TLSv1.2_2021",
+   "DefaultCertificate": false
+  },
+  {
+   "Id": "E2EXAMPLE",
+   "DomainName": "d222222abcdef8.cloudfront.net",
+   "Aliases": [],
+   "MinimumProtocolVersion": "TLSv1",
+   "DefaultCertificate": true
+  }
+ ]
+}

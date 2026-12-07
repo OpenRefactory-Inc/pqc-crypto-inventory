@@ -1,0 +1,2 @@
+{"pqcinv":"host","host":"vpn-gw.lab","type":"wireguard","interface":"wg0","peers":"2","psk_peers":"1","source":"config"}
+{"pqcinv":"host","host":"vpn-gw.lab","type":"ipsec_config","file":"/etc/swanctl/conf.d/lab.conf","line":"proposals = aes256-sha256-ecp256-ecp384-modp2048-modp1024"}

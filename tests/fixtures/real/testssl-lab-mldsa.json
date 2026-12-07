@@ -1,0 +1,436 @@
+[
+         {
+              "id"           : "engine_problem",
+              "ip"           : "/",
+              "port"         : "443",
+              "severity"     : "WARN",
+              "finding"      : "No engine or GOST support via engine with your /usr/local/bin/openssl35"
+          }
+,         {
+              "id"           : "cmdline_ip-target",
+              "ip"           : "/",
+              "port"         : "443",
+              "severity"     : "WARN",
+              "finding"      : "Target is not a server name: results may be completely wrong, at minimum trust may show false results."
+          }
+,         {
+              "id"           : "DNS_HTTPS_rrecord",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "no resource record found"
+          }
+,         {
+              "id"           : "service",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "HTTP"
+          }
+,         {
+              "id"           : "pre_128cipher",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "No 128 cipher limit bug"
+          }
+,         {
+              "id"           : "SSLv2",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "OK",
+              "finding"      : "not offered"
+          }
+,         {
+              "id"           : "SSLv3",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "OK",
+              "finding"      : "not offered"
+          }
+,         {
+              "id"           : "TLS1",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "not offered"
+          }
+,         {
+              "id"           : "TLS1_1",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "not offered"
+          }
+,         {
+              "id"           : "TLS1_2",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "not offered"
+          }
+,         {
+              "id"           : "TLS1_3",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "OK",
+              "finding"      : "offered with final"
+          }
+,         {
+              "id"           : "QUIC",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "not offered"
+          }
+,         {
+              "id"           : "NPN",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "WARN",
+              "finding"      : "not possible for TLS 1.3-only hosts"
+          }
+,         {
+              "id"           : "ALPN",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "not offered"
+          }
+,         {
+              "id"           : "FS",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "OK",
+              "finding"      : "offered"
+          }
+,         {
+              "id"           : "FS_ciphers",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "TLS_AES_256_GCM_SHA384 TLS_CHACHA20_POLY1305_SHA256 TLS_AES_128_GCM_SHA256"
+          }
+,         {
+              "id"           : "FS_KEMs",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "OK",
+              "finding"      : "X25519MLKEM768"
+          }
+,         {
+              "id"           : "FS_ECDHE_curves",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "OK",
+              "finding"      : "prime256v1 secp384r1 secp521r1 X25519 X448"
+          }
+,         {
+              "id"           : "DH_groups",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "OK",
+              "finding"      : "ffdhe2048 ffdhe3072"
+          }
+,         {
+              "id"           : "FS_TLS13_sig_algs",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "ML-DSA-65"
+          }
+,         {
+              "id"           : "TLS_extensions",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "'supported versions/#43' 'key share/#51'"
+          }
+,         {
+              "id"           : "TLS_session_ticket",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "valid for 7200 seconds only (<daily)"
+          }
+,         {
+              "id"           : "SSL_sessionID_support",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "yes"
+          }
+,         {
+              "id"           : "sessionresumption_ticket",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "supported"
+          }
+,         {
+              "id"           : "sessionresumption_ID",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "supported"
+          }
+,         {
+              "id"           : "early_data",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "OK",
+              "finding"      : "No early data"
+          }
+,         {
+              "id"           : "TLS_timestamp",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "random"
+          }
+,         {
+              "id"           : "certificate_compression",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "none"
+          }
+,         {
+              "id"           : "clientAuth",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "none"
+          }
+,         {
+              "id"           : "cert_numbers",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "1"
+          }
+,         {
+              "id"           : "cert_signatureAlgorithm",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "OK",
+              "finding"      : "ML-DSA-65"
+          }
+,         {
+              "id"           : "cert_keySize",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "OK",
+              "finding"      : "ML-DSA ML-DSA-65"
+          }
+,         {
+              "id"           : "cert_keyUsage",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "No server key usage information"
+          }
+,         {
+              "id"           : "cert_extKeyUsage",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "No server extended key usage information"
+          }
+,         {
+              "id"           : "cert_serialNumber",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "6772B53642A73038314C0632881CBFA3003FE1AC"
+          }
+,         {
+              "id"           : "cert_serialNumberLen",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "20"
+          }
+,         {
+              "id"           : "cert_fingerprintSHA1",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "A36D2B8691246A09E2B99E7B5A1449FBC9457349"
+          }
+,         {
+              "id"           : "cert_fingerprintSHA256",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "1580571AD854E4C31B8898FFDFB99BF7F037864DB14C756E7D5AD0C8F1398ECA"
+          }
+,         {
+              "id"           : "cert",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "-----BEGIN CERTIFICATE-----\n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\n-----END CERTIFICATE-----"
+          }
+,         {
+              "id"           : "cert_commonName",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "OK",
+              "finding"      : "mldsa.lab.local"
+          }
+,         {
+              "id"           : "cert_commonName_wo_SNI",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "mldsa.lab.local"
+          }
+,         {
+              "id"           : "cert_subjectAltName",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "HIGH",
+              "finding"      : "No SAN, browsers are complaining"
+          }
+,         {
+              "id"           : "cert_trust",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "HIGH",
+              "finding"      : "certificate does not match supplied URI"
+          }
+,         {
+              "id"           : "cert_chain_of_trust",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "CRITICAL",
+              "finding"      : "failed (self signed)."
+          }
+,         {
+              "id"           : "cert_certificatePolicies_EV",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "no"
+          }
+,         {
+              "id"           : "cert_expirationStatus",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "HIGH",
+              "finding"      : "expires < 30 days (29)"
+          }
+,         {
+              "id"           : "cert_notBefore",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "2026-12-06 23:39"
+          }
+,         {
+              "id"           : "cert_notAfter",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "HIGH",
+              "finding"      : "2027-01-05 23:39"
+          }
+,         {
+              "id"           : "cert_extlifeSpan",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "OK",
+              "finding"      : "certificate has no extended life time according to browser forum"
+          }
+,         {
+              "id"           : "cert_eTLS",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "not present"
+          }
+,         {
+              "id"           : "cert_crlDistributionPoints",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "--"
+          }
+,         {
+              "id"           : "cert_ocspURL",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "--"
+          }
+,         {
+              "id"           : "cert_revocation",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "HIGH",
+              "finding"      : "Neither CRL nor OCSP URI provided"
+          }
+,         {
+              "id"           : "OCSP_stapling",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "not offered"
+          }
+,         {
+              "id"           : "cert_mustStapleExtension",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "--"
+          }
+,         {
+              "id"           : "DNS_CAArecord",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "not checked IP address scan, no domain to query"
+          }
+,         {
+              "id"           : "certificate_transparency",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "--"
+          }
+,         {
+              "id"           : "certs_countServer",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "1"
+          }
+,         {
+              "id"           : "certs_list_ordering_problem",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "no"
+          }
+,         {
+              "id"           : "cert_caIssuers",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "mldsa.lab.local"
+          }
+,         {
+              "id"           : "intermediate_cert_badOCSP",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "OK",
+              "finding"      : "intermediate certificate(s) is/are ok"
+          }
+,         {
+              "id"           : "scanTime",
+              "ip"           : "127.0.0.1/127.0.0.1",
+              "port"         : "11443",
+              "severity"     : "INFO",
+              "finding"      : "22"
+          }
+]

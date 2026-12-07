@@ -1,0 +1,15 @@
+{
+ "pqcinv": "aws-pca",
+ "region": "us-east-1",
+ "authorities": [
+  {
+   "Arn": "arn:aws:acm-pca:us-east-1:111122223333:certificate-authority/11111111-2222-3333-4444-555555555555",
+   "Type": "ROOT",
+   "Status": "ACTIVE",
+   "NotAfter": "2034-01-01T00:00:00Z",
+   "KeyAlgorithm": "EC_prime256v1",
+   "SigningAlgorithm": "SHA256WITHECDSA",
+   "CommonName": "Example Internal Root"
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+{"pqcinv":"host","host":"build-server","type":"go_runtime","path":"/usr/local/bin/gh","process":"gh","version":"1.26.1"}
+{"pqcinv":"host","host":"build-server","type":"go_runtime","path":"/usr/local/bin/syft","process":"syft","version":"1.23.4"}
+{"pqcinv":"host","host":"build-server","type":"rust_crate","path":"/usr/local/bin/uv","process":"uv","crate":"aws-lc-rs","version":"1.16.2"}
+{"pqcinv":"host","host":"build-server","type":"rust_crate","path":"/usr/local/bin/uv","process":"uv","crate":"rustls","version":"0.23.41"}

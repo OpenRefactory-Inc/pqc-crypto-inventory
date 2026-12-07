@@ -1,0 +1,30 @@
+{
+  "pqcinv": "dns",
+  "domain": "lab.example",
+  "dnskey": [
+    "256 3 13 jOf1nrwfw4cHzbFzWomWHnJQjST3oFMaspfivnwlhxA9b9wqx9fz4qEp tXoNyZFKy57v4La+FIvDRmSTFwTJsw==",
+    "257 3 13 5ztksjJB1yqqWn76WKAnhViddQiIXzIMJNCwLBOlVJup2swF1W3KhlYY mrMJBCbxIQNC6+xHdhPhxVfaiAup3A=="
+  ],
+  "https": [
+    "1 . alpn=\"h3,h2\" ech=AEX+DQBBBwAgACBrv9fibbJeOy/TEeENkb68Abt68WKr6YC0WyWTV1QMJQAEAAEAAQAScHVibGljLmxhYi5leGFtcGxlAAA=",
+    "www: 1 . alpn=\"h2\""
+  ],
+  "dkim": [
+    {
+      "selector": "ed",
+      "txt": "v=DKIM1; k=ed25519; p=CwXPxDak2mzp7p3WjepxW2Q5bGudA4p29XXLsjetKqk="
+    },
+    {
+      "selector": "old",
+      "txt": "v=DKIM1; k=rsa; p="
+    },
+    {
+      "selector": "selector1",
+      "txt": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwAoLd05nxjaAziRmZR7YXWJ68DYaOgMRvMoe/7F0IsNf8ecqODm9kE7trq02thOL5jxYFMNfWm1uytk9Xw7fbAprrEaKgZVaAVDK/dhSrFe9YFCMgrJkpavNBvbNxP7lKnT1gcMKi9tAHSux4tsE7AxdGQ09cpXLJUJLobPw4D8CTakYjPhcBKuD0lMrWZH5vhp8L2vVjqUe1JM/1QE2OXW6myd8qAmylwMVHs7V39BRjMEiBCBHi4PZW0/KX8xMNSHHnatNRxpAC8dtZ5vQ1eIXHAd9z1Ra6hLHnco/n/6Vu7dwYmCGeQxuIjVzAVhIHws47SuKmOF9cF9Hu9zaYwIDAQAB"
+    },
+    {
+      "selector": "google",
+      "txt": "v=DKIM1; k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCz+XaGecxABUJSjGrOg44KttBk6dDILEetQf2RvhoZxv4kuNmeQvU8LQRqOERBAFIKkFxRmrn8bcdjbup4dBQOFdOevOx2eSbIfROTMj8MsHm9ktZrKC639jPEEA5oeLJ+xr+r3tcdBiQJLluqoqmZt170gNdNog9r01bok+PnGwIDAQAB"
+    }
+  ]
+}

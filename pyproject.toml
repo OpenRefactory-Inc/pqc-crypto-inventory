@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pqc-crypto-inventory"
+version = "0.1.0"
+description = "Turn scanner output into one cryptographic inventory for post-quantum migration."
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+pqc-inventory = "pqcinv.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["pqcinv*"]

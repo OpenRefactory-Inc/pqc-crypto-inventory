@@ -1,0 +1,121 @@
+"""Write the inventory as CSV files and a Markdown report ranked by what to fix first."""
+from __future__ import annotations
+
+import csv
+import datetime as dt
+from collections import Counter
+
+from .classify import RISK_ORDER
+
+INVENTORY_COLUMNS = ["risk", "asset", "port", "service", "category", "algorithm", "observed", "reason",
+                     "sources", "detail", "source_file"]
+ASSET_COLUMNS = ["worst_risk", "asset", "port", "service", "pq_key_exchange", "key_exchange",
+                 "signatures_keys_certs", "protocols", "other", "sources", "notes"]
+
+# What to fix first. Each section is (title, explanation, test).
+SECTIONS = [
+    ("1. Weak today", "Broken or deprecated regardless of quantum computers. Fix these first.",
+     lambda f: f.risk == "weak-now"),
+    ("2. Certificates on 256-bit curves",
+     "Google stops trusting P-256 root and intermediate CA certificates after March 17, 2027. "
+     "Check the issuing CA of each of these.",
+     lambda f: f.risk == "ec256-sig" and f.category == "certificate"),
+    ("3. Key exchange on 256-bit curves",
+     "Turn on hybrid post-quantum key exchange (for example X25519MLKEM768) where the software supports it.",
+     lambda f: f.risk == "ec256"),
+    ("4. Signing keys on 256-bit curves",
+     "Long-lived keys first. Move to P-384 or RSA-3072 as a bridge, then ML-DSA when supported.",
+     lambda f: f.risk == "ec256-sig" and f.category != "certificate"),
+    ("5. Not quantum-safe", "Plan a replacement and a date for each.",
+     lambda f: f.risk == "quantum-vulnerable"),
+    ("6. Needs a human", "Not enough information to classify automatically.",
+     lambda f: f.risk == "review"),
+]
+
+
+def write_csv(rows, path, columns):
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=columns, extrasaction="ignore")
+        w.writeheader()
+        for r in rows:
+            w.writerow(r)
+
+
+def inventory_rows(findings):
+    for f in findings:
+        d = f.to_dict()
+        d["sources"] = ", ".join(f.sources or [f.source])
+        d["port"] = f.port if f.port is not None else ""
+        yield d
+
+
+def _cell(s, limit=90):
+    s = str(s if s is not None else "").replace("|", "/").replace("\n", " ")
+    return s if len(s) <= limit else s[: limit - 3] + "..."
+
+
+def markdown(findings, assets, used, max_rows=200):
+    now = dt.datetime.now().strftime("%Y-%m-%d %H:%M")
+    counts = Counter(f.risk for f in findings)
+    endpoints = [a for a in assets if a["pq_key_exchange"] in ("yes", "no")]
+    no_pq = [a for a in endpoints if a["pq_key_exchange"] == "no"]
+    L = []
+    L.append("# Cryptographic inventory report")
+    L.append("")
+    L.append(f"Generated {now} from {sum(used.values())} result files "
+             f"({', '.join(f'{k}: {v}' for k, v in sorted(used.items()))}).")
+    L.append("")
+    L.append("## Summary")
+    L.append("")
+    L.append("| Risk | Findings |")
+    L.append("| --- | --- |")
+    for r in RISK_ORDER:
+        L.append(f"| {r} | {counts.get(r, 0)} |")
+    L.append("")
+    if endpoints:
+        L.append(f"**{len(no_pq)} of {len(endpoints)} endpoints** do not support post-quantum key exchange.")
+        L.append("")
+    if no_pq:
+        L.append("## Endpoints without post-quantum key exchange")
+        L.append("")
+        L.append("| Asset | Port | Service | Key exchange | Worst risk | Notes |")
+        L.append("| --- | --- | --- | --- | --- | --- |")
+        for a in no_pq[:max_rows]:
+            L.append(f"| {_cell(a['asset'])} | {a['port']} | {a['service']} | {_cell(a['key_exchange'])} | "
+                     f"{a['worst_risk']} | {_cell(a['notes'], 120)} |")
+        if len(no_pq) > max_rows:
+            L.append(f"\n{len(no_pq) - max_rows} more in assets.csv.")
+        L.append("")
+    L.append("## What to fix first")
+    L.append("")
+    for title, why, test in SECTIONS:
+        rows = [f for f in findings if test(f)]
+        L.append(f"### {title} ({len(rows)})")
+        L.append("")
+        L.append(why)
+        L.append("")
+        if not rows:
+            L.append("Nothing found.")
+            L.append("")
+            continue
+        L.append("| Asset | Port | What | Algorithm | Seen by | Why |")
+        L.append("| --- | --- | --- | --- | --- | --- |")
+        for f in rows[:max_rows]:
+            L.append(f"| {_cell(f.asset, 60)} | {f.port or ''} | {f.category} | {_cell(f.algorithm, 50)} | "
+                     f"{', '.join(f.sources or [f.source])} | {_cell(f.reason)} |")
+        if len(rows) > max_rows:
+            L.append(f"\n{len(rows) - max_rows} more in inventory.csv.")
+        L.append("")
+    pq = [f for f in findings if f.risk == "pq-ready"]
+    L.append(f"## Already post-quantum ({len(pq)})")
+    L.append("")
+    for f in pq[:max_rows]:
+        L.append(f"- {f.asset}{':' + str(f.port) if f.port else ''}: {f.algorithm} ({f.category})")
+    if not pq:
+        L.append("Nothing yet.")
+    L.append("")
+    L.append("---")
+    L.append("")
+    L.append("Automatic classification is a starting point. Check every finding before acting on it, "
+             "and add owners and dates in inventory.csv.")
+    return "\n".join(L) + "\n"
