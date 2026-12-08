@@ -54,5 +54,13 @@ else
   warn "ssh-audit not found (pip install ssh-audit). Skipping the detailed SSH scan."
 fi
 
-"$(dirname "$0")/pq-check.sh" "$OUT/tls-targets.txt" > "$OUT/pq-check.csv" || true
+if ! "$(dirname "$0")/pq-check.sh" "$OUT/tls-targets.txt" > "$OUT/pq-check.csv"; then
+  # Keep any rows it wrote before failing; drop a file with nothing beyond the header.
+  if [ "$(wc -l < "$OUT/pq-check.csv")" -gt 1 ]; then
+    warn "pq-check.sh failed (see above). Post-quantum results in pq-check.csv may be incomplete."
+  else
+    warn "pq-check.sh failed (see above). No post-quantum results."
+    rm -f "$OUT/pq-check.csv"
+  fi
+fi
 log "Step 2 done. Results are in $OUT"
