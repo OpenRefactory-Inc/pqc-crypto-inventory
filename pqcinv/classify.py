@@ -44,6 +44,11 @@ def classify_one(f, nss: bool = False) -> tuple[str, str]:
     if a.startswith("unknown"):
         return "review", "Unrecognized algorithm name. Check the raw detail."
 
+    if cat == "check":
+        why = (f.attrs or {}).get("pq_detail", "")
+        return "review", ("Couldn't tell whether this server supports post-quantum key exchange"
+                          + (f": {why}" if why else "") + ". Check it again.")
+
     # Vendor answers are classified by what they say.
     if cat == "vendor":
         low = a.lower()

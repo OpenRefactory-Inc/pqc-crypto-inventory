@@ -1,4 +1,8 @@
-"""Output of collectors/02-network/pq-check.sh: CSV of target,pq_hybrid_accepted,negotiated_group."""
+"""Output of collectors/02-network/pq-check.sh: CSV of target,pq_hybrid_accepted,default_group,pq_detail.
+
+pq_hybrid_accepted is yes, no or unknown (the check got no clear answer; pq_detail says why).
+Older files have no pq_detail column and only yes or no.
+"""
 from __future__ import annotations
 
 import csv
@@ -22,8 +26,14 @@ def parse(path):
             if row.get("pq_hybrid_accepted") == "yes":
                 out.append(Finding(host, "key_exchange", "X25519MLKEM768", "openssl", port, "tls",
                                    detail="server accepted X25519MLKEM768", source_file=path))
+            elif row.get("pq_hybrid_accepted") == "unknown":
+                # Not a key exchange finding: nothing was seen, so it must not count as "no".
+                why = (row.get("pq_detail") or "").strip()
+                out.append(Finding(host, "check", "post-quantum key exchange: unknown", "openssl", port, "tls",
+                                   detail="post-quantum check got no clear answer" + (f": {why}" if why else ""),
+                                   source_file=path, attrs={"pq_probe": "unknown", "pq_detail": why}))
             group = (row.get("default_group") or "").strip()
-            if group:
+            if group and group != "<NULL>":
                 out.append(Finding(host, "key_exchange", n.tls_group(group.split(",")[0]), "openssl", port,
                                    "tls", detail=f"default handshake negotiated {group}", source_file=path,
                                    attrs={"default": True}))
