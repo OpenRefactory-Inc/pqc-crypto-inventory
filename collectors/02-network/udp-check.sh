@@ -44,7 +44,9 @@ done
 : > "$OUT/quic.jsonl"
 quic_hosts="${QUIC_TARGETS:-}"
 if [ -z "$quic_hosts" ]; then
-  [ -n "${EXTRA_TLS_TARGETS:-}" ] && [ -f "$EXTRA_TLS_TARGETS" ] && quic_hosts=$(grep -v '^#' "$EXTRA_TLS_TARGETS" | tr '\n' ' ')
+  # The first field of each line: a name may be followed by an address it is pinned to.
+  [ -n "${EXTRA_TLS_TARGETS:-}" ] && [ -f "$EXTRA_TLS_TARGETS" ] &&
+    quic_hosts=$(awk '!/^[[:space:]]*#/ && NF { print $1 }' "$EXTRA_TLS_TARGETS" | tr '\n' ' ')
   quic_hosts="$quic_hosts ${DOMAINS:-}"
 fi
 for h in $quic_hosts; do

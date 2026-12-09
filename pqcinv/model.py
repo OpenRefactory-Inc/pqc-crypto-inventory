@@ -21,6 +21,8 @@ CATEGORIES = (
     "vendor",         # answers from vendors
     "check",          # a check that got no clear answer, e.g. pq-check.sh "unknown"
     "compatibility",  # clients that may fail to connect, e.g. a server that breaks on post-quantum offers
+    "address",        # not crypto: a website name (asset) and an address it resolved to (algorithm),
+                      # so the report can line up names and addresses; kept out of the inventory
 )
 
 # How sure we are that it is used, from weakest to strongest.

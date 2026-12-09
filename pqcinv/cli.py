@@ -9,7 +9,7 @@ import sys
 from . import __version__
 from .cbom import write_cbom
 from .classify import adjust_for_endpoints, classify
-from .merge import merge, rollup, sort_findings
+from .merge import merge, rollup, sort_findings, split_names
 from .model import write_jsonl
 from .parsers import parse_dir
 from .report import ASSET_COLUMNS, INVENTORY_COLUMNS, inventory_rows, markdown, write_csv
@@ -22,11 +22,13 @@ def cmd_build(args):
     os.makedirs(args.out, exist_ok=True)
     print(f"Reading results from {args.results}", file=sys.stderr)
     raw, used, skipped = parse_dir(args.results, verbose=args.verbose)
+    # The addresses website names resolved to are not findings: they only line up names and addresses.
+    raw, names = split_names(raw)
     if not raw:
         print("No findings. Did the collectors write anything into the results folder?", file=sys.stderr)
         return 1
     findings = sort_findings(adjust_for_endpoints(merge(classify(raw, nss=args.nss))))
-    assets = rollup(findings)
+    assets = rollup(findings, names)
 
     write_jsonl(findings, os.path.join(args.out, "findings.jsonl"))
     write_csv(inventory_rows(findings), os.path.join(args.out, "inventory.csv"), INVENTORY_COLUMNS)
@@ -69,6 +71,38 @@ def cmd_targets(args):
             with open(path, "w", encoding="utf-8") as f:
                 f.write("".join(t + "\n" for t in sorted(set(items))))
     print(f"{len(set(tls))} TLS and {len(set(ssh))} SSH targets", file=sys.stderr)
+    return 0
+
+
+def cmd_hostnames(args):
+    """Write the website names step 2 may scan, each pinned to an address where nmap found TLS
+    services ("name:port address" lines), a name,address,scanned_ports CSV with one row per address
+    of each, and a review CSV of the names left out, with their addresses and why."""
+    import csv
+    from . import hostnames
+    nets, warnings = hostnames.parse_ranges(args.ranges)
+    for w in warnings:
+        print(f"warning: {w}", file=sys.stderr)
+    names = hostnames.read_names(args.domains, args.names_files)
+    with open(args.found, encoding="utf-8") as f:
+        found = hostnames.parse_found(f.read().splitlines())
+    got = hostnames.check_names(names, nets, found, resolve=hostnames.resolve)
+    with open(args.targets, "w", encoding="utf-8") as f:
+        f.write("".join(t + "\n" for t in got.targets))
+    if args.map:
+        with open(args.map, "w", newline="", encoding="utf-8") as f:
+            w = csv.writer(f, lineterminator="\n")
+            w.writerow(["name", "address", "scanned_ports"])
+            w.writerows(got.mapping)
+    if args.review:
+        with open(args.review, "w", newline="", encoding="utf-8") as f:
+            w = csv.writer(f, lineterminator="\n")
+            w.writerow(["name", "addresses", "reason"])
+            w.writerows((n, " ".join(a), why) for n, a, why in got.review)
+    scanned = len({n for n, _, ports in got.mapping if ports})
+    print(f"{len(names)} website names: {scanned} resolve only to addresses inside SCAN_RANGES, with TLS "
+          f"services found there, and will be scanned ({len(got.targets)} targets), {len(got.review)} will not"
+          + (f" (see {args.review})" if args.review and got.review else "") + ".", file=sys.stderr)
     return 0
 
 
@@ -115,6 +149,18 @@ def main(argv=None):
     t.add_argument("--tls", help="file for TLS host:port targets")
     t.add_argument("--ssh", help="file for SSH host:port targets")
     t.set_defaults(func=cmd_targets)
+    h = sub.add_parser("hostnames", help="pick the website names whose every address is inside SCAN_RANGES "
+                                         "and pin each to an address where nmap found TLS services")
+    h.add_argument("names_files", nargs="*", help="files with one name per line (ct-hostnames-<domain>.txt)")
+    h.add_argument("--ranges", default="", help="SCAN_RANGES: CIDR blocks and single addresses")
+    h.add_argument("--domains", default="", help="DOMAINS: space-separated names")
+    h.add_argument("--found", required=True,
+                   help="the TLS services nmap found: a file of addr:port lines (IPv6 bracketed)")
+    h.add_argument("--targets", required=True,
+                   help="file for 'name:port address' targets (IPv6 address unbracketed)")
+    h.add_argument("--map", help="CSV file for name,address,scanned_ports rows of the targets")
+    h.add_argument("--review", help="CSV file for the names left out, with their addresses and why")
+    h.set_defaults(func=cmd_hostnames)
     g = sub.add_parser("pq-groups", help="pick the post-quantum groups from 'openssl list -tls-groups' on stdin")
     g.set_defaults(func=cmd_pq_groups)
     args = p.parse_args(argv)

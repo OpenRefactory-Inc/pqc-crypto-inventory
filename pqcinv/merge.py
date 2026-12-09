@@ -72,9 +72,40 @@ def pq_key_exchange(findings):
     return "no" if kex else ""
 
 
-def rollup(findings):
+def split_names(findings):
+    """Take out the "address" findings, the addresses each scanned website name resolved to.
+    Returns (the other findings, {name: {"addresses": [addresses], "scanned_at": the address it was
+    scanned at, "ports": {the TLS ports it was scanned on there}}})."""
+    rest, names = [], {}
+    for f in findings:
+        if f.category == "address":
+            n = names.setdefault(f.asset.lower(), {"addresses": [], "scanned_at": "", "ports": set()})
+            if f.algorithm not in n["addresses"]:
+                n["addresses"].append(f.algorithm)
+            ports = (f.attrs or {}).get("scanned_ports") or []
+            if ports:
+                n["scanned_at"] = n["scanned_at"] or f.algorithm
+                n["ports"].update(ports)
+        else:
+            rest.append(f)
+    return rest, names
+
+
+def _host_key(asset):
+    """An asset as the names map spells it: lowercase, IPv6 without brackets."""
+    return asset.lower().strip("[]")
+
+
+def rollup(findings, names=None):
     """One row per network endpoint or other asset: does it do post-quantum key exchange, and what is
-    its worst problem?"""
+    its worst problem? NAMES (from split_names) lines up an endpoint scanned by name with the
+    addresses it resolved to, and the other way round: only TLS rows on the ports the name was
+    scanned on, on both sides, as the name's other rows (DNS, SSH, other ports) come from elsewhere."""
+    names = names or {}
+    by_address = {}
+    for name, n in sorted(names.items()):
+        for a in n["addresses"]:
+            by_address.setdefault(a, []).append((name, n["ports"]))
     assets: "OrderedDict[tuple, dict]" = OrderedDict()
     for f in findings:
         k = (f.asset, f.port, f.service)
@@ -128,6 +159,19 @@ def rollup(findings):
         if a["pq_kex"] and a["default_classical"]:
             notes.append("Supports post-quantum key exchange, but a default connection still uses "
                          f"{a['default_classical']}.")
+        key, port = _host_key(a["asset"]), a["port"]
+        addrs, scanned_at, by_names = [], "", []
+        if a["service"] == "tls":
+            n = names.get(key)
+            if n and port in n["ports"]:
+                addrs, scanned_at = n["addresses"], n["scanned_at"]
+            by_names = [name for name, ports in by_address.get(key, []) if port in ports]
+        if addrs:
+            notes.append(f"Scanned by name at {scanned_at} (resolved to {', '.join(addrs)}), so rows for "
+                         f"{'that address' if len(addrs) == 1 else 'those addresses'} may be the same server.")
+        elif by_names:
+            notes.append(f"{', '.join(by_names)} resolved to this address and "
+                         f"{'was' if len(by_names) == 1 else 'were'} scanned by name too.")
         rows.append({
             "asset": a["asset"],
             "port": a["port"],
@@ -139,6 +183,8 @@ def rollup(findings):
             "protocols": ", ".join(dict.fromkeys(a["protocols"])),
             "other": ", ".join(dict.fromkeys(a["other"])),
             "sources": ", ".join(sorted(a["sources"])),
+            # The addresses a name resolved to, or the names that resolved to an address.
+            "also_known_as": ", ".join(addrs or by_names),
             "notes": " ".join(notes),
             # Why the post-quantum check got no answer, for the report. Not an assets.csv column.
             "pq_unknown_reasons": "; ".join(dict.fromkeys(a["pq_unknown_why"])) if pq == "unknown" else "",
@@ -146,6 +192,10 @@ def rollup(findings):
             # them, for the report. Not assets.csv columns.
             "breaks_on_pq": bool(a["breaks"]),
             "classical_only": ", ".join(dict.fromkeys(a["classical_only"])),
+            # Scanned by name: the addresses it resolved to, and the one it was scanned at, for the
+            # report. Not assets.csv columns.
+            "resolved_to": list(addrs),
+            "scanned_at": scanned_at,
         })
     rows.sort(key=lambda r: (RISK_ORDER.index(r["worst_risk"]) if r["worst_risk"] in RISK_ORDER else 99,
                              r["asset"], str(r["port"])))

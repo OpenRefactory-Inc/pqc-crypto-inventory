@@ -10,7 +10,7 @@ from .classify import RISK_ORDER
 INVENTORY_COLUMNS = ["risk", "asset", "port", "service", "category", "algorithm", "observed", "reason",
                      "sources", "detail", "source_file"]
 ASSET_COLUMNS = ["worst_risk", "asset", "port", "service", "pq_key_exchange", "key_exchange",
-                 "signatures_keys_certs", "protocols", "other", "sources", "notes"]
+                 "signatures_keys_certs", "protocols", "other", "sources", "also_known_as", "notes"]
 
 # What to fix first. Each section is (title, explanation, test).
 SECTIONS = [
@@ -125,6 +125,29 @@ def markdown(findings, assets, used, max_rows=200):
                      f"{_cell(a.get('pq_unknown_reasons') or 'no answer')} |")
         if len(unknown) > max_rows:
             L.append(f"\n{len(unknown) - max_rows} more in assets.csv.")
+        L.append("")
+    by_name = [a for a in assets if a.get("resolved_to")]
+    if by_name:
+        by_ep = {(a["asset"].lower().strip("[]"), str(a["port"]), a["service"]): a for a in assets}
+        L.append("## Names and the addresses they resolved to")
+        L.append("")
+        L.append("Step 2 scanned these website names, which resolved only to addresses inside SCAN_RANGES. "
+                 "A name and its address are usually the same server, so it may be listed above under both, "
+                 "and counted under each. Different results for a name and its address can mean several "
+                 "servers or a load balancer behind the address.")
+        L.append("")
+        L.append("| Name | Port | Scanned at | Resolved to | Post-quantum (name) | Post-quantum (addresses) |")
+        L.append("| --- | --- | --- | --- | --- | --- |")
+        for a in by_name[:max_rows]:
+            pq = []
+            for addr in a["resolved_to"]:
+                same = by_ep.get((addr, str(a["port"]), a["service"]))
+                pq.append(f"{addr}: {(same['pq_key_exchange'] or 'not checked') if same else 'not scanned'}")
+            L.append(f"| {_cell(a['asset'])} | {a['port']} | {a['scanned_at']} | "
+                     f"{_cell(', '.join(a['resolved_to']))} | "
+                     f"{a['pq_key_exchange'] or 'not checked'} | {_cell('; '.join(pq), 120)} |")
+        if len(by_name) > max_rows:
+            L.append(f"\n{len(by_name) - max_rows} more in assets.csv.")
         L.append("")
     L.append("## What to fix first")
     L.append("")

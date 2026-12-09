@@ -6,6 +6,13 @@
 #
 # Needs OpenSSL 3.5 or newer. Set OPENSSL=/path/to/openssl if that is not the one on your PATH.
 # Each handshake may take PQ_CHECK_TIMEOUT seconds (default 15).
+# Targets are host:port, one per line: a name (www.example.com:443), an IPv4 address
+# (192.0.2.1:443) or a bracketed IPv6 address ([2001:db8::1]:443). A name may be pinned to an
+# address with a second field: "www.example.com:443 192.0.2.1" or "www.example.com:443 2001:db8::1"
+# (the IPv6 address unbracketed; brackets are accepted too). Then every handshake connects to that
+# address, not to whatever the name resolves to now, and the target column still says
+# www.example.com:443. Every handshake sends a name as the site name (SNI); an address gets no
+# site name, as the protocol forbids one.
 #
 # The post-quantum groups are those "openssl list -tls-groups -tls1_3" names that the classifier
 # rates post-quantum (python3 -m pqcinv pq-groups), so groups new OpenSSL versions add are tried
@@ -167,7 +174,8 @@ else
   refused_all="refused X25519MLKEM768; could not read OpenSSL's group list"
 fi
 
-# offer_groups TARGET HOST: offer each post-quantum group in turn, as described at the top. Sets
+# offer_groups CONNECT HOST: offer each post-quantum group in turn, as described at the top, sending
+# HOST as the site name (none when HOST is empty). Sets
 # result ("yes|no|unknown,reason"), pq_group, skip_default (no default handshake) and
 # first_silent: the first try (X25519MLKEM768, as browsers send it) got no answer at all (timed
 # out, reset, no answer) or a TLS alert that does not mean "no shared group", as from a server, or
@@ -179,7 +187,7 @@ offer_groups() {
   # other alerts included.
   result=; skip_default=; first_silent=; pq_group=
   for g in $pq_groups; do
-    out=$(with_time_limit "$LIMIT" "$OPENSSL" s_client -connect "$t" -servername "$host" \
+    out=$(with_time_limit "$LIMIT" "$OPENSSL" s_client -connect "$t" ${host:+-servername "$host"} \
             -groups "$g" </dev/null 2>&1)
     try=$(pq_result "$?" "$out" "$g")
     if [ -n "$first_try" ]; then
@@ -215,7 +223,8 @@ offer_groups() {
   fi
 }
 
-# key_exchange TARGET HOST [S_CLIENT OPTIONS]: one handshake with those options. Sets default to
+# key_exchange CONNECT HOST [S_CLIENT OPTIONS]: one handshake with those options, sending HOST as
+# the site name (none when HOST is empty). Sets default to
 # the group (or RSA-N) agreed on, and default_detail when a Diffie-Hellman key too small for
 # OpenSSL 3 had its size read at security level 0.
 key_exchange() {
@@ -223,7 +232,7 @@ key_exchange() {
   shift 2
   default=; default_detail=
   # Keep stdout and stderr apart: stderr lines come back marked, and are split off.
-  both=$({ with_time_limit "$LIMIT" "$OPENSSL" s_client -connect "$t" -servername "$host" "$@" \
+  both=$({ with_time_limit "$LIMIT" "$OPENSSL" s_client -connect "$t" ${host:+-servername "$host"} "$@" \
              </dev/null 2>&1 1>&3 3>&- | sed 's/^/pq-check-stderr: /'; } 3>&1)
   out=$(grep -v '^pq-check-stderr: ' <<<"$both")
   err=$(sed -n 's/^pq-check-stderr: //p' <<<"$both")
@@ -234,7 +243,7 @@ key_exchange() {
   # stderr and no size. Those are the weakest servers, so try once more at security level 0,
   # with DHE suites only (TLS 1.2, as TLS 1.3 suites ignore -cipher), only to read the size.
   if [ -z "$default" ] && grep -q 'dh key too small' <<<"$err"; then
-    default=$(with_time_limit "$LIMIT" "$OPENSSL" s_client -connect "$t" -servername "$host" \
+    default=$(with_time_limit "$LIMIT" "$OPENSSL" s_client -connect "$t" ${host:+-servername "$host"} \
                 -no_tls1_3 -cipher 'kDHE:@SECLEVEL=0' </dev/null 2>/dev/null | group_of)
     case "$default" in
       DH-*) default_detail="client refused the key as too small; size read at security level 0" ;;
@@ -244,23 +253,38 @@ key_exchange() {
 }
 
 echo "target,pq_hybrid_accepted,default_group,pq_detail,default_detail,pq_group,breaks_on_pq"
-while read -r t || [ -n "$t" ]; do
+while read -r t addr _ || [ -n "$t" ]; do
   [ -n "$t" ] || continue
+  # Send the host part as the site name (SNI) only when it is a name: the protocol forbids an IP
+  # address there, and some servers reject one. IPv6 targets are bracketed: [2001:db8::1]:443.
   host="${t%:*}"
-  offer_groups "$t" "$host"
+  case "$host" in
+    \[*|*:*) host= ;;
+  esac
+  [[ "$host" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] && host=
+  # Connect to the pinned address, if any (IPv6 in brackets), on the target's port.
+  c="$t"
+  if [ -n "$addr" ]; then
+    addr="${addr#[}"; addr="${addr%]}"
+    case "$addr" in
+      *:*) c="[$addr]:${t##*:}" ;;
+      *) c="$addr:${t##*:}" ;;
+    esac
+  fi
+  offer_groups "$c" "$host"
   default=; default_detail=
-  [ -n "$skip_default" ] || key_exchange "$t" "$host"
+  [ -n "$skip_default" ] || key_exchange "$c" "$host"
   # No answer to X25519MLKEM768 and no group from the default handshake (which offers a
   # post-quantum group too, with OpenSSL 3.5 and newer): offer only classical groups, once. If the
   # server agrees, it breaks on post-quantum offers, as an old load balancer or firewall can.
   breaks=
   if [ -n "$first_silent" ] && [ -z "$default" ]; then
-    key_exchange "$t" "$host" -groups X25519:P-256:P-384
+    key_exchange "$c" "$host" -groups X25519:P-256:P-384
     if [ -n "$default" ] && [ -n "$skip_default" ]; then
       # The only sign of trouble is one time out (the default handshake was skipped), which a
       # lost packet could cause too. The server answers, so offer the post-quantum groups again:
       # breaks only if the first one again gets no answer.
-      offer_groups "$t" "$host"
+      offer_groups "$c" "$host"
     fi
     if [ -n "$default" ] && [ -n "$first_silent" ]; then
       breaks=yes

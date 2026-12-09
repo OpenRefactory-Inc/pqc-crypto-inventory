@@ -23,7 +23,7 @@ and writes a report that says what to fix first.
 | --- | --- |
 | `report.md` | Start here. Endpoints without post-quantum key exchange, then findings ranked by what to fix first. |
 | `inventory.csv` | One row per finding. Open it in a spreadsheet and add owners and dates. |
-| `assets.csv` | One row per endpoint or asset: does it do post-quantum key exchange, and what is its worst problem? |
+| `assets.csv` | One row per endpoint or asset: does it do post-quantum key exchange, and what is its worst problem? `also_known_as` lines up an endpoint scanned by name with the addresses the name resolved to, and the other way round. |
 | `cbom.json` | A CycloneDX cryptographic bill of materials (CBOM), validated against the official schema. For other tools. |
 | `findings.jsonl` | The findings in this tool's own format, with every detail. |
 
@@ -75,6 +75,26 @@ For better results also install [testssl.sh](https://testssl.sh), [ssh-audit](ht
 | 7. Ask your vendors | `collectors/07-vendors/` | Questions to send, and a CSV for the answers. |
 | 8. Put it together | `pqc-inventory build` | The report and inventory files above. |
 
+Step 2 scans website names as well as addresses: the names in `DOMAINS`, plus the names step 3
+found in certificate logs (`ct-hostnames-<domain>.txt`, for the domains now in `DOMAINS`) on its
+last run, so run step 3 once (the quick playbook does, after step 2) and those are scanned from the
+next run on. To stay within your scan permission, a name is scanned only if every IPv4 and IPv6
+address it resolves to is inside `SCAN_RANGES` (matched against CIDR blocks and single addresses;
+other nmap forms such as `10.0.0.1-20` get a warning and match nothing). It is then pinned to the
+first of those addresses, in the resolver's order, where nmap found TLS services, and scanned on
+every TLS port nmap found there. Its lines in `results/02-network/tls-targets.txt` read
+`name:port address` (an IPv6 address without brackets): testssl.sh and pq-check.sh connect to that
+address and send the name as the site name (SNI), so a DNS answer that changes between the check
+and the scan (round-robin or geographic DNS) can't take the scan outside `SCAN_RANGES`. Names that
+don't resolve, point outside (SaaS, CDNs, third-party hosting), are only partly inside, or have no
+TLS service nmap found at any of their addresses are listed with their addresses and the reason in
+`results/02-network/hostnames-review.csv` and not scanned. Add one to `EXTRA_TLS_TARGETS` if you
+have permission to scan it: those are always scanned, unchecked, at whatever the name resolves to
+then (or at an address you add after it). The addresses of each scanned name go into
+`results/02-network/hostname-addresses.csv`, with the ports scanned at the pinned address in
+`scanned_ports`, so the report shows a name next to its addresses instead of as an unrelated
+server. Set `SCAN_HOSTNAMES=no` to scan addresses only.
+
 You can run any collector on its own. You can also skip the collectors and drop tool output
 you already have into `results/`: files are recognized by their content, not their name.
 Then run `./run-all.sh --build-only`.
@@ -84,9 +104,10 @@ Then run `./run-all.sh --build-only`.
 | Tool | Output it reads |
 | --- | --- |
 | nmap | XML (`-oX`) with `ssl-cert`, `ssl-enum-ciphers`, `ssh2-enum-algos` |
-| testssl.sh | JSON (`--jsonfile`) from `--protocols --fs --server-defaults` |
+| testssl.sh | JSON (`--jsonfile`) from `--protocols --fs --server-defaults`. A name target is checked with the name as the site name (SNI); a name pinned to an address is checked at that address with `--ip` |
 | ssh-audit | JSON (`-j`) |
-| pq-check.sh | CSV from `collectors/02-network/pq-check.sh` (needs OpenSSL 3.5+). It offers each post-quantum group that OpenSSL lists, one per handshake: X25519MLKEM768 first, then the other hybrids, then pure ML-KEM strongest first (ML-KEM-512 last); `pq_group` names the first one accepted. If OpenSSL's group list can't be read it warns and offers only X25519MLKEM768. `pq_hybrid_accepted` is `unknown`, not `no`, when no group was accepted and the server gave no clear answer (timed out, connection refused or reset, or, when no group got a "no shared group" alert, any other TLS alert); the report lists those endpoints to check again, unless testssl or the TLS versions already settle it. TLS 1.2 RSA key exchange is recorded as `default_group` `RSA-N`, with the server's key size. `default_detail` is set when a Diffie-Hellman key too small for OpenSSL 3 had its size read at security level 0. When X25519MLKEM768 gets no answer (or a TLS alert other than "no shared group") and the default handshake agrees on nothing, one more handshake offers only classical groups; if that works, `breaks_on_pq` is `yes`, rated weak-now and listed near the top of the report, as browsers may fail to connect. If X25519MLKEM768 timed out, it is offered once more after the classical offer works, and a server that then answers it gets the normal `yes` or `no`. So a host that never answers costs up to two time limits, and one that drops only post-quantum offers up to three. `PQ_CHECK_TIMEOUT` sets the seconds per handshake (default 15) |
+| pq-check.sh | CSV from `collectors/02-network/pq-check.sh` (needs OpenSSL 3.5+). It offers each post-quantum group that OpenSSL lists, one per handshake: X25519MLKEM768 first, then the other hybrids, then pure ML-KEM strongest first (ML-KEM-512 last); `pq_group` names the first one accepted. If OpenSSL's group list can't be read it warns and offers only X25519MLKEM768. `pq_hybrid_accepted` is `unknown`, not `no`, when no group was accepted and the server gave no clear answer (timed out, connection refused or reset, or, when no group got a "no shared group" alert, any other TLS alert); the report lists those endpoints to check again, unless testssl or the TLS versions already settle it. TLS 1.2 RSA key exchange is recorded as `default_group` `RSA-N`, with the server's key size. `default_detail` is set when a Diffie-Hellman key too small for OpenSSL 3 had its size read at security level 0. When X25519MLKEM768 gets no answer (or a TLS alert other than "no shared group") and the default handshake agrees on nothing, one more handshake offers only classical groups; if that works, `breaks_on_pq` is `yes`, rated weak-now and listed near the top of the report, as browsers may fail to connect. If X25519MLKEM768 timed out, it is offered once more after the classical offer works, and a server that then answers it gets the normal `yes` or `no`. So a host that never answers costs up to two time limits, and one that drops only post-quantum offers up to three. `PQ_CHECK_TIMEOUT` sets the seconds per handshake (default 15). Targets are `name:port`, `192.0.2.1:port` or `[2001:db8::1]:port`, one per line; a name is sent as the site name (SNI) in every handshake, an address is not, as the protocol forbids it. A name may be pinned to an address with a second field, `www.example.com:443 192.0.2.1` or `www.example.com:443 2001:db8::1` (no brackets): it is then checked at that address, and the `target` column still says `www.example.com:443` |
+| hostname-addresses.csv | `name,address,scanned_ports` CSV from step 2, one row per address of each scanned website name; `scanned_ports` lists the ports the name was scanned on at the address it was pinned to, and is empty for its other addresses. Not cryptography: it lines up names and addresses in `assets.csv` and the report |
 | ike-probe.py | JSON lines from `collectors/02-network/udp-check.sh`: IKEv2 groups, plus IKEv1 via ike-scan if installed |
 | dig | JSON from `collectors/03-identity/dns-crypto.sh`: DNSKEY, DKIM TXT and HTTPS records |
 | SAML metadata | XML from your identity provider, fetched by `collect-identity.sh` from `SAML_METADATA_URLS` |
@@ -193,8 +214,12 @@ replacement keys, the hardware-key and password-manager catches, and removing ol
 - **Installed isn't the same as loaded.** A crypto library that no running program had loaded when a
   server was checked is rated `ok`, with the reason saying so (unless it's out of support). A program
   that only starts later, like a nightly job, won't be counted, so rerun the check now and then.
-- **The same machine can show up twice.** The tool can't tell that a hostname from one check and an
-  IP address from another are the same server.
+- **The same machine can show up twice.** A website name step 2 scanned is shown next to the
+  addresses it resolved to (`also_known_as` in `assets.csv`, and a table in the report, which
+  also says which address it was scanned at), on its TLS rows on the ports it was scanned on and
+  the same ports of those addresses, but both rows stay, as a name and its address can reach different servers behind a load balancer. Other
+  names, such as one from a cloud account or one listed in `EXTRA_TLS_TARGETS`, aren't matched to
+  addresses.
 - **CNSA notes are off by default.** CNSA 1.0 and 2.0 only bind US national security systems. Set
   `NATIONAL_SECURITY_SYSTEMS=yes` (or `build --nss`) to add notes like "below the CNSA minimum of
   3072 bits".
