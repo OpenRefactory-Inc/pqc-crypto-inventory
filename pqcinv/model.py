@@ -20,6 +20,7 @@ CATEGORIES = (
     "policy",         # managed TLS policies (cloud load balancers, system crypto policy)
     "vendor",         # answers from vendors
     "check",          # a check that got no clear answer, e.g. pq-check.sh "unknown"
+    "compatibility",  # clients that may fail to connect, e.g. a server that breaks on post-quantum offers
 )
 
 # How sure we are that it is used, from weakest to strongest.

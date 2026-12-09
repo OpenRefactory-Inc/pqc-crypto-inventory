@@ -82,7 +82,7 @@ def rollup(findings):
                                   "kex": [], "auth": [], "protocols": [], "other": [], "risks": set(),
                                   "sources": set(), "pq_kex": False, "default_classical": "",
                                   "fallbacks": [], "pq_unknown": [], "pq_unknown_why": [],
-                                  "findings": []})
+                                  "breaks": [], "classical_only": [], "findings": []})
         a["findings"].append(f)
         a["risks"].add(f.risk)
         a["sources"].update(f.sources or [f.source])
@@ -90,6 +90,8 @@ def rollup(findings):
             a["kex"].append(f.algorithm)
             if f.risk == "pq-ready":
                 a["pq_kex"] = True
+            elif (f.attrs or {}).get("classical_only"):
+                a["classical_only"].append(f.algorithm)
             elif (f.attrs or {}).get("default"):
                 a["default_classical"] = f.algorithm
             if (f.attrs or {}).get("fallback"):
@@ -102,6 +104,8 @@ def rollup(findings):
             a["pq_unknown"].append(f.reason)
             if f.attrs.get("pq_detail"):
                 a["pq_unknown_why"].append(f.attrs["pq_detail"])
+        elif f.category == "compatibility":
+            a["breaks"].append(f.reason)
         else:
             a["other"].append(f.algorithm)
     rows = []
@@ -111,9 +115,12 @@ def rollup(findings):
         protos = set(a["protocols"])
         if a["service"] == "tls" and protos and "TLS 1.3" not in protos:
             notes.append("No TLS 1.3, so hybrid post-quantum key exchange is not possible.")
+        if a["breaks"]:
+            notes.append("Breaks when a client offers post-quantum key exchange: browsers that offer it "
+                         "may fail to connect.")
         if pq == "unknown":
             notes.extend(dict.fromkeys(a["pq_unknown"]))
-        elif pq == "no" and a["service"] in ("tls", "ssh"):
+        elif pq == "no" and a["service"] in ("tls", "ssh") and not a["breaks"]:
             notes.append("No post-quantum key exchange offered or seen.")
         if a["fallbacks"]:
             notes.append("Offers post-quantum key exchange, which up-to-date software uses. Classical "
@@ -135,6 +142,10 @@ def rollup(findings):
             "notes": " ".join(notes),
             # Why the post-quantum check got no answer, for the report. Not an assets.csv column.
             "pq_unknown_reasons": "; ".join(dict.fromkeys(a["pq_unknown_why"])) if pq == "unknown" else "",
+            # Breaks on post-quantum offers, and the classical key exchange it agrees on without
+            # them, for the report. Not assets.csv columns.
+            "breaks_on_pq": bool(a["breaks"]),
+            "classical_only": ", ".join(dict.fromkeys(a["classical_only"])),
         })
     rows.sort(key=lambda r: (RISK_ORDER.index(r["worst_risk"]) if r["worst_risk"] in RISK_ORDER else 99,
                              r["asset"], str(r["port"])))

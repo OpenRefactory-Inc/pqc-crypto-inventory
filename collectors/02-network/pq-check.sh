@@ -26,16 +26,34 @@
 # pq_detail says why, in a few words: for no, "refused every post-quantum group OpenSSL 3.6.3
 # could offer (6)" (or "refused X25519MLKEM768; could not read OpenSSL's group list") or "server
 # chose another key exchange"; for unknown, the first unclear answer.
-# When the first try finds no host to talk to (timed out, connection refused, name not found),
-# the remaining groups and the default handshake are skipped and default_group is empty. After
-# the server has answered, a later time out stops the tries but not the default handshake.
+# When the first try gets connection refused or name not found, the remaining groups and the
+# default handshake are skipped and default_group is empty. A time out on the first try skips them
+# too, but not the classical try below. After the server has answered, a later time out stops the
+# tries but not the default handshake.
+# Some servers, or an old load balancer or firewall in front of them, drop or reset a connection
+# whose first message is as large as a post-quantum offer, or answer it with a TLS alert. So when
+# X25519MLKEM768 got no answer (timed out, reset, no answer) or an alert that does not mean "no
+# shared group", and the default handshake agreed on no group, one more handshake offers only
+# X25519, P-256 and P-384, read as the default handshake is (RSA-N, or a too small Diffie-Hellman
+# key's size). A host that never answers thus costs two time limits.
+# If X25519MLKEM768 timed out, the default handshake was skipped, and one time out alone could be
+# a lost packet: so when the classical offer works, the post-quantum groups are offered once more,
+# as above (a host that drops only post-quantum offers costs three time limits). If the server
+# now accepts one or refuses them, the result is that normal yes or no, with default_group the
+# classical group and breaks_on_pq blank. If X25519MLKEM768 again gets no answer, or the first
+# answer was a reset, no answer or an alert (not a time out), the server breaks: breaks_on_pq is yes,
+# default_group is the classical group and default_detail says it was agreed only without a
+# post-quantum offer (and, for a too small Diffie-Hellman key, that too); pq_hybrid_accepted stays
+# yes if a smaller post-quantum offer was accepted, and is otherwise no, with pq_detail "breaks
+# when offered post-quantum key exchange". If the classical try fails too, the host is unknown, as
+# before. breaks_on_pq is blank otherwise.
 # default_group is the group the default handshake agreed on, such as
 # X25519, prime256v1 for elliptic curve Diffie-Hellman on P-256, DH-2048 for Diffie-Hellman
 # with its key size, or RSA-2048 for RSA key exchange (TLS 1.2 or older, when "openssl ciphers
 # -v" gives the agreed cipher Kx=RSA) with the server's key size. A Diffie-Hellman key OpenSSL
 # finds too small to use gets a second handshake, DHE only at security level 0, only to read its
 # size; default_detail then says so.
-# Otherwise default_detail is empty.
+# Otherwise default_detail is empty, unless the server breaks on post-quantum offers (above).
 set -uo pipefail
 
 # Find the directory this script really lives in, following symlinks
@@ -149,18 +167,27 @@ else
   refused_all="refused X25519MLKEM768; could not read OpenSSL's group list"
 fi
 
-echo "target,pq_hybrid_accepted,default_group,pq_detail,default_detail,pq_group"
-while read -r t || [ -n "$t" ]; do
-  [ -n "$t" ] || continue
-  host="${t%:*}"
+# offer_groups TARGET HOST: offer each post-quantum group in turn, as described at the top. Sets
+# result ("yes|no|unknown,reason"), pq_group, skip_default (no default handshake) and
+# first_silent: the first try (X25519MLKEM768, as browsers send it) got no answer at all (timed
+# out, reset, no answer) or a TLS alert that does not mean "no shared group", as from a server, or
+# a box in front of it, that breaks on a large post-quantum offer.
+offer_groups() {
+  local t="$1" host="$2" g out try refused= unclear= first_unclear= first_try=yes
   # refused: some group got a "no shared group" alert. unclear: the first try with no answer
   # from TLS (timed out, refused, reset, ...). first_unclear: the first try of any unclear kind,
   # other alerts included.
-  result=; refused=; unclear=; first_unclear=; unreachable=; pq_group=; first_try=yes
+  result=; skip_default=; first_silent=; pq_group=
   for g in $pq_groups; do
     out=$(with_time_limit "$LIMIT" "$OPENSSL" s_client -connect "$t" -servername "$host" \
             -groups "$g" </dev/null 2>&1)
     try=$(pq_result "$?" "$out" "$g")
+    if [ -n "$first_try" ]; then
+      case "$try" in
+        "unknown,timed out"|"unknown,connection reset"|"unknown,no answer"|"unknown,server alert: "*)
+          first_silent=yes ;;
+      esac
+    fi
     case "$try" in
       yes,*) result=$try; pq_group=$g; break ;;
       "no,server refused") refused=yes ;;   # try the next group
@@ -170,8 +197,10 @@ while read -r t || [ -n "$t" ]; do
       "unknown,server alert: "*) first_unclear=${first_unclear:-$try} ;;
       "unknown,timed out"|"unknown,connection refused"|"unknown,name not found")
         unclear=${unclear:-$try}; first_unclear=${first_unclear:-$try}
-        # On the first try, nothing to talk to: more handshakes would only cost more time limits.
-        [ -n "$first_try" ] && { unreachable=yes; break; }
+        # On the first try, nothing to talk to (or, after a time out, a server that drops
+        # post-quantum offers): more such handshakes would only cost more time limits. A time out
+        # still gets the classical try below.
+        [ -n "$first_try" ] && { skip_default=yes; break; }
         # The server answered before. Stop offering groups after a time out, to save time, but
         # still run the default handshake.
         [ "$try" = "unknown,timed out" ] && break ;;
@@ -184,28 +213,63 @@ while read -r t || [ -n "$t" ]; do
     else result=${first_unclear:-"no,$refused_all"}
     fi
   fi
+}
+
+# key_exchange TARGET HOST [S_CLIENT OPTIONS]: one handshake with those options. Sets default to
+# the group (or RSA-N) agreed on, and default_detail when a Diffie-Hellman key too small for
+# OpenSSL 3 had its size read at security level 0.
+key_exchange() {
+  local t="$1" host="$2" both out err
+  shift 2
   default=; default_detail=
-  case "$unreachable" in
-    yes) ;;
-    *) # Keep stdout and stderr apart: stderr lines come back marked, and are split off.
-       both=$({ with_time_limit "$LIMIT" "$OPENSSL" s_client -connect "$t" -servername "$host" \
-                  </dev/null 2>&1 1>&3 3>&- | sed 's/^/pq-check-stderr: /'; } 3>&1)
-       out=$(grep -v '^pq-check-stderr: ' <<<"$both")
-       err=$(sed -n 's/^pq-check-stderr: //p' <<<"$both")
-       default=$(group_of <<<"$out")
-       # TLS 1.2 or older with no group line: RSA key exchange, if the agreed cipher uses it.
-       [ -n "$default" ] || default=$(rsa_kx_of <<<"$out")
-       # OpenSSL 3 stops at a Diffie-Hellman key under 2048 bits, printing "dh key too small" on
-       # stderr and no size. Those are the weakest servers, so try once more at security level 0,
-       # with DHE suites only (TLS 1.2, as TLS 1.3 suites ignore -cipher), only to read the size.
-       if [ -z "$default" ] && grep -q 'dh key too small' <<<"$err"; then
-         default=$(with_time_limit "$LIMIT" "$OPENSSL" s_client -connect "$t" -servername "$host" \
-                     -no_tls1_3 -cipher 'kDHE:@SECLEVEL=0' </dev/null 2>/dev/null | group_of)
-         case "$default" in
-           DH-*) default_detail="client refused the key as too small; size read at security level 0" ;;
-           *) default= ;;
-         esac
-       fi ;;
-  esac
-  echo "$t,${result%%,*},${default:-},${result#*,},$default_detail,$pq_group"
+  # Keep stdout and stderr apart: stderr lines come back marked, and are split off.
+  both=$({ with_time_limit "$LIMIT" "$OPENSSL" s_client -connect "$t" -servername "$host" "$@" \
+             </dev/null 2>&1 1>&3 3>&- | sed 's/^/pq-check-stderr: /'; } 3>&1)
+  out=$(grep -v '^pq-check-stderr: ' <<<"$both")
+  err=$(sed -n 's/^pq-check-stderr: //p' <<<"$both")
+  default=$(group_of <<<"$out")
+  # TLS 1.2 or older with no group line: RSA key exchange, if the agreed cipher uses it.
+  [ -n "$default" ] || default=$(rsa_kx_of <<<"$out")
+  # OpenSSL 3 stops at a Diffie-Hellman key under 2048 bits, printing "dh key too small" on
+  # stderr and no size. Those are the weakest servers, so try once more at security level 0,
+  # with DHE suites only (TLS 1.2, as TLS 1.3 suites ignore -cipher), only to read the size.
+  if [ -z "$default" ] && grep -q 'dh key too small' <<<"$err"; then
+    default=$(with_time_limit "$LIMIT" "$OPENSSL" s_client -connect "$t" -servername "$host" \
+                -no_tls1_3 -cipher 'kDHE:@SECLEVEL=0' </dev/null 2>/dev/null | group_of)
+    case "$default" in
+      DH-*) default_detail="client refused the key as too small; size read at security level 0" ;;
+      *) default= ;;
+    esac
+  fi
+}
+
+echo "target,pq_hybrid_accepted,default_group,pq_detail,default_detail,pq_group,breaks_on_pq"
+while read -r t || [ -n "$t" ]; do
+  [ -n "$t" ] || continue
+  host="${t%:*}"
+  offer_groups "$t" "$host"
+  default=; default_detail=
+  [ -n "$skip_default" ] || key_exchange "$t" "$host"
+  # No answer to X25519MLKEM768 and no group from the default handshake (which offers a
+  # post-quantum group too, with OpenSSL 3.5 and newer): offer only classical groups, once. If the
+  # server agrees, it breaks on post-quantum offers, as an old load balancer or firewall can.
+  breaks=
+  if [ -n "$first_silent" ] && [ -z "$default" ]; then
+    key_exchange "$t" "$host" -groups X25519:P-256:P-384
+    if [ -n "$default" ] && [ -n "$skip_default" ]; then
+      # The only sign of trouble is one time out (the default handshake was skipped), which a
+      # lost packet could cause too. The server answers, so offer the post-quantum groups again:
+      # breaks only if the first one again gets no answer.
+      offer_groups "$t" "$host"
+    fi
+    if [ -n "$default" ] && [ -n "$first_silent" ]; then
+      breaks=yes
+      default_detail="agreed only when no post-quantum group was offered${default_detail:+; $default_detail}"
+      case "$result" in
+        yes,*) ;;   # a smaller post-quantum offer got through
+        *) result="no,breaks when offered post-quantum key exchange" ;;
+      esac
+    fi
+  fi
+  echo "$t,${result%%,*},${default:-},${result#*,},$default_detail,$pq_group,$breaks"
 done < "$TARGETS"

@@ -60,6 +60,7 @@ def markdown(findings, assets, used, max_rows=200):
     endpoints = [a for a in assets if a["pq_key_exchange"] in ("yes", "no")]
     no_pq = [a for a in endpoints if a["pq_key_exchange"] == "no"]
     unknown = [a for a in assets if a["pq_key_exchange"] == "unknown"]
+    breaks = [a for a in assets if a.get("breaks_on_pq")]
     L = []
     L.append("# Cryptographic inventory report")
     L.append("")
@@ -76,10 +77,30 @@ def markdown(findings, assets, used, max_rows=200):
     if endpoints:
         L.append(f"**{len(no_pq)} of {len(endpoints)} endpoints** do not support post-quantum key exchange.")
         L.append("")
+    if breaks:
+        one = len(breaks) == 1
+        L.append(f"**{len(breaks)} endpoint{'' if one else 's'}** break{'s' if one else ''} when a client offers "
+                 "post-quantum key exchange, so browsers may fail to connect today. See the list below.")
+        L.append("")
     if unknown:
         one = len(unknown) == 1
         L.append(f"**{len(unknown)} endpoint{'' if one else 's'}** could not be checked for post-quantum key "
                  f"exchange, so {'it is' if one else 'they are'} not counted above. See the list below.")
+        L.append("")
+    if breaks:
+        L.append("## Endpoints that break on post-quantum offers")
+        L.append("")
+        L.append("These drop or reset connections that offer post-quantum key exchange, and answer only "
+                 "classical offers. Current Chrome, Firefox and Edge offer it, so their users may fail to "
+                 "connect. The cause is usually an old load balancer, firewall or TLS library in front of the "
+                 "server. Fix these first.")
+        L.append("")
+        L.append("| Asset | Port | Service | Key exchange without post-quantum offers |")
+        L.append("| --- | --- | --- | --- |")
+        for a in breaks[:max_rows]:
+            L.append(f"| {_cell(a['asset'])} | {a['port']} | {a['service']} | {_cell(a['classical_only'])} |")
+        if len(breaks) > max_rows:
+            L.append(f"\n{len(breaks) - max_rows} more in assets.csv.")
         L.append("")
     if no_pq:
         L.append("## Endpoints without post-quantum key exchange")

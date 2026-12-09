@@ -56,6 +56,11 @@ def classify_one(f, nss: bool = False) -> tuple[str, str]:
         return "review", ("Couldn't tell whether this server supports post-quantum key exchange"
                           + (f": {why}" if why else "") + ". Check it again.")
 
+    if cat == "compatibility":
+        return "weak-now", ("Browsers that offer post-quantum key exchange (current Chrome, Firefox and Edge) "
+                            "may fail to connect: this server drops or resets connections that offer it, "
+                            "usually because of an old load balancer, firewall or TLS library.")
+
     # Vendor answers are classified by what they say.
     if cat == "vendor":
         low = a.lower()

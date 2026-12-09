@@ -468,8 +468,9 @@ def to_cbom(findings, spec="1.6"):
         by_endpoint.setdefault((f.asset, f.port), []).append(f)
 
     for (asset, port), fs in by_endpoint.items():
-        if all(f.category == "check" for f in fs):
-            continue    # a check with no answer (nothing listening, name not found): nothing seen to record
+        if all(f.category in ("check", "compatibility") for f in fs):
+            continue    # a check with no answer (nothing listening, name not found), or only a
+            #             compatibility problem: no crypto seen to record
         where = f"{asset}:{port}" if port is not None else asset
         children = set()
         alg_refs = set()
