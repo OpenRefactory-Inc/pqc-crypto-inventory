@@ -5,6 +5,7 @@ from collections import OrderedDict
 
 from .classify import RISK_ORDER
 from .model import OBSERVED, Finding
+from .normalize import endpoint, host
 
 
 def merge(findings):
@@ -75,25 +76,22 @@ def pq_key_exchange(findings):
 def split_names(findings):
     """Take out the "address" findings, the addresses each scanned website name resolved to.
     Returns (the other findings, {name: {"addresses": [addresses], "scanned_at": the address it was
-    scanned at, "ports": {the TLS ports it was scanned on there}}})."""
+    scanned at, "ports": {the TLS ports it was scanned on there}}}), names and addresses in host()'s
+    spelling."""
     rest, names = [], {}
     for f in findings:
         if f.category == "address":
-            n = names.setdefault(f.asset.lower(), {"addresses": [], "scanned_at": "", "ports": set()})
-            if f.algorithm not in n["addresses"]:
-                n["addresses"].append(f.algorithm)
+            n = names.setdefault(host(f.asset), {"addresses": [], "scanned_at": "", "ports": set()})
+            addr = host(f.algorithm)
+            if addr not in n["addresses"]:
+                n["addresses"].append(addr)
             ports = (f.attrs or {}).get("scanned_ports") or []
             if ports:
-                n["scanned_at"] = n["scanned_at"] or f.algorithm
+                n["scanned_at"] = n["scanned_at"] or addr
                 n["ports"].update(ports)
         else:
             rest.append(f)
     return rest, names
-
-
-def _host_key(asset):
-    """An asset as the names map spells it: lowercase, IPv6 without brackets."""
-    return asset.lower().strip("[]")
 
 
 def rollup(findings, names=None):
@@ -101,11 +99,13 @@ def rollup(findings, names=None):
     its worst problem? NAMES (from split_names) lines up an endpoint scanned by name with the
     addresses it resolved to, and the other way round: only TLS rows on the ports the name was
     scanned on, on both sides, as the name's other rows (DNS, SSH, other ports) come from elsewhere."""
-    names = names or {}
+    # Looked up in host()'s spelling on both sides, so an asset or name written another way still
+    # lines up.
+    names = {host(name): n for name, n in (names or {}).items()}
     by_address = {}
     for name, n in sorted(names.items()):
         for a in n["addresses"]:
-            by_address.setdefault(a, []).append((name, n["ports"]))
+            by_address.setdefault(host(a), []).append((name, n["ports"]))
     assets: "OrderedDict[tuple, dict]" = OrderedDict()
     for f in findings:
         k = (f.asset, f.port, f.service)
@@ -159,7 +159,7 @@ def rollup(findings, names=None):
         if a["pq_kex"] and a["default_classical"]:
             notes.append("Supports post-quantum key exchange, but a default connection still uses "
                          f"{a['default_classical']}.")
-        key, port = _host_key(a["asset"]), a["port"]
+        key, port = host(a["asset"]), a["port"]
         addrs, scanned_at, by_names = [], "", []
         if a["service"] == "tls":
             n = names.get(key)
@@ -186,6 +186,8 @@ def rollup(findings, names=None):
             # The addresses a name resolved to, or the names that resolved to an address.
             "also_known_as": ", ".join(addrs or by_names),
             "notes": " ".join(notes),
+            # host:port ready to use, an IPv6 address in brackets ([2001:db8::5]:443); blank without a port.
+            "endpoint": endpoint(a["asset"], a["port"]) if a["port"] not in (None, "") else "",
             # Why the post-quantum check got no answer, for the report. Not an assets.csv column.
             "pq_unknown_reasons": "; ".join(dict.fromkeys(a["pq_unknown_why"])) if pq == "unknown" else "",
             # Breaks on post-quantum offers, and the classical key exchange it agrees on without

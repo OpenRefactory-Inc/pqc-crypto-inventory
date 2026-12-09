@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 
 from ..model import Finding
+from .. import normalize as n
 
 
 def sniff(path, head: str) -> bool:
@@ -17,7 +18,7 @@ def parse(path):
             if not line.strip():
                 continue
             d = json.loads(line)
-            t, port = d.get("target", ""), d.get("port")
+            t, port = n.host(d.get("target", "")), d.get("port")
             if d.get("pqcinv") == "quic":
                 out.append(Finding(t, "protocol", "QUIC", "udp-check", port, "quic", observed="supported",
                                    detail=f"Alt-Svc: {d.get('alt_svc', '')}", source_file=path))

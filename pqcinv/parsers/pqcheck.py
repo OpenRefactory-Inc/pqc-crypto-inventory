@@ -33,8 +33,7 @@ def parse(path):
     with open(path, encoding="utf-8") as f:
         for row in csv.DictReader(f):
             target = row.get("target", "")
-            host, _, port = target.rpartition(":")
-            port = int(port) if port.isdigit() else None
+            host, port = n.split_target(target)
             if row.get("pq_hybrid_accepted") == "yes":
                 accepted = (row.get("pq_group") or "").strip() or "X25519MLKEM768"
                 out.append(Finding(host, "key_exchange", n.tls_group(accepted), "openssl", port, "tls",

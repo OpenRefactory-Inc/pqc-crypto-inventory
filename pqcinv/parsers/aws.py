@@ -26,7 +26,7 @@ def parse(path):
                                source_file=path))
     elif kind == "aws-acm":
         for c in d.get("certificates", []):
-            out.append(Finding(c.get("DomainName", ""), "certificate", n.aws_key(c.get("KeyAlgorithm", "")),
+            out.append(Finding(n.host(c.get("DomainName")), "certificate", n.aws_key(c.get("KeyAlgorithm", "")),
                                "aws", None, "acm", observed="present",
                                detail=f"{region} expires {c.get('NotAfter', '')} {c.get('CertificateArn', '')}",
                                source_file=path,
@@ -52,7 +52,7 @@ def parse(path):
     elif kind == "aws-apigw":
         for dmn in d.get("domains", []):
             if dmn.get("SecurityPolicy"):
-                out.append(Finding(dmn.get("DomainName", ""), "policy", dmn["SecurityPolicy"], "aws", 443,
+                out.append(Finding(n.host(dmn.get("DomainName")), "policy", dmn["SecurityPolicy"], "aws", 443,
                                    "apigateway", observed="configured", detail=f"{region} API Gateway custom domain",
                                    source_file=path))
     elif kind == "aws-rds":
@@ -80,7 +80,7 @@ def parse(path):
     elif kind == "aws-cloudfront":
         for dist in d.get("distributions", []):
             names = dist.get("Aliases") or [dist.get("DomainName", "")]
-            for host in names:
+            for host in map(n.host, names):
                 pol = dist.get("MinimumProtocolVersion") or ""
                 if dist.get("DefaultCertificate"):
                     pol = pol or "TLSv1"   # the default *.cloudfront.net certificate allows TLS 1.0

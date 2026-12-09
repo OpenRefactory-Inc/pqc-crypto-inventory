@@ -30,6 +30,7 @@ import uuid
 from . import __version__
 from .classify import RISK_ORDER
 from .merge import pq_key_exchange
+from .normalize import endpoint
 
 SUPPORTED_SPECS = ("1.6", "1.7")
 
@@ -205,7 +206,7 @@ def _slug(s) -> str:
 
 
 def _where(f) -> str:
-    return f"{f.asset}:{f.port}" if f.port is not None else f.asset
+    return endpoint(f.asset, f.port)
 
 
 def _pq_key_exchange(findings):
@@ -471,7 +472,7 @@ def to_cbom(findings, spec="1.6"):
         if all(f.category in ("check", "compatibility") for f in fs):
             continue    # a check with no answer (nothing listening, name not found), or only a
             #             compatibility problem: no crypto seen to record
-        where = f"{asset}:{port}" if port is not None else asset
+        where = endpoint(asset, port)
         children = set()
         alg_refs = set()
 

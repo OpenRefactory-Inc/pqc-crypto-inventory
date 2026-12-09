@@ -377,7 +377,7 @@ class Report(unittest.TestCase):
         a = self.assets()
         self.assertEqual(a["www.example.com"]["also_known_as"], "10.0.0.5, 2001:db8::5")
         self.assertEqual(a["10.0.0.5"]["also_known_as"], "api.example.com, www.example.com")
-        self.assertEqual(a["[2001:db8::5]"]["also_known_as"], "www.example.com")
+        self.assertEqual(a["2001:db8::5"]["also_known_as"], "www.example.com")
         self.assertEqual(a["10.0.0.9"]["also_known_as"], "")
 
     def test_only_tls_rows_on_the_ports_a_name_was_scanned_on_are_lined_up(self):

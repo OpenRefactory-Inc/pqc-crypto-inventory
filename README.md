@@ -23,7 +23,7 @@ and writes a report that says what to fix first.
 | --- | --- |
 | `report.md` | Start here. Endpoints without post-quantum key exchange, then findings ranked by what to fix first. |
 | `inventory.csv` | One row per finding. Open it in a spreadsheet and add owners and dates. |
-| `assets.csv` | One row per endpoint or asset: does it do post-quantum key exchange, and what is its worst problem? `also_known_as` lines up an endpoint scanned by name with the addresses the name resolved to, and the other way round. |
+| `assets.csv` | One row per endpoint or asset: does it do post-quantum key exchange, and what is its worst problem? `also_known_as` lines up an endpoint scanned by name with the addresses the name resolved to, and the other way round. `endpoint` is host:port ready to use, with an IPv6 address in brackets (`[2001:db8::5]:443`), and is blank for assets without a port. |
 | `cbom.json` | A CycloneDX cryptographic bill of materials (CBOM), validated against the official schema. For other tools. |
 | `findings.jsonl` | The findings in this tool's own format, with every detail. |
 
@@ -220,6 +220,12 @@ replacement keys, the hardware-key and password-manager catches, and removing ol
   the same ports of those addresses, but both rows stay, as a name and its address can reach different servers behind a load balancer. Other
   names, such as one from a cloud account or one listed in `EXTRA_TLS_TARGETS`, aren't matched to
   addresses.
+- **One spelling per address.** Each tool writes an IPv6 address its own way (`[2001:db8::5]`,
+  `2001:DB8:0:0::5`, fully expanded), so the build writes every address in its short form
+  (`2001:db8::5`, and an IPv4-mapped address such as `::ffff:10.0.0.5` as `10.0.0.5`) and every
+  name in lowercase. That way one server seen by nmap, testssl.sh,
+  pq-check.sh and ssh-audit is one row per port. Where an address and a port are written together, an
+  IPv6 address is in brackets (`[2001:db8::5]:443`) so the port can't be read as part of it.
 - **CNSA notes are off by default.** CNSA 1.0 and 2.0 only bind US national security systems. Set
   `NATIONAL_SECURITY_SYSTEMS=yes` (or `build --nss`) to add notes like "below the CNSA minimum of
   3072 bits".

@@ -9,6 +9,7 @@ import csv
 import os
 
 from ..model import Finding
+from .. import normalize as n
 
 
 def sniff(path, head: str) -> bool:
@@ -19,8 +20,8 @@ def parse(path):
     out = []
     with open(path, encoding="utf-8") as f:
         for row in csv.DictReader(f):
-            name = (row.get("name") or "").strip().lower()
-            addr = (row.get("address") or "").strip().lower()
+            name = n.host(row.get("name"))
+            addr = n.host(row.get("address"))
             ports = [int(p) for p in (row.get("scanned_ports") or "").split() if p.isdigit()]
             if name and addr:
                 out.append(Finding(name, "address", addr, "resolver", detail=f"{name} resolved to {addr}",

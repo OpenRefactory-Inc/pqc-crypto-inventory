@@ -30,12 +30,12 @@ def parse(path):
     root = ET.parse(path).getroot()
     for host in root.iter("host"):
         addr_el = host.find("address")
-        addr = addr_el.get("addr") if addr_el is not None else "unknown"
+        addr = n.host(addr_el.get("addr")) if addr_el is not None else "unknown"
         # Findings are filed under the address nmap connected to. Its PTR name goes into attrs only:
         # filed under that name, they would merge with what was found by connecting to the name,
         # which may be another server.
         hn = host.find("hostnames/hostname")
-        ptr = hn.get("name") if hn is not None and hn.get("name") not in (None, "", "localhost") else ""
+        ptr = n.host(hn.get("name")) if hn is not None and hn.get("name") not in (None, "", "localhost") else ""
         asset = addr
         for port in host.iter("port"):
             portid = int(port.get("portid"))

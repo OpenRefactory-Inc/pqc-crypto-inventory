@@ -17,6 +17,8 @@ import re
 import socket
 from dataclasses import dataclass, field
 
+from .normalize import split_target
+
 _LABEL = r"(?!-)[a-z0-9_-]{1,63}(?<!-)"
 _NAME = re.compile(rf"^{_LABEL}(\.{_LABEL})*$")
 
@@ -76,16 +78,16 @@ def parse_found(lines):
     name:port, are skipped."""
     found = {}
     for line in lines:
-        host, sep, port = line.strip().rpartition(":")
-        if not sep or not port.isdigit():
+        host, port = split_target(line)
+        if port is None:
             continue
         try:
-            addr = ipaddress.ip_address(host[1:-1] if host.startswith("[") and host.endswith("]") else host)
+            addr = ipaddress.ip_address(host)
         except ValueError:
             continue
         ports = found.setdefault(addr, [])
-        if int(port) not in ports:
-            ports.append(int(port))
+        if port not in ports:
+            ports.append(port)
     return found
 
 

@@ -57,7 +57,7 @@ def _iso(v):
 def parse(path):
     out = []
     for r in _rows(path):
-        host = r.get("server_name") or r.get("id.resp_h") or ""
+        host = n.host(r.get("server_name") or r.get("id.resp_h"))
         try:
             port = int(r.get("id.resp_p")) if r.get("id.resp_p") is not None else None
         except ValueError:

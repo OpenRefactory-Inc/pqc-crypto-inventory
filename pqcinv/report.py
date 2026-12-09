@@ -6,11 +6,13 @@ import datetime as dt
 from collections import Counter
 
 from .classify import RISK_ORDER
+from .normalize import endpoint, host
 
 INVENTORY_COLUMNS = ["risk", "asset", "port", "service", "category", "algorithm", "observed", "reason",
                      "sources", "detail", "source_file"]
 ASSET_COLUMNS = ["worst_risk", "asset", "port", "service", "pq_key_exchange", "key_exchange",
-                 "signatures_keys_certs", "protocols", "other", "sources", "also_known_as", "notes"]
+                 "signatures_keys_certs", "protocols", "other", "sources", "also_known_as", "notes",
+                 "endpoint"]
 
 # What to fix first. Each section is (title, explanation, test).
 SECTIONS = [
@@ -128,7 +130,7 @@ def markdown(findings, assets, used, max_rows=200):
         L.append("")
     by_name = [a for a in assets if a.get("resolved_to")]
     if by_name:
-        by_ep = {(a["asset"].lower().strip("[]"), str(a["port"]), a["service"]): a for a in assets}
+        by_ep = {(host(a["asset"]), str(a["port"]), a["service"]): a for a in assets}
         L.append("## Names and the addresses they resolved to")
         L.append("")
         L.append("Step 2 scanned these website names, which resolved only to addresses inside SCAN_RANGES. "
@@ -141,7 +143,7 @@ def markdown(findings, assets, used, max_rows=200):
         for a in by_name[:max_rows]:
             pq = []
             for addr in a["resolved_to"]:
-                same = by_ep.get((addr, str(a["port"]), a["service"]))
+                same = by_ep.get((host(addr), str(a["port"]), a["service"]))
                 pq.append(f"{addr}: {(same['pq_key_exchange'] or 'not checked') if same else 'not scanned'}")
             L.append(f"| {_cell(a['asset'])} | {a['port']} | {a['scanned_at']} | "
                      f"{_cell(', '.join(a['resolved_to']))} | "
@@ -173,7 +175,7 @@ def markdown(findings, assets, used, max_rows=200):
     L.append(f"## Already post-quantum ({len(pq)})")
     L.append("")
     for f in pq[:max_rows]:
-        L.append(f"- {f.asset}{':' + str(f.port) if f.port else ''}: {f.algorithm} ({f.category})")
+        L.append(f"- {endpoint(f.asset, f.port or None)}: {f.algorithm} ({f.category})")
     if not pq:
         L.append("Nothing yet.")
     L.append("")
