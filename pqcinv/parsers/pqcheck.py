@@ -1,7 +1,10 @@
-"""Output of collectors/02-network/pq-check.sh: CSV of target,pq_hybrid_accepted,default_group,pq_detail.
+"""Output of collectors/02-network/pq-check.sh: CSV of
+target,pq_hybrid_accepted,default_group,pq_detail,default_detail.
 
 pq_hybrid_accepted is yes, no or unknown (the check got no clear answer; pq_detail says why).
-Older files have no pq_detail column and only yes or no.
+default_detail is set when default_group was not agreed by the default handshake: a
+Diffie-Hellman key OpenSSL refused as too small, whose size was read at security level 0.
+Older files have no default_detail column, and the oldest no pq_detail and only yes or no.
 """
 from __future__ import annotations
 
@@ -34,7 +37,11 @@ def parse(path):
                                    source_file=path, attrs={"pq_probe": "unknown", "pq_detail": why}))
             group = (row.get("default_group") or "").strip()
             if group and group != "<NULL>":
+                if (row.get("default_detail") or "").strip():
+                    detail = (f"a normal OpenSSL 3 client refuses this {group} key as too small; "
+                              "size read at security level 0")
+                else:
+                    detail = f"default handshake negotiated {group}"
                 out.append(Finding(host, "key_exchange", n.tls_group(group.split(",")[0]), "openssl", port,
-                                   "tls", detail=f"default handshake negotiated {group}", source_file=path,
-                                   attrs={"default": True}))
+                                   "tls", detail=detail, source_file=path, attrs={"default": True}))
     return out

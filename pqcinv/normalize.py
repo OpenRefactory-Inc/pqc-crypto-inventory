@@ -47,7 +47,7 @@ def tls_group(raw: str) -> str:
     key = re.sub(r"^unknown-?", "", key)          # zeek prints unknown-4588
     if key in _GROUPS:
         return _GROUPS[key]
-    m = re.match(r"^dh(\d+)$", key)              # nmap: "dh 2048"
+    m = re.match(r"^dh-?(\d+)$", key)            # nmap: "dh 2048"; pq-check.sh: "DH-2048"
     if m:
         return f"DH-{m.group(1)}"
     if key.startswith("rsa") and key[3:].isdigit():  # nmap: "rsa 2048" = RSA key transport
