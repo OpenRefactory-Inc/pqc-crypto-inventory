@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 
 from ..model import Finding
-from .. import normalize as n
+from .. import cdn, normalize as n
 
 
 def sniff(path, head: str) -> bool:
@@ -80,13 +80,67 @@ def parse(path):
     elif kind == "aws-cloudfront":
         for dist in d.get("distributions", []):
             names = dist.get("Aliases") or [dist.get("DomainName", "")]
+            # The CDN's name comes from the CDN table, by the distribution's own *.cloudfront.net name.
+            found = cdn.match([dist.get("DomainName", "")], [], cdn.default_table())
+            which = found[0] if found else ""
             for host in map(n.host, names):
                 pol = dist.get("MinimumProtocolVersion") or ""
                 if dist.get("DefaultCertificate"):
                     pol = pol or "TLSv1"   # the default *.cloudfront.net certificate allows TLS 1.0
                 out.append(Finding(host, "policy", pol, "aws", 443, "cloudfront", observed="configured",
                                    detail=f"CloudFront distribution {dist.get('Id', '')}", source_file=path))
+                for o in dist.get("Origins") or []:
+                    out += _cloudfront_origin(host, dist, o, which, path)
+                if which:
+                    # Not cryptography: marks the name as a CDN edge, taken out before classification.
+                    out.append(Finding(host, "cdn", which, "aws", detail=f"CloudFront distribution {dist.get('Id', '')}",
+                                       source_file=path, attrs={"matched_by": "aws"}))
     return out
+
+
+# CloudFront's OriginSslProtocols, oldest first.
+_ORIGIN_PROTOCOLS = ["SSLv3", "TLSv1", "TLSv1.1", "TLSv1.2"]
+
+
+def _cloudfront_origin(site, dist, o, which, path):
+    """One distribution origin, for the site name SITE: an "origin" finding (not cryptography: it lines
+    the site up with its origin in the report) and, for a custom origin, the TLS setting CloudFront
+    uses to reach it, as a protocol finding of service cloudfront-origin: "HTTP only", "HTTP when
+    visitors use HTTP" (match-viewer on a distribution that lets visitors use HTTP), or the oldest
+    protocol it allows. S3 bucket origins have no such setting."""
+    name = n.host(o.get("DomainName"))
+    det = f"CloudFront distribution {dist.get('Id', '')} to origin {name}"
+    # S3 bucket origins have no protocol setting; a VPC origin keeps it on the VPC origin, not here.
+    kind = "S3 bucket" if o.get("S3") else "VPC origin" if o.get("VPC") else ""
+    if kind:
+        return [Finding(site, "origin", name, "aws", detail=det, source_file=path,
+                        attrs={"origin": name, "port": "", "to_origin": kind, "scanned": "no", "reason": kind})]
+    policy = o.get("OriginProtocolPolicy") or ""
+    allowed = [p for p in _ORIGIN_PROTOCOLS if p in (o.get("OriginSslProtocols") or [])]
+    # The distribution's viewer protocol policies (default and other cache behaviors); None in older
+    # files that did not collect them.
+    viewer = dist.get("ViewerProtocolPolicies")
+    if policy == "http-only":
+        alg, port, setting = "HTTP only", o.get("HTTPPort") or 80, "HTTP only"
+    elif policy == "match-viewer" and "allow-all" in (viewer or []):
+        # A visitor using HTTP makes CloudFront use HTTP to the origin.
+        alg, port = "HTTP when visitors use HTTP", o.get("HTTPSPort") or 443
+        setting = f"{alg} ({policy})"
+    else:
+        alg = n.tls_protocol(allowed[0]) if allowed else "unknown:no OriginSslProtocols"
+        port = o.get("HTTPSPort") or 443
+        setting = (f"{alg} allowed" if allowed else "TLS versions not recorded") + (
+            f" ({policy})" if policy and policy != "https-only" else "")
+    det += f": {policy or 'no protocol policy'}, {' '.join(allowed) or 'no SSL protocols listed'}"
+    return [Finding(site, "origin", n.endpoint(name, port), "aws", detail=det, source_file=path,
+                    attrs={"origin": name, "port": port, "to_origin": setting, "scanned": "no",
+                           "reason": "not in CDN_ORIGINS"}),
+            # The asset names the site and the origin ("www.example.com -> origin.example.com:443"), so each
+            # origin's setting is its own finding, not merged with another origin's or the site's own.
+            Finding(f"{site} -> {n.endpoint(name, port)}", "protocol", alg, "aws", None, "cloudfront-origin",
+                    observed="configured", detail=det, source_file=path, attrs={"cdn": which, "origin": name, "origin_port": port,
+                                             "origin_protocol_policy": policy,
+                                             "viewer_policy_known": "yes" if viewer is not None else "no"})]
 
 
 # The CA behind an RDS server certificate, by its identifier.

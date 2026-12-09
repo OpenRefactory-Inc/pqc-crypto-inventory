@@ -23,6 +23,10 @@ CATEGORIES = (
     "compatibility",  # clients that may fail to connect, e.g. a server that breaks on post-quantum offers
     "address",        # not crypto: a website name (asset) and an address it resolved to (algorithm),
                       # so the report can line up names and addresses; kept out of the inventory
+    "cdn",            # not crypto: a website name (asset) behind a CDN (algorithm), so its scan results are
+                      # reported as the CDN's edge; kept out of the inventory
+    "origin",         # not crypto: a website name behind a CDN (asset) and its origin server (algorithm,
+                      # origin:port), so the report can show both halves; kept out of the inventory
 )
 
 # How sure we are that it is used, from weakest to strongest.

@@ -94,11 +94,81 @@ def split_names(findings):
     return rest, names
 
 
-def rollup(findings, names=None):
+def split_cdn(findings, names=None):
+    """Take out the "cdn" and "origin" findings. Returns (the other findings, {"edges": {name: CDN},
+    "aliases": {name: CDN}, "origins": {site: [{"origin", "port", "to_origin", "scanned", "reason",
+    "listed"}, ...]}}), names in host()'s spelling, listed true for an origin in CDN_ORIGINS. An origin listed both in CDN_ORIGINS
+    and by AWS is one entry, with what each knows; whether it was scanned, and why not, come from
+    CDN_ORIGINS (cdn-origins.csv) whatever the order the files are read in.
+
+    The DNS step 2 saw wins over AWS data: a name that only AWS says is behind a CDN (a CloudFront
+    alias) is not an edge when NAMES (from split_names) shows step 2 resolved it inside SCAN_RANGES
+    and scanned it there. It is in "aliases" instead, so its rows can say so."""
+    rest, edges, origins, by_aws_only = [], {}, {}, {}
+    for f in findings:
+        if f.category == "cdn":
+            name = host(f.asset)
+            if name not in edges:
+                edges[name], by_aws_only[name] = f.algorithm, True
+            by_aws_only[name] = by_aws_only[name] and f.source == "aws"
+        elif f.category == "origin":
+            a = f.attrs or {}
+            entry = {"origin": host(a.get("origin") or f.algorithm), "port": a.get("port", ""),
+                     "to_origin": a.get("to_origin", ""), "scanned": a.get("scanned", ""),
+                     "reason": a.get("reason", ""), "listed": f.source == "cdn-origins"}
+            items = origins.setdefault(host(f.asset), [])
+            same = next((x for x in items if (x["origin"], str(x["port"])) == (entry["origin"], str(entry["port"]))),
+                        None)
+            if same is None:
+                items.append(entry)
+            else:
+                same["to_origin"] = same["to_origin"] or entry["to_origin"]
+                if entry["listed"] or (not same["listed"] and (entry["scanned"] == "yes" or not same["scanned"])):
+                    same["scanned"], same["reason"] = entry["scanned"], entry["reason"]
+                same["listed"] = same["listed"] or entry["listed"]
+        else:
+            rest.append(f)
+    names = {host(name): n for name, n in (names or {}).items()}
+    aliases = {name: which for name, which in edges.items()
+               if by_aws_only[name] and (names.get(name) or {}).get("scanned_at")}
+    for name in aliases:
+        del edges[name]
+    return rest, {"edges": edges, "origins": origins, "aliases": aliases}
+
+
+def alias_note(which, scanned_at):
+    return (f"A {which} alias, but it resolved to your own server ({scanned_at}, inside SCAN_RANGES) when "
+            f"scanned, so these results are that server's, not the {which} edge's.")
+
+
+def edge_note(which):
+    return (f"Only the connection from visitors to {which} was checked; the connection from {which} to your "
+            "server was not.")
+
+
+def mark_cdn_edges(findings, cdns):
+    """Say on each TLS or QUIC finding of a name behind a CDN which CDN answered: attrs["cdn"], and a
+    note at the start of the detail. Its scan results describe the CDN's edge, not the server behind
+    it. (Not in the reason: the CBOM shares one reason across every endpoint of an algorithm.)"""
+    edges = (cdns or {}).get("edges", {})
+    for f in findings:
+        which = edges.get(host(f.asset))
+        if which and f.port is not None and f.service in ("tls", "quic"):
+            f.attrs = dict(f.attrs or {}, cdn=which)
+            note = f"Answered by the {which} edge, not your server."
+            if not (f.detail or "").startswith(note):
+                f.detail = f"{note} {f.detail or ''}".strip()
+    return findings
+
+
+def rollup(findings, names=None, cdns=None):
     """One row per network endpoint or other asset: does it do post-quantum key exchange, and what is
     its worst problem? NAMES (from split_names) lines up an endpoint scanned by name with the
     addresses it resolved to, and the other way round: only TLS rows on the ports the name was
-    scanned on, on both sides, as the name's other rows (DNS, SSH, other ports) come from elsewhere."""
+    scanned on, on both sides, as the name's other rows (DNS, SSH, other ports) come from elsewhere.
+    CDNS (from split_cdn) marks the network rows of a name behind a CDN with the CDN, in the cdn
+    column: those results are the CDN's edge."""
+    edges, aliases = (cdns or {}).get("edges", {}), (cdns or {}).get("aliases", {})
     # Looked up in host()'s spelling on both sides, so an asset or name written another way still
     # lines up.
     names = {host(name): n for name, n in (names or {}).items()}
@@ -160,12 +230,17 @@ def rollup(findings, names=None):
             notes.append("Supports post-quantum key exchange, but a default connection still uses "
                          f"{a['default_classical']}.")
         key, port = host(a["asset"]), a["port"]
+        edge = edges.get(key, "") if port not in (None, "") else ""
+        if edge and a["service"] == "tls":
+            notes.insert(0, edge_note(edge))
         addrs, scanned_at, by_names = [], "", []
         if a["service"] == "tls":
             n = names.get(key)
             if n and port in n["ports"]:
                 addrs, scanned_at = n["addresses"], n["scanned_at"]
             by_names = [name for name, ports in by_address.get(key, []) if port in ports]
+        if addrs and key in aliases:
+            notes.insert(0, alias_note(aliases[key], scanned_at))
         if addrs:
             notes.append(f"Scanned by name at {scanned_at} (resolved to {', '.join(addrs)}), so rows for "
                          f"{'that address' if len(addrs) == 1 else 'those addresses'} may be the same server.")
@@ -188,6 +263,8 @@ def rollup(findings, names=None):
             "notes": " ".join(notes),
             # host:port ready to use, an IPv6 address in brackets ([2001:db8::5]:443); blank without a port.
             "endpoint": endpoint(a["asset"], a["port"]) if a["port"] not in (None, "") else "",
+            # The CDN that answered, for a name behind a CDN: these results are its edge, not the server.
+            "cdn": edge,
             # Why the post-quantum check got no answer, for the report. Not an assets.csv column.
             "pq_unknown_reasons": "; ".join(dict.fromkeys(a["pq_unknown_why"])) if pq == "unknown" else "",
             # Breaks on post-quantum offers, and the classical key exchange it agrees on without

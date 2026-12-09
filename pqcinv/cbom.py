@@ -466,6 +466,12 @@ def to_cbom(findings, spec="1.6"):
     b = _Builder(spec)
     by_endpoint = {}
     for f in findings:
+        # The CDN-to-origin setting (service cloudfront-origin) is left out: it is the minimum protocol a
+        # CDN, as a client, may use to reach an origin, not a protocol seen on an endpoint, and "HTTP
+        # only" is no cryptographic protocol. A CycloneDX protocol asset would put it on the wrong
+        # endpoint. It is in inventory.csv and the report.
+        if f.service == "cloudfront-origin":
+            continue
         by_endpoint.setdefault((f.asset, f.port), []).append(f)
 
     for (asset, port), fs in by_endpoint.items():
@@ -524,16 +530,17 @@ def to_cbom(findings, spec="1.6"):
         # The service that ties it together
         svc = next((f.service for f in fs if f.service), "")
         worst = _worst(fs)
+        edge = next((f.attrs["cdn"] for f in fs if (f.attrs or {}).get("cdn")), "")   # answered by a CDN edge
         if port is not None and svc in ("tls", "ssh"):
             sref = b.service(f"service/{_slug(where)}", where, f"{svc}://{where}",
                              service=svc, pq_key_exchange=_pq_key_exchange(fs),
-                             worst_risk=worst.risk if worst else "")
+                             worst_risk=worst.risk if worst else "", cdn=edge)
             b.deps[sref].update(children)
         elif any(f.category == "policy" for f in fs):
             pol = [f for f in fs if f.category == "policy"]
             sref = b.service(f"service/lb/{_slug(where)}", where, None, service=svc,
                              tls_policy=", ".join(f.algorithm for f in pol), worst_risk=worst.risk,
-                             reason=worst.reason)
+                             reason=worst.reason, cdn=edge)
             b.deps[sref].update(children)
         elif svc == "sso":
             sref = b.service(f"service/sso/{_slug(asset)}", asset,

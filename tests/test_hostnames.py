@@ -214,12 +214,16 @@ class ScanNetwork(unittest.TestCase):
         with open(self.extra, "w") as f:
             f.write("# mine\nsaas.example.net:443\n")
 
-    def nmap_finds(self, *ports):
-        """A fake nmap that finds a TLS service on 127.0.0.1 on each of PORTS (none on ::1)."""
-        xml = ('<?xml version="1.0"?><nmaprun><host><address addr="127.0.0.1" addrtype="ipv4"/><ports>'
-               + "".join('<port protocol="tcp" portid="%d"><state state="open"/>'
-                         '<service name="https" tunnel="ssl"/></port>' % p for p in ports)
-               + "</ports></host></nmaprun>")
+    def nmap_finds(self, *ports, others=()):
+        """A fake nmap that finds a TLS service on 127.0.0.1 on each of PORTS (none on ::1), and on port
+        443 at each of the addresses OTHERS."""
+        def host(addr, ports):
+            return ('<host><address addr="%s" addrtype="ipv4"/><ports>' % addr
+                    + "".join('<port protocol="tcp" portid="%d"><state state="open"/>'
+                              '<service name="https" tunnel="ssl"/></port>' % p for p in ports)
+                    + "</ports></host>")
+        xml = ('<?xml version="1.0"?><nmaprun>' + host("127.0.0.1", ports)
+               + "".join(host(a, [443]) for a in others) + "</nmaprun>")
         self.script(os.path.join(self.bin, "nmap"),
                     '#!/bin/sh\nwhile [ "$1" != -oX ]; do shift; done\n'
                     "printf '%%s\\n' '%s' > \"$2\"\n" % xml)
@@ -298,6 +302,32 @@ class ScanNetwork(unittest.TestCase):
         review = read(self.out("hostnames-review.csv"))
         self.assertIn("nothing-here.invalid", review)
         self.assertNotIn("left-over.invalid", review)
+
+    def test_cdn_origins_inside_scan_ranges_are_scanned_and_every_line_is_listed(self):
+        origins = os.path.join(self.tmp, "origins.txt")
+        with open(origins, "w") as f:
+            f.write("# site origin:port\nwww.example.com 127.0.0.2:443\nshop.example.com 192.0.2.1:443\n"
+                    "api.example.com 127.0.0.2:8443\n")
+        self.nmap_finds(443, 8443, others=["127.0.0.2"])
+        r = self.run_scan('CDN_ORIGINS="%s"\n' % origins)
+        self.assertEqual(read(os.path.join(self.tmp, "checked.txt")),
+                         "127.0.0.1:443\n127.0.0.1:8443\n127.0.0.2:443\nlocalhost:443 127.0.0.1\n"
+                         "localhost:8443 127.0.0.1\nsaas.example.net:443\n")
+        self.assertEqual(read(self.out("cdn-origins.csv")),
+                         "site,origin,port,scanned,reason\nwww.example.com,127.0.0.2,443,yes,\n"
+                         "shop.example.com,192.0.2.1,443,no,outside SCAN_RANGES\n"
+                         "api.example.com,127.0.0.2,8443,no,no TLS service found on port 8443\n")
+        self.assertTrue(read(self.out("cdn.csv")).startswith("name,cdn,matched_by,addresses\n"))
+        self.assertIn("1 of 3 CDN origins", r.stderr)
+
+    def test_cdn_origins_are_scanned_with_scan_hostnames_no(self):
+        origins = os.path.join(self.tmp, "origins.txt")
+        with open(origins, "w") as f:
+            f.write("www.example.com 127.0.0.2:443\n")
+        self.nmap_finds(443, 8443, others=["127.0.0.2"])
+        self.run_scan('SCAN_HOSTNAMES=no\nCDN_ORIGINS="%s"\n' % origins)
+        self.assertEqual(read(os.path.join(self.tmp, "checked.txt")),
+                         "127.0.0.1:443\n127.0.0.1:8443\n127.0.0.2:443\nsaas.example.net:443\n")
 
     def test_scan_hostnames_no_turns_it_off(self):
         os.makedirs(os.path.dirname(self.out("x")), exist_ok=True)

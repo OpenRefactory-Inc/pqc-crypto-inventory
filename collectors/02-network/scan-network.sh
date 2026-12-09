@@ -9,10 +9,13 @@
 #      found there: the line "name:port address" in tls-targets.txt (IPv6 address unbracketed).
 #      The scanners connect to that address and send the name as the site name (SNI), so DNS
 #      can't send them outside SCAN_RANGES. The other names are listed, with their addresses and
-#      why, in hostnames-review.csv (outside SCAN_RANGES, does not resolve, or no TLS service found
-#      at its addresses). hostname-addresses.csv records the addresses of the scanned names and,
-#      in scanned_ports, the ports scanned at the pinned address. SCAN_HOSTNAMES=no turns this
-#      off. EXTRA_TLS_TARGETS are always scanned, unchecked and unpinned (as they resolve then).
+#      why, in hostnames-review.csv (outside SCAN_RANGES, behind <CDN>, does not resolve, or no TLS
+#      service found at its addresses). hostname-addresses.csv records the addresses of the scanned
+#      names and, in scanned_ports, the ports scanned at the pinned address. SCAN_HOSTNAMES=no turns
+#      this off. EXTRA_TLS_TARGETS are always scanned, unchecked and unpinned (as they resolve then).
+#      cdn.csv lists the names, of both, behind a CDN in pqcinv/data/cdn.json, so the report marks
+#      their results as the CDN's edge. The origins in CDN_ORIGINS inside SCAN_RANGES are scanned
+#      too; cdn-origins.csv says which.
 #   2. testssl.sh records TLS versions, key exchange groups and certificate details.
 #   3. ssh-audit records SSH key exchange and host key algorithms.
 #   4. pq-check.sh tests whether each TLS service accepts post-quantum key exchange.
@@ -40,10 +43,16 @@ python3 -m pqcinv targets "$XML" --tls "$OUT/tls-targets.txt" --ssh "$OUT/ssh-ta
 # domains now in DOMAINS. A name is scanned only if every address it resolves to is inside
 # SCAN_RANGES, pinned to the first of them where nmap found TLS services (the addr:port lines
 # written above), as "name:port address" for each TLS port there; the others go to
-# hostnames-review.csv with their addresses and why, unscanned. hostname-addresses.csv records each
-# scanned name's addresses and the ports scanned at the pinned one, so the report can line up a
-# name with its addresses.
-rm -f "$OUT/hostname-targets.txt" "$OUT/hostname-addresses.csv" "$OUT/hostnames-review.csv"
+# hostnames-review.csv with their addresses and why, unscanned ("behind <CDN>" for a name behind a
+# CDN the table in pqcinv/data/cdn.json knows). hostname-addresses.csv records each scanned name's
+# addresses and the ports scanned at the pinned one, so the report can line up a name with its
+# addresses. cdn.csv lists the names behind a CDN, of these and of EXTRA_TLS_TARGETS, so the report
+# can mark their results as the CDN's edge. CDN_ORIGINS ("site origin:port" lines) names the servers
+# behind CDN-fronted sites: an origin inside SCAN_RANGES is scanned as its own target (a name pinned
+# as above), and cdn-origins.csv says for each line whether it is scanned and why not.
+rm -f "$OUT/hostname-targets.txt" "$OUT/hostname-addresses.csv" "$OUT/hostnames-review.csv" "$OUT/cdn.csv" \
+  "$OUT/cdn-origins.csv"
+args=()
 if [ "${SCAN_HOSTNAMES:-yes}" != no ]; then
   ct_files=()
   for d in ${DOMAINS:-}; do
@@ -55,12 +64,24 @@ if [ "${SCAN_HOSTNAMES:-yes}" != no ]; then
   else
     log "Adding website names from DOMAINS. Run step 3 once to add the names in certificate logs too; step 2 uses those from step 3's last run."
   fi
-  if python3 -m pqcinv hostnames --ranges "${SCAN_RANGES:-}" --domains "${DOMAINS:-}" \
-       --found "$OUT/tls-targets.txt" --targets "$OUT/hostname-targets.txt" --map "$OUT/hostname-addresses.csv" \
-       --review "$OUT/hostnames-review.csv" ${ct_files[@]+"${ct_files[@]}"}; then
+  args+=(--domains "${DOMAINS:-}" --map "$OUT/hostname-addresses.csv" --review "$OUT/hostnames-review.csv" ${ct_files[@]+"${ct_files[@]}"})
+fi
+if [ -n "${EXTRA_TLS_TARGETS:-}" ] && [ -f "$EXTRA_TLS_TARGETS" ]; then
+  args+=(--extra "$EXTRA_TLS_TARGETS")
+fi
+if [ -n "${CDN_ORIGINS:-}" ]; then
+  if [ -f "$CDN_ORIGINS" ]; then
+    args+=(--origins "$CDN_ORIGINS" --origins-out "$OUT/cdn-origins.csv" --map "$OUT/hostname-addresses.csv")
+  else
+    warn "CDN_ORIGINS file $CDN_ORIGINS not found. No CDN origins are scanned."
+  fi
+fi
+if [ "${#args[@]}" -gt 0 ]; then
+  if python3 -m pqcinv hostnames --ranges "${SCAN_RANGES:-}" --found "$OUT/tls-targets.txt" \
+       --targets "$OUT/hostname-targets.txt" --cdn "$OUT/cdn.csv" "${args[@]}"; then
     cat "$OUT/hostname-targets.txt" >> "$OUT/tls-targets.txt"
   else
-    warn "Could not check the website names. Scanning addresses only."
+    warn "Could not check the website names, CDNs and CDN origins. Scanning addresses only."
   fi
   rm -f "$OUT/hostname-targets.txt"
 fi

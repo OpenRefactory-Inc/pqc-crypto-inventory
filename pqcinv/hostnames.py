@@ -28,6 +28,11 @@ PARTLY_OUTSIDE = "only some addresses inside SCAN_RANGES"
 NO_TLS = "no TLS service found at its addresses"
 
 
+def behind(cdn):
+    """The review reason for a name outside SCAN_RANGES that is behind CDN."""
+    return f"behind {cdn}"
+
+
 def _is_address(text):
     try:
         ipaddress.ip_address(text)
@@ -107,31 +112,120 @@ class Checked:
     mapping: list = field(default_factory=list)   # (name, address, scanned ports), one per address of a
     #                                               scanned name; ports "443 8443" at the pinned address, else ""
     review: list = field(default_factory=list)    # (name, [addresses], reason)
+    cdn: list = field(default_factory=list)       # (name, CDN, matched_by, [addresses]) for names behind a CDN
 
 
-def check_names(names, networks, found, resolve=resolve):
+def check_names(names, networks, found, resolve=resolve, cdn_of=None):
     """Check NAMES against NETWORKS (from parse_ranges) and pin each one inside to an address in
-    FOUND (from parse_found), as the module docstring says."""
+    FOUND (from parse_found), as the module docstring says. CDN_OF (cdn.detector) recognizes the
+    names outside SCAN_RANGES that are behind a CDN: their review reason is "behind <CDN>", and they
+    are listed in .cdn."""
     out = Checked()
     for name in names:
-        addrs = []
-        for a in resolve(name):
-            try:
-                addrs.append(ipaddress.ip_address(a))
-            except ValueError:
-                continue
-        addrs = list(dict.fromkeys(addrs))
+        addrs = _addresses(name, resolve)
         shown = [str(a) for a in addrs]
         inside = [a for a in addrs if any(a.version == n.version and a in n for n in networks)]
         pinned = next((a for a in addrs if found.get(a)), None)
         if not addrs:
             out.review.append((name, shown, DOES_NOT_RESOLVE))
         elif len(inside) < len(addrs):
-            out.review.append((name, shown, PARTLY_OUTSIDE if inside else OUTSIDE))
+            found_cdn = cdn_of(name, shown) if cdn_of else None
+            if found_cdn:
+                out.cdn.append((name, found_cdn[0], found_cdn[1], shown))
+                out.review.append((name, shown, behind(found_cdn[0])))
+            else:
+                out.review.append((name, shown, PARTLY_OUTSIDE if inside else OUTSIDE))
         elif pinned is None:
             out.review.append((name, shown, NO_TLS))
         else:
             ports = sorted(found[pinned])
             out.targets += [f"{name}:{p} {pinned}" for p in ports]
             out.mapping += [(name, str(a), " ".join(map(str, ports)) if a == pinned else "") for a in addrs]
+    return out
+
+
+def _addresses(name, resolve):
+    addrs = []
+    for a in resolve(name):
+        try:
+            addrs.append(ipaddress.ip_address(a))
+        except ValueError:
+            continue
+    return list(dict.fromkeys(addrs))
+
+
+@dataclass
+class Origins:
+    targets: list = field(default_factory=list)   # "origin:port address" for a name, "addr:port" for an address
+    mapping: list = field(default_factory=list)   # (origin name, address, scanned port or ""), as Checked.mapping
+    rows: list = field(default_factory=list)      # (site, origin, port, "yes" or "no", reason not scanned)
+    warnings: list = field(default_factory=list)
+
+
+def check_origins(lines, networks, found, resolve=resolve):
+    """CDN_ORIGINS lines, "site origin:port" (origin a name or an address, an IPv6 address in brackets;
+    port 443 if left out): the origin servers behind CDN-fronted sites. An origin is scanned as its own
+    target only inside SCAN_RANGES. An address origin is added as addr:port when nmap found a TLS
+    service on that port there. A name origin follows the
+    rule for website names: every address it resolves to inside SCAN_RANGES, pinned to the first of
+    them where nmap found a TLS service on that port, "origin:port address". Every line gets a row
+    saying whether it is scanned and, if not, why."""
+    out = Origins()
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split()
+        site = clean_name(parts[0]) if len(parts) == 2 else ""
+        origin, port = split_target(parts[1]) if len(parts) == 2 else ("", None)
+        if not site or not origin:
+            out.warnings.append(f"CDN_ORIGINS line '{line}' is not 'site origin:port', so it is skipped.")
+            continue
+        port = port or 443
+        try:
+            addrs, is_addr = [ipaddress.ip_address(origin)], True
+        except ValueError:
+            addrs, is_addr = _addresses(origin, resolve), False
+        inside = [a for a in addrs if any(a.version == n.version and a in n for n in networks)]
+        pinned = next((a for a in addrs if port in found.get(a, [])), None)
+        why = ""
+        if not addrs:
+            why = DOES_NOT_RESOLVE
+        elif len(inside) < len(addrs):
+            why = PARTLY_OUTSIDE if inside else OUTSIDE
+        elif is_addr and pinned is None:
+            why = f"no TLS service found on port {port}"
+        elif is_addr:
+            out.targets.append(f"[{origin}]:{port}" if addrs[0].version == 6 else f"{origin}:{port}")
+        elif pinned is None:
+            why = f"no TLS service found on port {port} at its addresses"
+        else:
+            out.targets.append(f"{origin}:{port} {pinned}")
+            out.mapping += [(origin, str(a), str(port) if a == pinned else "") for a in addrs]
+        out.rows.append((site, origin, port, "no" if why else "yes", why))
+    return out
+
+
+def check_extra(lines, resolve=resolve, cdn_of=None):
+    """The names in EXTRA_TLS_TARGETS lines ("name:port" or "name:port address") that are behind a
+    CDN, as (name, CDN, matched_by, [addresses]). They are scanned whatever this says: this only
+    lets the report mark them as CDN edges. A line pinned to an address (often the origin, to get past
+    the CDN) is decided by that address alone, as the scan reached it: an edge only when the address
+    is in a CDN's ranges, whatever the name's CNAME chain or public addresses say."""
+    out = []
+    for raw in lines:
+        parts = raw.split()
+        if not parts or parts[0].startswith("#"):
+            continue
+        name = clean_name(split_target(parts[0])[0])
+        if not name or not cdn_of:
+            continue
+        if len(parts) > 1:
+            addrs = [str(a) for a in _addresses(parts[1], lambda a: [a])]
+            found_cdn = cdn_of(None, addrs) if addrs else None
+        else:
+            addrs = [str(a) for a in _addresses(name, resolve)]
+            found_cdn = cdn_of(name, addrs)
+        if found_cdn:
+            out.append((name, found_cdn[0], found_cdn[1], addrs))
     return out
