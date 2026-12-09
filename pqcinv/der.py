@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import base64
 import datetime as dt
+import re
 
 _OIDS = {
     # public key algorithms
@@ -109,9 +110,15 @@ def public_key_from_b64(text: str):
 
 
 def _time(buf, tag, s, e) -> str:
+    """UTCTime (0x17) or GeneralizedTime as ISO 8601 UTC. Seconds may be left out (older CAs wrote
+    UTCTime that way) and fractions of a second are dropped."""
     t = buf[s:e].decode()
-    fmt = "%y%m%d%H%M%SZ" if tag == 0x17 else "%Y%m%d%H%M%SZ"
-    return dt.datetime.strptime(t, fmt).strftime("%Y-%m-%dT%H:%M:%SZ")
+    m = re.fullmatch(r"(\d{%d})(\d{8})(\d{2})?(?:[.,]\d+)?Z" % (2 if tag == 0x17 else 4), t)
+    if not m:
+        raise ValueError(f"unreadable time {t!r}")
+    fmt = "%y%m%d%H%M" if tag == 0x17 else "%Y%m%d%H%M"
+    when = dt.datetime.strptime(m.group(1) + m.group(2), fmt).replace(second=int(m.group(3) or 0))
+    return when.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def _cn(buf, s, e) -> str:

@@ -100,3 +100,40 @@ safe_name() {  # turn host:port or an image name into a safe file name
 }
 
 timestamp() { date +%Y%m%d-%H%M%S; }
+
+# openssl_35 WHO: is $OPENSSL (default: openssl on PATH) OpenSSL 3.5 or newer? Sets OPENSSL and
+# openssl_version. If not, says so on stderr, as "WHO: ...", and returns 1.
+openssl_35() {
+  local major rest minor
+  OPENSSL="${OPENSSL:-openssl}"
+  openssl_version=$("$OPENSSL" version 2>/dev/null | awk '{print $2}')
+  major=${openssl_version%%.*}; rest=${openssl_version#*.}; minor=${rest%%.*}
+  if [ -z "$openssl_version" ] || ! [[ "$major" =~ ^[0-9]+$ && "$minor" =~ ^[0-9]+$ ]] ||
+       [ "$major" -lt 3 ] || { [ "$major" -eq 3 ] && [ "$minor" -lt 5 ]; }; then
+    echo "$1: $OPENSSL is version ${openssl_version:-unknown}. OpenSSL 3.5 or newer is needed. Skipping." >&2
+    return 1
+  fi
+}
+
+# tls_target TARGET [ADDRESS]: how to reach one line of tls-targets.txt ("host:port", or a name pinned
+# to an address: "www.example.com:443 192.0.2.1", the IPv6 address bracketed or not). Sets
+# tls_connect, the host:port to connect to (the pinned address, if any, an IPv6 address in brackets,
+# on the target's port), and tls_sni, the site name (SNI) to send: the host part when it is a name,
+# empty for an IPv4 or IPv6 address, as the protocol forbids an address there and some servers
+# reject one.
+tls_target() {
+  local t="$1" addr="${2:-}"
+  tls_sni="${t%:*}"
+  case "$tls_sni" in
+    \[*|*:*) tls_sni= ;;
+  esac
+  [[ "$tls_sni" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] && tls_sni=
+  tls_connect="$t"
+  if [ -n "$addr" ]; then
+    addr="${addr#[}"; addr="${addr%]}"
+    case "$addr" in
+      *:*) tls_connect="[$addr]:${t##*:}" ;;
+      *) tls_connect="$addr:${t##*:}" ;;
+    esac
+  fi
+}

@@ -332,11 +332,27 @@ class _Builder:
 
     # -- certificates --------------------------------------------------------------------------
     def certificate(self, key_f, sig_f):
+        """A certificate component for the certificate finding KEY_F, its signature algorithm from SIG_F
+        (the endpoint's certificate signature finding) or else from KEY_F's attrs. A certificate in a
+        server's chain (role intermediate or root) is one component per fingerprint, whichever endpoints
+        send it, each such endpoint an occurrence."""
         a = key_f.attrs
-        ref = f"crypto/certificate/{_slug(_where(key_f))}/{_slug(a.get('subject') or key_f.algorithm)}"
+        fp = str(a.get("fingerprint_sha256") or "").lower()
+        chain = a.get("role") in ("intermediate", "root") and bool(fp)
+        if chain:
+            ref = f"crypto/certificate/{_slug(fp)}"
+        else:
+            ref = f"crypto/certificate/{_slug(_where(key_f))}/{_slug(a.get('subject') or key_f.algorithm)}"
         if ref in self.components:
+            if chain:
+                self._occurrence(self.components[ref], key_f)
             return ref
-        key_ref = self.key(key_f, "public-key", f"{_where(key_f)}/certificate/{a.get('subject', '')}")
+        if chain:
+            key_ref = self.key(key_f, "public-key", f"certificate/{fp}")
+            self.components[key_ref]["name"] = f"{key_f.algorithm} public-key ({a.get('subject') or fp})"
+            self.components[key_ref]["properties"] = _props(risk=key_f.risk, reason=key_f.reason)
+        else:
+            key_ref = self.key(key_f, "public-key", f"{_where(key_f)}/certificate/{a.get('subject', '')}")
         cert = {"certificateFormat": "X.509", "subjectPublicKeyRef": key_ref}
         if a.get("subject"):
             cert["subjectName"] = a["subject"]
@@ -349,25 +365,45 @@ class _Builder:
         deps = {key_ref}
         if sig_f is not None:
             sig_ref = self.algorithm(sig_f.algorithm, sig_f)
+        elif a.get("signature"):
+            sig_ref = self.algorithm(a["signature"])
+        else:
+            sig_ref = None
+        if sig_ref:
             cert["signatureAlgorithmRef"] = sig_ref
             deps.add(sig_ref)
         if self.spec == "1.7":
             if a.get("serial"):
                 cert["serialNumber"] = str(a["serial"])
-            fp = a.get("fingerprint_sha256")
-            if fp and re.fullmatch(r"[A-Fa-f0-9]{64}", fp):
-                cert["fingerprint"] = {"alg": "SHA-256", "content": fp.lower()}
+            if re.fullmatch(r"[a-f0-9]{64}", fp):
+                cert["fingerprint"] = {"alg": "SHA-256", "content": fp}
         worst = _worst([key_f] + ([sig_f] if sig_f else []))
         name = a.get("subject") or f"certificate at {_where(key_f)}"
+        sources = ", ".join(sorted(set((key_f.sources or [key_f.source]) +
+                                       ((sig_f.sources or [sig_f.source]) if sig_f else []))))
+        if chain:
+            props = _props(risk=worst.risk, reason=worst.reason, role=a["role"], sources=sources)
+        else:
+            props = _props(risk=worst.risk, reason=worst.reason, asset=_where(key_f), sources=sources)
         self.components[ref] = {
             "type": "cryptographic-asset", "bom-ref": ref, "name": name,
             "cryptoProperties": {"assetType": "certificate", "certificateProperties": cert},
-            "properties": _props(risk=worst.risk, reason=worst.reason, asset=_where(key_f),
-                                 sources=", ".join(sorted(set((key_f.sources or [key_f.source]) +
-                                                              ((sig_f.sources or [sig_f.source]) if sig_f else []))))),
+            "properties": props,
         }
+        if chain:
+            self._occurrence(self.components[ref], key_f)
         self.deps.setdefault(ref, set()).update(deps)
         return ref
+
+    @staticmethod
+    def _occurrence(comp, f):
+        """Record that the endpoint of F sends this chain certificate, and where in its chain."""
+        occ = comp.setdefault("evidence", {}).setdefault("occurrences", [])
+        loc = {"location": _where(f),
+               "additionalContext": f"{f.attrs.get('role')} certificate {f.attrs.get('depth', '')} in the chain "
+                                    f"sent on {f.service or 'n/a'}, seen by {', '.join(f.sources or [f.source])}"}
+        if loc not in occ:
+            occ.append(loc)
 
     # -- protocols -----------------------------------------------------------------------------
     def protocol(self, f, alg_refs):
@@ -488,9 +524,13 @@ def to_cbom(findings, spec="1.6"):
                 alg_refs.add(b.algorithm(f.algorithm, f))
 
         # Certificates: pair each certificate key with the certificate signature on the same endpoint
+        # A certificate in the chain the server sends (role intermediate or root) has its own signature
+        # algorithm, in its attrs; it is linked from the service, not from the protocol.
         sigs = [f for f in fs if f.category == "signature" and f.attrs.get("role") == "cert_signature"]
         for f in fs:
-            if f.category == "certificate":
+            if f.category == "certificate" and f.attrs.get("role") in ("intermediate", "root"):
+                children.add(b.certificate(f, None))
+            elif f.category == "certificate":
                 cref = b.certificate(f, sigs[0] if len(sigs) == 1 else None)
                 children.add(cref)
                 if sigs and len(sigs) == 1:

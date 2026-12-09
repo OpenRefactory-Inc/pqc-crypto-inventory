@@ -19,6 +19,10 @@
 #   2. testssl.sh records TLS versions, key exchange groups and certificate details.
 #   3. ssh-audit records SSH key exchange and host key algorithms.
 #   4. pq-check.sh tests whether each TLS service accepts post-quantum key exchange.
+#   5. cert-chain.sh records the certificates each TLS service sends (its own and the intermediates
+#      behind it) in chains/<target>.pem, connecting as pq-check.sh does, so the report can rate each
+#      intermediate and name the issuer of a server that sends only its own. testssl.sh records them too,
+#      but is optional.
 set -euo pipefail
 # shellcheck source=collectors/common.sh
 . "$(dirname "$0")/../common.sh"
@@ -136,5 +140,9 @@ if ! "$(dirname "$0")/pq-check.sh" "$OUT/tls-targets.txt" > "$OUT/pq-check.csv";
     warn "pq-check.sh failed (see above). No post-quantum results."
     rm -f "$OUT/pq-check.csv"
   fi
+fi
+rm -rf "$OUT/chains"
+if ! "$(dirname "$0")/cert-chain.sh" "$OUT/tls-targets.txt" "$OUT/chains"; then
+  warn "cert-chain.sh failed (see above). The certificate chains may be missing or incomplete."
 fi
 log "Step 2 done. Results are in $OUT"

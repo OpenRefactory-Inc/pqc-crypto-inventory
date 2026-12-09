@@ -1,4 +1,8 @@
-"""testssl.sh JSON output (--jsonfile), from --protocols --fs --server-defaults."""
+"""testssl.sh JSON output (--jsonfile), from --protocols --fs --server-defaults.
+
+The certificates a server sends after its own (intermediate_cert <#N>, a PEM) and a chain testssl.sh
+finds incomplete (cert_chain_of_trust "failed (chain incomplete).") are read as parsers/chain.py says.
+"""
 from __future__ import annotations
 
 import json
@@ -6,6 +10,8 @@ import re
 
 from ..model import Finding
 from .. import normalize as n
+from .. import x509
+from .chain import chain_finding, incomplete_finding
 
 _PROTO_IDS = {"SSLv2": "SSLv2", "SSLv3": "SSLv3", "TLS1": "TLS 1.0", "TLS1_1": "TLS 1.1",
               "TLS1_2": "TLS 1.2", "TLS1_3": "TLS 1.3"}
@@ -80,6 +86,16 @@ def parse(path):
                 attrs["key_bits"] = int(m.group(1))
             out.append(Finding(asset, "certificate", n.parse_key_text(finding), "testssl", port, "tls",
                                detail=finding, source_file=path, attrs=attrs))
+        elif base == "intermediate_cert":
+            # The PEM of a certificate the server sent after its own; testssl.sh writes nothing about its
+            # key or signature, so they are read from the PEM. "<#1>" is the first after the server's.
+            m = re.search(r"#(\d+)", eid)
+            certs = x509.read_pem(finding)
+            f = chain_finding(asset, port, int(m.group(1)), certs[0], "testssl", path) if m and certs else None
+            if f:                             # None: unreadable, skipped with a warning
+                out.append(f)
+        elif base == "cert_chain_of_trust" and "chain incomplete" in finding:
+            out.append(incomplete_finding(asset, port, "testssl", path, f"testssl.sh: {finding}"))
         elif base == "cert_signatureAlgorithm":
             out.append(Finding(asset, "signature", n.sig_alg(finding), "testssl", port, "tls",
                                detail=f"certificate signed with {finding}", source_file=path,

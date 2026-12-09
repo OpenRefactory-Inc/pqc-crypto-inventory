@@ -78,16 +78,11 @@ here="$(cd -P "$(dirname "$src")" && pwd)"
   exit 1
 }
 
-OPENSSL="${OPENSSL:-openssl}"
 TARGETS="${1:?usage: pq-check.sh <file with host:port lines>}"
 LIMIT="${PQ_CHECK_TIMEOUT:-15}"
 
-ver=$("$OPENSSL" version 2>/dev/null | awk '{print $2}')
-major=${ver%%.*}; rest=${ver#*.}; minor=${rest%%.*}
-if [ -z "$ver" ] || [ "$major" -lt 3 ] || { [ "$major" -eq 3 ] && [ "$minor" -lt 5 ]; }; then
-  echo "pq-check: $OPENSSL is version ${ver:-unknown}. OpenSSL 3.5 or newer is needed. Skipping." >&2
-  exit 1
-fi
+openssl_35 pq-check || exit 1
+ver=$openssl_version
 need_time_limit
 [[ "$LIMIT" =~ ^[0-9]+$ ]] && [ "$LIMIT" -gt 0 ] ||
   die "PQ_CHECK_TIMEOUT is '$LIMIT'. Set it to a whole number of seconds, such as 15."
@@ -255,22 +250,10 @@ key_exchange() {
 echo "target,pq_hybrid_accepted,default_group,pq_detail,default_detail,pq_group,breaks_on_pq"
 while read -r t addr _ || [ -n "$t" ]; do
   [ -n "$t" ] || continue
-  # Send the host part as the site name (SNI) only when it is a name: the protocol forbids an IP
-  # address there, and some servers reject one. IPv6 targets are bracketed: [2001:db8::1]:443.
-  host="${t%:*}"
-  case "$host" in
-    \[*|*:*) host= ;;
-  esac
-  [[ "$host" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] && host=
-  # Connect to the pinned address, if any (IPv6 in brackets), on the target's port.
-  c="$t"
-  if [ -n "$addr" ]; then
-    addr="${addr#[}"; addr="${addr%]}"
-    case "$addr" in
-      *:*) c="[$addr]:${t##*:}" ;;
-      *) c="$addr:${t##*:}" ;;
-    esac
-  fi
+  # Send the host part as the site name (SNI) only when it is a name, and connect to the pinned
+  # address, if any (tls_target, in common.sh).
+  tls_target "$t" "$addr"
+  host=$tls_sni; c=$tls_connect
   offer_groups "$c" "$host"
   default=; default_detail=
   [ -n "$skip_default" ] || key_exchange "$c" "$host"

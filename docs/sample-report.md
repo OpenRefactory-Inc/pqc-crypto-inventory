@@ -59,7 +59,7 @@ Broken or deprecated regardless of quantum computers. Fix these first.
 
 ### 2. Certificates on 256-bit curves (5)
 
-Google stops trusting P-256 root and intermediate CA certificates after March 17, 2027. Check the issuing CA of each of these.
+Google stops trusting P-256 root and intermediate CA certificates after March 17, 2027. The intermediate certificates each site sends are rated too. After the table: the chain behind each site, and the sites whose own certificate is fine but whose intermediate is not.
 
 | Asset | Port | What | Algorithm | Seen by | Why |
 | --- | --- | --- | --- | --- | --- |
