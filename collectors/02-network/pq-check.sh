@@ -13,9 +13,10 @@
 # other alert). pq_detail says why, in a few words. When the host could not be reached at all
 # (timed out, connection refused, name not found), the default handshake is skipped and
 # default_group is empty. default_group is the group the default handshake agreed on, such as
-# X25519, or DH-2048 for Diffie-Hellman with its key size. A Diffie-Hellman key OpenSSL finds
-# too small to use gets a second handshake, DHE only at security level 0, only to read its size;
-# default_detail then says so. Otherwise default_detail is empty.
+# X25519, prime256v1 for elliptic curve Diffie-Hellman on P-256, or DH-2048 for Diffie-Hellman
+# with its key size. A Diffie-Hellman key OpenSSL finds too small to use gets a second
+# handshake, DHE only at security level 0, only to read its size; default_detail then says so.
+# Otherwise default_detail is empty.
 set -uo pipefail
 
 # Find the directory this script really lives in, following symlinks
@@ -49,10 +50,13 @@ need_time_limit
 
 # group_of: read the negotiated group from s_client output (<NULL> when nothing was agreed).
 # Diffie-Hellman keeps its key size, "DH, 2048 bits" becoming DH-2048, as the size is what
-# makes it weak or not. Other lines keep only the name before the first comma.
+# makes it weak or not. Elliptic curve Diffie-Hellman keeps its curve, "ECDH, prime256v1,
+# 256 bits" becoming prime256v1, as the curve is what it is rated by. A curve OpenSSL has no name
+# for ("ECDH, ?, 256 bits") stays ECDH. Other lines keep only the name before the first comma.
 group_of() {
   grep -E 'Negotiated TLS1.3 group|Server Temp Key|Peer Temp Key' | head -n 1 | cut -d: -f2- |
-    sed -E 's/^ *//; s/^DH, ([0-9]+) bits$/DH-\1/; s/,.*//; s/^<NULL>$//'
+    sed -E -e 's/^ *//; s/^DH, ([0-9]+) bits$/DH-\1/; s/^ECDH, ([A-Za-z][A-Za-z0-9-]*),.*/\1/' \
+      -e 's/,.*//; s/^<NULL>$//'
 }
 
 # alert_name NUMBER OUTPUT: the name OpenSSL gives the server's TLS alert, such as

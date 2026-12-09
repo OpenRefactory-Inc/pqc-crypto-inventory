@@ -23,11 +23,14 @@ TOOLS = ["bash", "grep", "sed", "cut", "head", "awk", "cat", "dirname", "sleep"]
 # Speaks just enough of "openssl version" and "openssl s_client", with OpenSSL 3.6's messages.
 # Hosts named classic.* refuse the hybrid group with a TLS alert (handshake failure), as do
 # insecure.* (insufficient security) and illegal.* (illegal parameter); sni.* and denied.* send
-# alerts that do not mean "no shared group" (unrecognized name, access denied). For the hybrid-only handshake,
-# slow.* never answers, reset.* resets the connection and closed.* has nothing listening.
-# TLS 1.2 servers: dhe.* uses 2048-bit DHE (OpenSSL 3.x prints "Peer Temp Key"), olddhe.* the same
-# as older OpenSSL prints it ("Server Temp Key"), ecdhe.* uses ECDHE on P-256, and weakdh.* uses
-# 1024-bit DHE, which OpenSSL refuses ("dh key too small") unless the cipher string has @SECLEVEL=0.
+# alerts that do not mean "no shared group" (unrecognized name, access denied). For the
+# hybrid-only handshake, slow.* never answers, reset.* resets the connection and closed.* has
+# nothing listening.
+# TLS 1.2 servers: dhe.* uses 2048-bit DHE (OpenSSL 3.x prints "Peer Temp Key"), olddhe.* the
+# same as older OpenSSL prints it ("Server Temp Key"), ecdhe.* uses ECDHE on P-256, oldecdhe.*
+# ECDHE on P-384 as older OpenSSL prints it, anonecdhe.* ECDHE on a curve OpenSSL has no name
+# for ("ECDH, ?, 256 bits"), and weakdh.* uses 1024-bit DHE, which OpenSSL refuses ("dh key too
+# small") unless the cipher string has @SECLEVEL=0.
 FAKE_OPENSSL = """#!%s
 if [ "$1" = version ]; then echo "OpenSSL 3.5.0 8 Apr 2025 (Library: OpenSSL 3.5.0 8 Apr 2025)"; exit 0; fi
 pq=no; host=; cipher=; no13=
@@ -42,11 +45,13 @@ while [ $# -gt 0 ]; do
 done
 [ -n "${FAKE_OPENSSL_CALLS:-}" ] && echo "$host$no13${cipher:+ $cipher}" >> "$FAKE_OPENSSL_CALLS"
 case "$host" in
-  dhe.*|olddhe.*|ecdhe.*)
+  dhe.*|olddhe.*|ecdhe.*|oldecdhe.*|anonecdhe.*)
     case "$host" in
       dhe.*) echo "Peer Temp Key: DH, 2048 bits"; c=DHE-RSA-AES128-GCM-SHA256 ;;
       olddhe.*) echo "Server Temp Key: DH, 2048 bits"; c=DHE-RSA-AES128-GCM-SHA256 ;;
       ecdhe.*) echo "Peer Temp Key: ECDH, prime256v1, 256 bits"; c=ECDHE-RSA-AES128-GCM-SHA256 ;;
+      oldecdhe.*) echo "Server Temp Key: ECDH, secp384r1, 384 bits"; c=ECDHE-RSA-AES128-GCM-SHA256 ;;
+      anonecdhe.*) echo "Peer Temp Key: ECDH, ?, 256 bits"; c=ECDHE-RSA-AES128-GCM-SHA256 ;;
     esac
     echo "New, TLSv1.2, Cipher is $c"; exit 0 ;;
   weakdh.*)
@@ -308,14 +313,27 @@ class PqCheckDh(PqCheckBase):
                          "olddhe.example.test:443,no,DH-2048,server chose another key exchange,\n")
 
     def test_ecdh_gets_no_second_try(self):
-        # Only checks that the DH change leaves ECDHE servers alone. The ECDH in default_group
-        # here is a known separate bug (the curve is lost), not wanted behaviour: this test does
-        # not assert it.
         calls = os.path.join(self.tmp, "calls.log")
-        out = self.run_targets("ecdhe.example.test:443", FAKE_OPENSSL_CALLS=calls)
-        self.assertNotIn("DH-", out)
+        self.assertEqual(self.run_targets("ecdhe.example.test:443", FAKE_OPENSSL_CALLS=calls),
+                         "target,pq_hybrid_accepted,default_group,pq_detail,default_detail\n"
+                         "ecdhe.example.test:443,no,prime256v1,server chose another key exchange,\n")
         with open(calls) as f:
             self.assertEqual(f.read().splitlines(), ["ecdhe.example.test:443", "ecdhe.example.test:443"])
+
+    def test_ecdh_default_group_keeps_its_curve(self):
+        # Issue #9: "ECDH, prime256v1, 256 bits" is recorded as prime256v1, in both the form
+        # OpenSSL 3 prints ("Peer Temp Key") and the older one ("Server Temp Key").
+        self.assertEqual(self.run_targets("ecdhe.example.test:443", "oldecdhe.example.test:443"),
+                         "target,pq_hybrid_accepted,default_group,pq_detail,default_detail\n"
+                         "ecdhe.example.test:443,no,prime256v1,server chose another key exchange,\n"
+                         "oldecdhe.example.test:443,no,secp384r1,server chose another key exchange,\n")
+
+    def test_ecdh_on_an_unnamed_curve_stays_ecdh(self):
+        # OpenSSL prints "?" for a curve it has no name for. "?" is no curve name, so the group
+        # stays ECDH.
+        self.assertEqual(self.run_targets("anonecdhe.example.test:443"),
+                         "target,pq_hybrid_accepted,default_group,pq_detail,default_detail\n"
+                         "anonecdhe.example.test:443,no,ECDH,server chose another key exchange,\n")
 
     def test_dh_key_too_small_is_read_with_a_second_try(self):
         calls = os.path.join(self.tmp, "calls.log")

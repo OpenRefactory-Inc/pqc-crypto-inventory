@@ -1,9 +1,10 @@
-"""pq-check.sh against real servers on 127.0.0.1 (issues #6 and #8).
+"""pq-check.sh against real servers on 127.0.0.1 (issues #6, #8 and #9).
 
 Only a server that refuses the hybrid group with a TLS alert is "no". A server that never
 answers, one that resets the connection, and a port with nothing listening are "unknown".
 A TLS 1.2 server with Diffie-Hellman key exchange is recorded with its key size, DH-2048 or
-DH-1024, and rated by it.
+DH-1024, and rated by it. A server with elliptic curve key exchange on P-256, P-384 or P-521 is
+recorded with its curve, over TLS 1.3 and TLS 1.2, and rated by it.
 Needs OpenSSL 3.5 or newer: set OPENSSL, or have it at /opt/homebrew/bin/openssl or on PATH.
 """
 import os
@@ -90,6 +91,58 @@ class SilentOrResettingServer:
         self.sock.close()
 
 
+def make_cert(directory, keyopts):
+    """Make a self-signed certificate in DIRECTORY with KEYOPTS for -newkey; return (key, cert)."""
+    key, cert = os.path.join(directory, "key.pem"), os.path.join(directory, "cert.pem")
+    subprocess.run([OPENSSL, "req", "-x509", "-newkey"] + keyopts +
+                   ["-nodes", "-keyout", key, "-out", cert, "-days", "1", "-subj", "/CN=localhost"],
+                   check=True, capture_output=True, timeout=30)
+    return key, cert
+
+
+def start_s_server(test, key, cert, server_args):
+    """Run openssl s_server on 127.0.0.1 with KEY, CERT and SERVER_ARGS until TEST ends; return
+    its port once it is listening."""
+    port = free_port()
+    server = subprocess.Popen([OPENSSL, "s_server", "-accept", "127.0.0.1:%d" % port, "-cert", cert,
+                               "-key", key, "-quiet"] + server_args,
+                              stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                              stderr=subprocess.DEVNULL)
+    test.addCleanup(server.wait, 10)
+    test.addCleanup(server.kill)
+    deadline = time.monotonic() + 10
+    while True:
+        try:
+            socket.create_connection(("127.0.0.1", port), timeout=1).close()
+            return port
+        except OSError:
+            if time.monotonic() > deadline or server.poll() is not None:
+                test.fail("openssl s_server did not start")
+            time.sleep(0.1)
+
+
+def run_pq_check(test, tmp, port, secs="15"):
+    """Run pq-check.sh on 127.0.0.1:PORT, with files in TMP. Return its CSV row and the path of
+    the whole CSV."""
+    targets = os.path.join(tmp, "tls-targets.txt")
+    with open(targets, "w") as f:
+        f.write("127.0.0.1:%d\n" % port)
+    env = dict(os.environ, OPENSSL=OPENSSL, PQ_CHECK_TIMEOUT=secs)
+    r = subprocess.run([BASH, PQ_CHECK, targets], env=env, capture_output=True, text=True, timeout=60)
+    test.assertEqual(r.returncode, 0, r.stderr)
+    test.assertTrue(r.stdout.startswith(HEADER), r.stdout)
+    csv = os.path.join(tmp, "pq-check.csv")
+    with open(csv, "w") as f:
+        f.write(r.stdout)
+    return r.stdout[len(HEADER):], csv
+
+
+def default_group_risk(csv):
+    """The algorithm and risk of the default handshake's key exchange in pq-check.sh's CSV."""
+    return [(f.algorithm, f.risk) for f in classify(pqcheck.parse(csv))
+            if f.category == "key_exchange" and (f.attrs or {}).get("default")]
+
+
 @unittest.skipUnless(OPENSSL, "needs OpenSSL 3.5 or newer (set OPENSSL=/path/to/openssl)")
 class PqCheckLive(unittest.TestCase):
     def setUp(self):
@@ -97,38 +150,12 @@ class PqCheckLive(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.tmp)
 
     def run_pq_check(self, port, secs="15"):
-        targets = os.path.join(self.tmp, "tls-targets.txt")
-        with open(targets, "w") as f:
-            f.write("127.0.0.1:%d\n" % port)
-        env = dict(os.environ, OPENSSL=OPENSSL, PQ_CHECK_TIMEOUT=secs)
-        r = subprocess.run([BASH, PQ_CHECK, targets], env=env, capture_output=True, text=True, timeout=60)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertTrue(r.stdout.startswith(HEADER), r.stdout)
-        return r.stdout[len(HEADER):]
+        return run_pq_check(self, self.tmp, port, secs)[0]
 
     def start_s_server(self, keyopts, server_args):
         """Run openssl s_server on 127.0.0.1 with a fresh self-signed certificate; return its port."""
-        key, cert = os.path.join(self.tmp, "key.pem"), os.path.join(self.tmp, "cert.pem")
-        subprocess.run([OPENSSL, "req", "-x509", "-newkey"] + keyopts +
-                       ["-nodes", "-keyout", key, "-out", cert, "-days", "1", "-subj", "/CN=localhost"],
-                       check=True, capture_output=True, timeout=30)
-        port = free_port()
-        server = subprocess.Popen([OPENSSL, "s_server", "-accept", "127.0.0.1:%d" % port, "-cert", cert,
-                                   "-key", key, "-quiet"] + server_args,
-                                  stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                                  stderr=subprocess.DEVNULL)
-        self.addCleanup(server.wait, 10)
-        self.addCleanup(server.kill)
-        deadline = time.monotonic() + 10
-        while True:
-            try:
-                socket.create_connection(("127.0.0.1", port), timeout=1).close()
-                break
-            except OSError:
-                if time.monotonic() > deadline or server.poll() is not None:
-                    self.fail("openssl s_server did not start")
-                time.sleep(0.1)
-        return port
+        key, cert = make_cert(self.tmp, keyopts)
+        return start_s_server(self, key, cert, server_args)
 
     def test_server_that_refuses_the_hybrid_group_is_no(self):
         port = self.start_s_server(["ec", "-pkeyopt", "ec_paramgen_curve:P-256"], ["-groups", "X25519"])
@@ -167,12 +194,10 @@ class PqCheckLiveDh(unittest.TestCase):
     def setUpClass(cls):
         # One RSA certificate and one set of DH parameters per size, for every test here.
         cls.dir = tempfile.mkdtemp()
-        cls.key, cls.cert = os.path.join(cls.dir, "key.pem"), os.path.join(cls.dir, "cert.pem")
         cls.dh = {2048: os.path.join(cls.dir, "dh2048.pem"), 1024: os.path.join(cls.dir, "dh1024.pem")}
         try:
-            for cmd in ([OPENSSL, "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", cls.key,
-                         "-out", cls.cert, "-days", "1", "-subj", "/CN=localhost"],
-                        [OPENSSL, "genpkey", "-genparam", "-algorithm", "DH", "-pkeyopt", "group:ffdhe2048",
+            cls.key, cls.cert = make_cert(cls.dir, ["rsa:2048"])
+            for cmd in ([OPENSSL, "genpkey", "-genparam", "-algorithm", "DH", "-pkeyopt", "group:ffdhe2048",
                          "-out", cls.dh[2048]],
                         [OPENSSL, "genpkey", "-genparam", "-algorithm", "DH",
                          "-pkeyopt", "dh_paramgen_prime_len:1024", "-out", cls.dh[1024]]):
@@ -191,60 +216,73 @@ class PqCheckLiveDh(unittest.TestCase):
 
     def start_dhe_server(self, bits):
         """Run a TLS 1.2 DHE-only s_server on 127.0.0.1 with BITS-bit DH parameters; return its port."""
-        port = free_port()
         # The server's own security level would refuse 1024-bit parameters, so lower it.
         cipher = "DHE-RSA-AES128-GCM-SHA256" + (":@SECLEVEL=0" if bits < 2048 else "")
-        server = subprocess.Popen([OPENSSL, "s_server", "-accept", "127.0.0.1:%d" % port, "-cert", self.cert,
-                                   "-key", self.key, "-quiet", "-tls1_2", "-cipher", cipher,
-                                   "-dhparam", self.dh[bits]],
-                                  stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                                  stderr=subprocess.DEVNULL)
-        self.addCleanup(server.wait, 10)
-        self.addCleanup(server.kill)
-        deadline = time.monotonic() + 10
-        while True:
-            try:
-                socket.create_connection(("127.0.0.1", port), timeout=1).close()
-                break
-            except OSError:
-                if time.monotonic() > deadline or server.poll() is not None:
-                    self.fail("openssl s_server did not start")
-                time.sleep(0.1)
-        return port
-
-    def run_pq_check(self, port):
-        """Return pq-check.sh's CSV row for 127.0.0.1:PORT, and the path of the whole CSV."""
-        targets = os.path.join(self.tmp, "tls-targets.txt")
-        with open(targets, "w") as f:
-            f.write("127.0.0.1:%d\n" % port)
-        env = dict(os.environ, OPENSSL=OPENSSL)
-        r = subprocess.run([BASH, PQ_CHECK, targets], env=env, capture_output=True, text=True, timeout=60)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertTrue(r.stdout.startswith(HEADER), r.stdout)
-        csv = os.path.join(self.tmp, "pq-check.csv")
-        with open(csv, "w") as f:
-            f.write(r.stdout)
-        return r.stdout[len(HEADER):], csv
-
-    def default_group_risk(self, csv):
-        return [(f.algorithm, f.risk) for f in classify(pqcheck.parse(csv))
-                if f.category == "key_exchange" and (f.attrs or {}).get("default")]
+        return start_s_server(self, self.key, self.cert,
+                              ["-tls1_2", "-cipher", cipher, "-dhparam", self.dh[bits]])
 
     def test_dhe_2048_is_recorded_with_its_size_and_quantum_vulnerable(self):
         port = self.start_dhe_server(2048)
-        row, csv = self.run_pq_check(port)
+        row, csv = run_pq_check(self, self.tmp, port)
         self.assertEqual(row, "127.0.0.1:%d,no,DH-2048,server chose another key exchange,\n" % port)
-        self.assertEqual(self.default_group_risk(csv), [("DH-2048", "quantum-vulnerable")])
+        self.assertEqual(default_group_risk(csv), [("DH-2048", "quantum-vulnerable")])
 
     def test_dhe_1024_is_recorded_with_its_size_and_weak_now(self):
         # OpenSSL's client stops at this key ("dh key too small") without a TLS alert. The server
         # did answer, with DHE instead of the hybrid group, so that is "no"; pq-check.sh tries
         # again, at security level 0 and with DHE only, to read the size.
         port = self.start_dhe_server(1024)
-        row, csv = self.run_pq_check(port)
+        row, csv = run_pq_check(self, self.tmp, port)
         self.assertEqual(row, "127.0.0.1:%d,no,DH-1024,server chose another key exchange,"
                               "client refused the key as too small; size read at security level 0\n" % port)
-        self.assertEqual(self.default_group_risk(csv), [("DH-1024", "weak-now")])
+        self.assertEqual(default_group_risk(csv), [("DH-1024", "weak-now")])
+
+
+@unittest.skipUnless(OPENSSL, "needs OpenSSL 3.5 or newer (set OPENSSL=/path/to/openssl)")
+class PqCheckLiveEcdh(unittest.TestCase):
+    """Servers with elliptic curve key exchange on P-256, P-384 and P-521 (issue #9)."""
+
+    @classmethod
+    def setUpClass(cls):
+        # One P-256 ECDSA certificate for every test here (TLS 1.2 ECDHE-ECDSA needs an EC key).
+        cls.dir = tempfile.mkdtemp()
+        try:
+            cls.key, cls.cert = make_cert(cls.dir, ["ec", "-pkeyopt", "ec_paramgen_curve:P-256"])
+        except BaseException:
+            shutil.rmtree(cls.dir)
+            raise
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.dir)
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp)
+
+    def check(self, server_args, curve, algorithm, risk):
+        port = start_s_server(self, self.key, self.cert, server_args)
+        row, csv = run_pq_check(self, self.tmp, port)
+        # The server offers no hybrid group, so it refuses the hybrid-only handshake.
+        self.assertEqual(row, "127.0.0.1:%d,no,%s,server refused,\n" % (port, curve))
+        self.assertEqual(default_group_risk(csv), [(algorithm, risk)])
+
+    def test_tls13_p256_is_recorded_with_its_curve_and_ec256(self):
+        self.check(["-groups", "P-256"], "prime256v1", "P-256", "ec256")
+
+    def test_tls13_p384_is_recorded_with_its_curve_and_quantum_vulnerable(self):
+        self.check(["-groups", "P-384"], "secp384r1", "P-384", "quantum-vulnerable")
+
+    def test_tls13_p521_is_recorded_with_its_curve_and_quantum_vulnerable(self):
+        self.check(["-groups", "P-521"], "secp521r1", "P-521", "quantum-vulnerable")
+
+    def test_tls12_ecdhe_p256_is_recorded_with_its_curve_and_ec256(self):
+        self.check(["-tls1_2", "-cipher", "ECDHE-ECDSA-AES128-GCM-SHA256", "-groups", "P-256"],
+                   "prime256v1", "P-256", "ec256")
+
+    def test_tls12_ecdhe_p384_is_recorded_with_its_curve_and_quantum_vulnerable(self):
+        self.check(["-tls1_2", "-cipher", "ECDHE-ECDSA-AES128-GCM-SHA256", "-groups", "P-384"],
+                   "secp384r1", "P-384", "quantum-vulnerable")
 
 
 if __name__ == "__main__":
