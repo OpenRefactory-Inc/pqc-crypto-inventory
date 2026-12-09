@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import re
 
+from .classify import is_post_quantum
+
 # --- Key exchange groups (TLS named groups, ECDH curves) -------------------
 
 _GROUPS = {
@@ -54,6 +56,8 @@ def tls_group(raw: str) -> str:
         return f"DH-{m.group(1)}"
     if key.startswith("rsa") and key[3:].isdigit():  # nmap: "rsa 2048" = RSA key transport
         return f"RSA key transport ({key[3:]})"
+    if is_post_quantum(s):    # a post-quantum group newer than this table, such as SecP521r1MLKEM1024
+        return s
     return f"unknown:{s}"
 
 

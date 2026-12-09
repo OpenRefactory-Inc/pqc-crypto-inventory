@@ -108,6 +108,9 @@ def algorithm_info(name: str, usage: str = "") -> dict:
         kem("768", family="", hybrid="X25519 + Kyber768 draft (pre-standard)")
     elif (m := re.match(r"^ML-KEM-(\d+)$", name)):
         kem(m.group(1))
+    elif re.search(r"ml-?kem", name, re.I):
+        # A post-quantum group newer than the names above: an ML-KEM key exchange, parameters unknown.
+        i.update(primitive="kem", family="ML-KEM")
     elif (m := re.match(r"^ML-DSA-(\d+)$", name)) or name == "ML-DSA":
         i.update(primitive="signature", family="ML-DSA")
         if m:

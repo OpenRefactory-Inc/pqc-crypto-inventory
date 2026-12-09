@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import sys
 
 from . import __version__
@@ -71,6 +72,29 @@ def cmd_targets(args):
     return 0
 
 
+def cmd_pq_groups(args):
+    """Print the post-quantum TLS groups in "openssl list -tls-groups" output read from stdin, one
+    per line, in the order pq-check.sh offers them: X25519MLKEM768 first, as browsers use it; then
+    the other hybrids (a classical part before ML-KEM, such as SecP256r1MLKEM768) in OpenSSL's
+    order; then pure ML-KEM (names that start with it), strongest first, so ML-KEM-512 is last.
+    Uses the classifier's own rule for what is post-quantum, so pq-check.sh tries new groups as
+    they come."""
+    from .classify import is_post_quantum
+    names = dict.fromkeys(g for g in re.split(r"[:\s]+", sys.stdin.read()) if is_post_quantum(g))
+
+    def rank(g):
+        if g == "X25519MLKEM768":
+            return (0, 0)
+        pure = re.match(r"ML-?KEM-?(\d*)", g, re.I)
+        if not pure:
+            return (1, 0)                       # hybrid: keep OpenSSL's order (the sort is stable)
+        return (2, -int(pure.group(1) or 0))   # pure ML-KEM: strongest first
+
+    for g in sorted(names, key=rank):
+        print(g)
+    return 0
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="pqc-inventory",
                                 description="Build a cryptographic inventory from scanner output.")
@@ -91,6 +115,8 @@ def main(argv=None):
     t.add_argument("--tls", help="file for TLS host:port targets")
     t.add_argument("--ssh", help="file for SSH host:port targets")
     t.set_defaults(func=cmd_targets)
+    g = sub.add_parser("pq-groups", help="pick the post-quantum groups from 'openssl list -tls-groups' on stdin")
+    g.set_defaults(func=cmd_pq_groups)
     args = p.parse_args(argv)
     return args.func(args)
 

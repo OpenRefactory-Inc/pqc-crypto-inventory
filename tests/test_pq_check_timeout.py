@@ -8,6 +8,7 @@ import shutil
 import signal
 import subprocess
 import tempfile
+import sys
 import time
 import unittest
 
@@ -19,31 +20,47 @@ COMMON = os.path.join(ROOT, "collectors", "common.sh")
 BASH = shutil.which("bash") or "/bin/bash"
 
 TOOLS = ["bash", "grep", "sed", "cut", "head", "awk", "cat", "dirname", "sleep"]
+PYTHON = sys.executable
 
-# Speaks just enough of "openssl version" and "openssl s_client", with OpenSSL 3.6's messages.
-# Hosts named classic.* refuse the hybrid group with a TLS alert (handshake failure), as do
-# insecure.* (insufficient security) and illegal.* (illegal parameter); sni.* and denied.* send
-# alerts that do not mean "no shared group" (unrecognized name, access denied). For the
-# hybrid-only handshake, slow.* never answers, reset.* resets the connection and closed.* has
-# nothing listening.
+# Speaks just enough of "openssl version", "openssl list -tls-groups" and "openssl s_client", with
+# OpenSSL 3.6's messages. The group list is FAKE_TLS_GROUPS, or OpenSSL 3.6's when that is unset;
+# FAKE_TLS_GROUPS=fail makes the listing fail. s_client -groups G offers the one group G.
+# pq.* accepts only X25519MLKEM768, and only-G.* only the group G (such as only-MLKEM1024.*).
+# Hosts named classic.* refuse every post-quantum group with a TLS alert (handshake failure), as
+# do insecure.* (insufficient security) and illegal.* (illegal parameter); sni.* and denied.* send
+# alerts that do not mean "no shared group" (unrecognized name, access denied). odd.* sends
+# access denied for X25519MLKEM768 and refuses the rest; oddpq.* sends access denied for
+# X25519MLKEM768 and accepts the rest; decode.* refuses X25519MLKEM768 and sends decode error
+# for the rest. late.* refuses X25519MLKEM768 and never answers the next offer; gone.* refuses
+# X25519MLKEM768 and has nothing listening for the rest. tempkey.* accepts every group but names
+# it only on a "Server Temp Key: G, N bits" line, peerkey.* only on a "Peer Temp Key: G" line. For any offer, slow.* never answers, reset.* resets the connection,
+# closed.* has nothing listening and nowhere.* has no address.
 # TLS 1.2 servers: dhe.* uses 2048-bit DHE (OpenSSL 3.x prints "Peer Temp Key"), olddhe.* the
 # same as older OpenSSL prints it ("Server Temp Key"), ecdhe.* uses ECDHE on P-256, oldecdhe.*
 # ECDHE on P-384 as older OpenSSL prints it, anonecdhe.* ECDHE on a curve OpenSSL has no name
 # for ("ECDH, ?, 256 bits"), and weakdh.* uses 1024-bit DHE, which OpenSSL refuses ("dh key too
 # small") unless the cipher string has @SECLEVEL=0.
+# With FAKE_OPENSSL_CALLS set, each s_client call adds "host [-groups G] [-no_tls1_3 CIPHER]" to
+# that file.
 FAKE_OPENSSL = """#!%s
 if [ "$1" = version ]; then echo "OpenSSL 3.5.0 8 Apr 2025 (Library: OpenSSL 3.5.0 8 Apr 2025)"; exit 0; fi
-pq=no; host=; cipher=; no13=
+if [ "$1" = list ]; then
+  [ "$2" = -tls-groups ] || exit 1
+  if [ "${FAKE_TLS_GROUPS:-}" = fail ]; then echo "list: Unknown option: -tls-groups" >&2; exit 1; fi
+  echo "${FAKE_TLS_GROUPS:-secp256r1:secp384r1:secp521r1:x25519:x448:brainpoolP256r1tls13:brainpoolP384r1tls13:brainpoolP512r1tls13:ffdhe2048:ffdhe3072:ffdhe4096:ffdhe6144:ffdhe8192:MLKEM512:MLKEM768:MLKEM1024:SecP256r1MLKEM768:X25519MLKEM768:SecP384r1MLKEM1024}"
+  exit 0
+fi
+offer=; host=; cipher=; no13=
 while [ $# -gt 0 ]; do
   case "$1" in
-    -groups) [ "$2" = X25519MLKEM768 ] && pq=yes; shift ;;
+    -groups) offer="$2"; shift ;;
     -connect) host="$2"; shift ;;
     -cipher) cipher="$2"; shift ;;
     -no_tls1_3) no13=" -no_tls1_3" ;;
   esac
   shift
 done
-[ -n "${FAKE_OPENSSL_CALLS:-}" ] && echo "$host$no13${cipher:+ $cipher}" >> "$FAKE_OPENSSL_CALLS"
+[ -n "${FAKE_OPENSSL_CALLS:-}" ] && echo "$host${offer:+ -groups $offer}$no13${cipher:+ $cipher}" >> "$FAKE_OPENSSL_CALLS"
 case "$host" in
   dhe.*|olddhe.*|ecdhe.*|oldecdhe.*|anonecdhe.*)
     case "$host" in
@@ -62,22 +79,37 @@ case "$host" in
     echo "40E7:error:0A00018A:SSL routines:tls_process_ske_dhe:dh key too small:ssl/statem/statem_clnt.c:2355:" >&2
     echo "New, (NONE), Cipher is (NONE)"; exit 1 ;;
 esac
-if [ "$pq" = yes ]; then
+refuse() {
+  echo "CONNECTED(00000003)"; echo "Negotiated TLS1.3 group: <NULL>"
+  echo "40E7:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40" >&2
+  exit 1
+}
+alert() {
+  case "$1" in
+    insecure) n=71; why="tlsv1 alert insufficient security"; code=42F ;;
+    illegal) n=47; why="ssl/tls alert illegal parameter"; code=417 ;;
+    sni) n=112; why="tlsv1 unrecognized name"; code=458 ;;
+    denied) n=49; why="tlsv1 alert access denied"; code=419 ;;
+    decode) n=50; why="tlsv1 alert decode error"; code=432 ;;
+  esac
+  echo "CONNECTED(00000003)"; echo "Negotiated TLS1.3 group: <NULL>"
+  echo "40E7:error:0A000$code:SSL routines:ssl3_read_bytes:$why:ssl/record/rec_layer_s3.c:918:SSL alert number $n" >&2
+  exit 1
+}
+if [ -n "$offer" ]; then
   case "$host" in
-    classic.*)
-      echo "CONNECTED(00000003)"; echo "Negotiated TLS1.3 group: <NULL>"
-      echo "40E7:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40" >&2
-      exit 1 ;;
-    insecure.*|illegal.*|sni.*|denied.*)
-      case "$host" in
-        insecure.*) n=71; why="tlsv1 alert insufficient security"; code=42F ;;
-        illegal.*) n=47; why="ssl/tls alert illegal parameter"; code=417 ;;
-        sni.*) n=112; why="tlsv1 unrecognized name"; code=458 ;;
-        denied.*) n=49; why="tlsv1 alert access denied"; code=419 ;;
-      esac
-      echo "CONNECTED(00000003)"; echo "Negotiated TLS1.3 group: <NULL>"
-      echo "40E7:error:0A000$code:SSL routines:ssl3_read_bytes:$why:ssl/record/rec_layer_s3.c:918:SSL alert number $n" >&2
-      exit 1 ;;
+    classic.*) refuse ;;
+    insecure.*|illegal.*|sni.*|denied.*) alert "${host%%%%.*}" ;;
+    odd.*) [ "$offer" = X25519MLKEM768 ] && alert denied; refuse ;;
+    oddpq.*) [ "$offer" = X25519MLKEM768 ] && alert denied ;;
+    decode.*) [ "$offer" = X25519MLKEM768 ] && refuse; alert decode ;;
+    late.*) [ "$offer" = X25519MLKEM768 ] && refuse; sleep 5; exit 1 ;;
+    gone.*)
+      [ "$offer" = X25519MLKEM768 ] && refuse
+      echo "40E7:error:8000006F:system library:BIO_connect:Connection refused:crypto/bio/bio_sock2.c:183:calling connect()" >&2
+      echo "connect:errno=111" >&2; exit 1 ;;
+    tempkey.*) echo "CONNECTED(00000003)"; echo "Server Temp Key: $offer, 1216 bits"; exit 0 ;;
+    peerkey.*) echo "CONNECTED(00000003)"; echo "Peer Temp Key: $offer"; exit 0 ;;
     slow.*) sleep 5; exit 1 ;;
     reset.*) echo "CONNECTED(00000003)"; echo "write:errno=104" >&2; exit 1 ;;
     closed.*)
@@ -86,8 +118,10 @@ if [ "$pq" = yes ]; then
     nowhere.*)
       echo "40E7:error:10000080:BIO routines:BIO_lookup_ex:system lib:crypto/bio/bio_addr.c:741:nodename nor servname provided, or not known" >&2
       echo "connect:errno=0" >&2; exit 1 ;;
+    pq.*) [ "$offer" = X25519MLKEM768 ] || refuse ;;
+    only-*) case "$host" in "only-$offer."*) ;; *) refuse ;; esac ;;
   esac
-  echo "Negotiated TLS1.3 group: X25519MLKEM768"
+  echo "CONNECTED(00000003)"; echo "Negotiated TLS1.3 group: $offer"
 else
   echo "Negotiated TLS1.3 group: X25519"
 fi
@@ -100,10 +134,15 @@ shift
 exec "$@"
 """
 
+HEADER = "target,pq_hybrid_accepted,default_group,pq_detail,default_detail,pq_group\n"
+REFUSED_ALL = "refused every post-quantum group OpenSSL 3.5.0 could offer (6)"
+# The post-quantum groups pq-check.sh offers with OpenSSL 3.6's list, in order.
+PQ_GROUPS = ["X25519MLKEM768", "SecP256r1MLKEM768", "SecP384r1MLKEM1024", "MLKEM1024", "MLKEM768", "MLKEM512"]
+
 LINUX_CSV = (
-    "target,pq_hybrid_accepted,default_group,pq_detail,default_detail\n"
-    "pq.example.test:443,yes,X25519,,\n"
-    "classic.example.test:8443,no,X25519,server refused,\n"
+    HEADER +
+    "pq.example.test:443,yes,X25519,,,X25519MLKEM768\n"
+    "classic.example.test:8443,no,X25519," + REFUSED_ALL + ",,\n"
 )
 
 
@@ -118,6 +157,7 @@ class PqCheckBase(unittest.TestCase):
         self.log = os.path.join(self.tmp, "used.log")
         for t in TOOLS:
             self._wrap(t, shutil.which(t))
+        self._wrap("python3", PYTHON)
         self._script("openssl", FAKE_OPENSSL)
         self.targets = os.path.join(self.tmp, "tls-targets.txt")
         with open(self.targets, "w") as f:
@@ -239,11 +279,11 @@ class PqCheckUnknown(PqCheckBase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertLess(time.monotonic() - start, 8)
         self.assertEqual(r.stdout,
-                         "target,pq_hybrid_accepted,default_group,pq_detail,default_detail\n"
-                         "classic.example.test:8443,no,X25519,server refused,\n"
-                         "slow.example.test:443,unknown,,timed out,\n"
-                         "reset.example.test:443,unknown,X25519,connection reset,\n"
-                         "closed.example.test:443,unknown,,connection refused,\n")
+                         HEADER +
+                         "classic.example.test:8443,no,X25519," + REFUSED_ALL + ",,\n"
+                         "slow.example.test:443,unknown,,timed out,,\n"
+                         "reset.example.test:443,unknown,X25519,connection reset,,\n"
+                         "closed.example.test:443,unknown,,connection refused,,\n")
 
     def test_unreachable_host_gets_one_handshake_not_two(self):
         self._wrap("perl", shutil.which("perl"))
@@ -256,15 +296,19 @@ class PqCheckUnknown(PqCheckBase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertLess(time.monotonic() - start, 4)
         self.assertEqual(r.stdout,
-                         "target,pq_hybrid_accepted,default_group,pq_detail,default_detail\n"
-                         "slow.example.test:443,unknown,,timed out,\n"
-                         "closed.example.test:443,unknown,,connection refused,\n"
-                         "nowhere.example.test:443,unknown,,name not found,\n"
-                         "reset.example.test:443,unknown,X25519,connection reset,\n")
+                         HEADER +
+                         "slow.example.test:443,unknown,,timed out,,\n"
+                         "closed.example.test:443,unknown,,connection refused,,\n"
+                         "nowhere.example.test:443,unknown,,name not found,,\n"
+                         "reset.example.test:443,unknown,X25519,connection reset,,\n")
         with open(calls) as f:
-            self.assertEqual(f.read().split(),
-                             ["slow.example.test:443", "closed.example.test:443", "nowhere.example.test:443",
-                              "reset.example.test:443", "reset.example.test:443"])
+            # A reset is not "unreachable": each post-quantum group is tried, then the default handshake.
+            self.assertEqual(f.read().splitlines(),
+                             ["slow.example.test:443 -groups X25519MLKEM768",
+                              "closed.example.test:443 -groups X25519MLKEM768",
+                              "nowhere.example.test:443 -groups X25519MLKEM768"] +
+                             ["reset.example.test:443 -groups " + g for g in PQ_GROUPS] +
+                             ["reset.example.test:443"])
 
     def test_only_no_shared_group_alerts_mean_refused(self):
         self._fake_timeout("timeout")
@@ -274,11 +318,11 @@ class PqCheckUnknown(PqCheckBase):
         r = self.run_pq_check()
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(r.stdout,
-                         "target,pq_hybrid_accepted,default_group,pq_detail,default_detail\n"
-                         "insecure.example.test:443,no,X25519,server refused,\n"
-                         "illegal.example.test:443,no,X25519,server refused,\n"
-                         "sni.example.test:443,unknown,X25519,server alert: unrecognized name,\n"
-                         "denied.example.test:443,unknown,X25519,server alert: access denied,\n")
+                         HEADER +
+                         "insecure.example.test:443,no,X25519," + REFUSED_ALL + ",,\n"
+                         "illegal.example.test:443,no,X25519," + REFUSED_ALL + ",,\n"
+                         "sni.example.test:443,unknown,X25519,server alert: unrecognized name,,\n"
+                         "denied.example.test:443,unknown,X25519,server alert: access denied,,\n")
 
     def test_time_limit_can_be_changed(self):
         self._fake_timeout("timeout")
@@ -308,46 +352,166 @@ class PqCheckDh(PqCheckBase):
 
     def test_dh_default_group_keeps_its_size(self):
         self.assertEqual(self.run_targets("dhe.example.test:443", "olddhe.example.test:443"),
-                         "target,pq_hybrid_accepted,default_group,pq_detail,default_detail\n"
-                         "dhe.example.test:443,no,DH-2048,server chose another key exchange,\n"
-                         "olddhe.example.test:443,no,DH-2048,server chose another key exchange,\n")
+                         HEADER +
+                         "dhe.example.test:443,no,DH-2048,server chose another key exchange,,\n"
+                         "olddhe.example.test:443,no,DH-2048,server chose another key exchange,,\n")
 
     def test_ecdh_gets_no_second_try(self):
         calls = os.path.join(self.tmp, "calls.log")
         self.assertEqual(self.run_targets("ecdhe.example.test:443", FAKE_OPENSSL_CALLS=calls),
-                         "target,pq_hybrid_accepted,default_group,pq_detail,default_detail\n"
-                         "ecdhe.example.test:443,no,prime256v1,server chose another key exchange,\n")
+                         HEADER +
+                         "ecdhe.example.test:443,no,prime256v1,server chose another key exchange,,\n")
         with open(calls) as f:
-            self.assertEqual(f.read().splitlines(), ["ecdhe.example.test:443", "ecdhe.example.test:443"])
+            self.assertEqual(f.read().splitlines(), ["ecdhe.example.test:443 -groups X25519MLKEM768",
+                                                     "ecdhe.example.test:443"])
 
     def test_ecdh_default_group_keeps_its_curve(self):
         # Issue #9: "ECDH, prime256v1, 256 bits" is recorded as prime256v1, in both the form
         # OpenSSL 3 prints ("Peer Temp Key") and the older one ("Server Temp Key").
         self.assertEqual(self.run_targets("ecdhe.example.test:443", "oldecdhe.example.test:443"),
-                         "target,pq_hybrid_accepted,default_group,pq_detail,default_detail\n"
-                         "ecdhe.example.test:443,no,prime256v1,server chose another key exchange,\n"
-                         "oldecdhe.example.test:443,no,secp384r1,server chose another key exchange,\n")
+                         HEADER +
+                         "ecdhe.example.test:443,no,prime256v1,server chose another key exchange,,\n"
+                         "oldecdhe.example.test:443,no,secp384r1,server chose another key exchange,,\n")
 
     def test_ecdh_on_an_unnamed_curve_stays_ecdh(self):
         # OpenSSL prints "?" for a curve it has no name for. "?" is no curve name, so the group
         # stays ECDH.
         self.assertEqual(self.run_targets("anonecdhe.example.test:443"),
-                         "target,pq_hybrid_accepted,default_group,pq_detail,default_detail\n"
-                         "anonecdhe.example.test:443,no,ECDH,server chose another key exchange,\n")
+                         HEADER +
+                         "anonecdhe.example.test:443,no,ECDH,server chose another key exchange,,\n")
 
     def test_dh_key_too_small_is_read_with_a_second_try(self):
         calls = os.path.join(self.tmp, "calls.log")
         self.assertEqual(self.run_targets("weakdh.example.test:443", "dhe.example.test:443",
                                           FAKE_OPENSSL_CALLS=calls),
-                         "target,pq_hybrid_accepted,default_group,pq_detail,default_detail\n"
+                         HEADER +
                          "weakdh.example.test:443,no,DH-1024,server chose another key exchange,"
-                         "client refused the key as too small; size read at security level 0\n"
-                         "dhe.example.test:443,no,DH-2048,server chose another key exchange,\n")
+                         "client refused the key as too small; size read at security level 0,\n"
+                         "dhe.example.test:443,no,DH-2048,server chose another key exchange,,\n")
         with open(calls) as f:
             self.assertEqual(f.read().splitlines(),
-                             ["weakdh.example.test:443", "weakdh.example.test:443",
+                             ["weakdh.example.test:443 -groups X25519MLKEM768", "weakdh.example.test:443",
                               "weakdh.example.test:443 -no_tls1_3 kDHE:@SECLEVEL=0",
-                              "dhe.example.test:443", "dhe.example.test:443"])
+                              "dhe.example.test:443 -groups X25519MLKEM768", "dhe.example.test:443"])
+
+
+class PqCheckGroups(PqCheckBase):
+    """Every post-quantum group OpenSSL can offer is tried, one per handshake (issue #10)."""
+
+    def run_targets(self, *targets, **env_extra):
+        self._fake_timeout("timeout")
+        self.calls = os.path.join(self.tmp, "calls.log")
+        with open(self.targets, "w") as f:
+            f.write("".join(t + "\n" for t in targets))
+        r = self.run_pq_check(FAKE_OPENSSL_CALLS=self.calls, **env_extra)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return r.stdout
+
+    def offered(self, host):
+        """The groups offered to HOST, in order; None for the default handshake."""
+        with open(self.calls) as f:
+            calls = [line.split() for line in f.read().splitlines()]
+        return [c[2] if len(c) > 2 and c[1] == "-groups" else None for c in calls if c[0] == host]
+
+    def test_server_accepting_only_one_group_is_yes_with_that_group(self):
+        for g in PQ_GROUPS:
+            host = "only-%s.example.test:443" % g
+            self.assertEqual(self.run_targets(host), HEADER + "%s,yes,X25519,,,%s\n" % (host, g))
+            # X25519MLKEM768, the other hybrids, then pure ML-KEM strongest first, stopping at the accepted group.
+            self.assertEqual(self.offered(host), PQ_GROUPS[:PQ_GROUPS.index(g) + 1] + [None])
+            os.remove(self.calls)
+
+    def test_refusing_every_group_is_no_after_trying_them_all(self):
+        self.assertEqual(self.run_targets("classic.example.test:443"),
+                         HEADER + "classic.example.test:443,no,X25519," + REFUSED_ALL + ",,\n")
+        self.assertEqual(self.offered("classic.example.test:443"), PQ_GROUPS + [None])
+
+    def test_only_listed_post_quantum_groups_are_offered(self):
+        out = self.run_targets("classic.example.test:443",
+                               FAKE_TLS_GROUPS="x25519:MLKEM1024:secp256r1:X25519MLKEM768")
+        self.assertEqual(out, HEADER + "classic.example.test:443,no,X25519,"
+                         "refused every post-quantum group OpenSSL 3.5.0 could offer (2),,\n")
+        self.assertEqual(self.offered("classic.example.test:443"), ["X25519MLKEM768", "MLKEM1024", None])
+
+    FALLBACK = "refused X25519MLKEM768; could not read OpenSSL's group list"
+
+    def check_fallback(self, **env_extra):
+        self._fake_timeout("timeout")
+        self.calls = os.path.join(self.tmp, "calls.log")
+        with open(self.targets, "w") as f:
+            f.write("classic.example.test:443\nonly-MLKEM768.example.test:443\npq.example.test:443\n")
+        r = self.run_pq_check(FAKE_OPENSSL_CALLS=self.calls, **env_extra)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout, HEADER +
+                         "classic.example.test:443,no,X25519," + self.FALLBACK + ",,\n"
+                         "only-MLKEM768.example.test:443,no,X25519," + self.FALLBACK + ",,\n"
+                         "pq.example.test:443,yes,X25519,,,X25519MLKEM768\n")
+        self.assertEqual(self.offered("classic.example.test:443"), ["X25519MLKEM768", None])
+        self.assertIn("warning:", r.stderr)
+        self.assertIn("only X25519MLKEM768", r.stderr)
+
+    def test_listing_failure_falls_back_to_x25519mlkem768_with_a_warning(self):
+        self.check_fallback(FAKE_TLS_GROUPS="fail")
+
+    def test_python_without_pqcinv_falls_back_to_x25519mlkem768_with_a_warning(self):
+        self._script("python3", '#!/bin/sh\nexec "%s" -I "$@"\n' % PYTHON)   # -I: no PYTHONPATH
+        self.check_fallback()
+
+    def test_a_list_without_post_quantum_groups_falls_back_with_a_warning(self):
+        self.check_fallback(FAKE_TLS_GROUPS="x25519:secp256r1")
+
+    def test_group_named_only_on_a_temp_key_line_is_yes(self):
+        self.assertEqual(self.run_targets("tempkey.example.test:443", "peerkey.example.test:443"),
+                         HEADER + "tempkey.example.test:443,yes,X25519,,,X25519MLKEM768\n"
+                         "peerkey.example.test:443,yes,X25519,,,X25519MLKEM768\n")
+
+    def test_tls12_server_gets_one_offer(self):
+        # Finishing a handshake without the offered group means TLS 1.2: no group would work.
+        self.assertEqual(self.run_targets("dhe.example.test:443"),
+                         HEADER + "dhe.example.test:443,no,DH-2048,server chose another key exchange,,\n")
+        self.assertEqual(self.offered("dhe.example.test:443"), ["X25519MLKEM768", None])
+
+    def test_unreachable_host_gets_one_offer(self):
+        self.assertEqual(self.run_targets("closed.example.test:443", "nowhere.example.test:443"),
+                         HEADER + "closed.example.test:443,unknown,,connection refused,,\n"
+                         "nowhere.example.test:443,unknown,,name not found,,\n")
+        self.assertEqual(self.offered("closed.example.test:443"), ["X25519MLKEM768"])
+        self.assertEqual(self.offered("nowhere.example.test:443"), ["X25519MLKEM768"])
+
+    def test_timing_out_after_a_refusal_stops_the_tries_but_not_the_default_handshake(self):
+        # The server answered the first try, so it can be reached: a later time out is unclear.
+        self._wrap("perl", shutil.which("perl"))
+        self.calls = os.path.join(self.tmp, "calls.log")
+        with open(self.targets, "w") as f:
+            f.write("late.example.test:443\n")
+        start = time.monotonic()
+        r = self.run_pq_check(PQ_CHECK_TIMEOUT="1", FAKE_OPENSSL_CALLS=self.calls)
+        self.assertLess(time.monotonic() - start, 4)
+        self.assertEqual(r.stdout, HEADER + "late.example.test:443,unknown,X25519,timed out,,\n")
+        self.assertEqual(self.offered("late.example.test:443"), ["X25519MLKEM768", "SecP256r1MLKEM768", None])
+
+    def test_connection_refused_after_a_refusal_is_unclear_and_the_tries_go_on(self):
+        self.assertEqual(self.run_targets("gone.example.test:443"),
+                         HEADER + "gone.example.test:443,unknown,X25519,connection refused,,\n")
+        self.assertEqual(self.offered("gone.example.test:443"), PQ_GROUPS + [None])
+
+    def test_other_alerts_count_as_refused_once_a_group_was_clearly_refused(self):
+        # The server answers TLS and rejects each offer: alert 40 for one, decode error for the rest.
+        self.assertEqual(self.run_targets("decode.example.test:443", "odd.example.test:443"),
+                         HEADER + "decode.example.test:443,no,X25519," + REFUSED_ALL + ",,\n"
+                         "odd.example.test:443,no,X25519," + REFUSED_ALL + ",,\n")
+        self.assertEqual(self.offered("decode.example.test:443"), PQ_GROUPS + [None])
+
+    def test_unclear_answer_then_acceptance_is_yes(self):
+        self.assertEqual(self.run_targets("oddpq.example.test:443"),
+                         HEADER + "oddpq.example.test:443,yes,X25519,,,SecP256r1MLKEM768\n")
+        self.assertEqual(self.offered("oddpq.example.test:443"), ["X25519MLKEM768", "SecP256r1MLKEM768", None])
+
+    def test_hybrids_keep_openssl_order_before_pure_mlkem(self):
+        host = "only-SecP256r1MLKEM768.example.test:443"
+        out = self.run_targets(host, FAKE_TLS_GROUPS="MLKEM512:SecP384r1MLKEM1024:SecP256r1MLKEM768")
+        self.assertEqual(out, HEADER + host + ",yes,X25519,,,SecP256r1MLKEM768\n")
+        self.assertEqual(self.offered(host), ["SecP384r1MLKEM1024", "SecP256r1MLKEM768", None])
 
 
 class WithTimeLimit(unittest.TestCase):

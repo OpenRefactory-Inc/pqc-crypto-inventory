@@ -1,10 +1,11 @@
-"""pq-check.sh against real servers on 127.0.0.1 (issues #6, #8 and #9).
+"""pq-check.sh against real servers on 127.0.0.1 (issues #6, #8, #9 and #10).
 
 Only a server that refuses the hybrid group with a TLS alert is "no". A server that never
 answers, one that resets the connection, and a port with nothing listening are "unknown".
 A TLS 1.2 server with Diffie-Hellman key exchange is recorded with its key size, DH-2048 or
 DH-1024, and rated by it. A server with elliptic curve key exchange on P-256, P-384 or P-521 is
-recorded with its curve, over TLS 1.3 and TLS 1.2, and rated by it.
+recorded with its curve, over TLS 1.3 and TLS 1.2, and rated by it. A server that accepts only
+one post-quantum group, hybrid or pure ML-KEM, is "yes" with that group, and rated pq-ready.
 Needs OpenSSL 3.5 or newer: set OPENSSL, or have it at /opt/homebrew/bin/openssl or on PATH.
 """
 import os
@@ -24,7 +25,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 PQ_CHECK = os.path.join(ROOT, "collectors", "02-network", "pq-check.sh")
 BASH = shutil.which("bash") or "/bin/bash"
-HEADER = "target,pq_hybrid_accepted,default_group,pq_detail,default_detail\n"
+HEADER = "target,pq_hybrid_accepted,default_group,pq_detail,default_detail,pq_group\n"
 
 
 def find_openssl():
@@ -43,6 +44,12 @@ def find_openssl():
 
 
 OPENSSL = find_openssl()
+
+
+def refused_all():
+    """pq_detail for a server that refused every post-quantum group OPENSSL offers."""
+    ver = subprocess.run([OPENSSL, "version"], capture_output=True, text=True, timeout=10).stdout.split()[1]
+    return "refused every post-quantum group OpenSSL %s could offer (6)" % ver
 
 
 def free_port():
@@ -159,13 +166,13 @@ class PqCheckLive(unittest.TestCase):
 
     def test_server_that_refuses_the_hybrid_group_is_no(self):
         port = self.start_s_server(["ec", "-pkeyopt", "ec_paramgen_curve:P-256"], ["-groups", "X25519"])
-        self.assertEqual(self.run_pq_check(port), "127.0.0.1:%d,no,X25519,server refused,\n" % port)
+        self.assertEqual(self.run_pq_check(port), "127.0.0.1:%d,no,X25519,%s,,\n" % (port, refused_all()))
 
     def test_tls12_server_that_picks_rsa_key_exchange_is_no(self):
         # The hybrid-only handshake completes, with a key exchange that is not post-quantum.
         port = self.start_s_server(["rsa:2048"], ["-tls1_2", "-cipher", "AES128-GCM-SHA256"])
         self.assertEqual(self.run_pq_check(port),
-                         "127.0.0.1:%d,no,,server chose another key exchange,\n" % port)
+                         "127.0.0.1:%d,no,,server chose another key exchange,,\n" % port)
 
     def test_server_that_never_answers_is_unknown(self):
         server = SilentOrResettingServer(reset=False)
@@ -173,17 +180,17 @@ class PqCheckLive(unittest.TestCase):
         start = time.monotonic()
         row = self.run_pq_check(server.port, secs="1")
         self.assertLess(time.monotonic() - start, 10)
-        self.assertEqual(row, "127.0.0.1:%d,unknown,,timed out,\n" % server.port)
+        self.assertEqual(row, "127.0.0.1:%d,unknown,,timed out,,\n" % server.port)
 
     def test_server_that_resets_the_connection_is_unknown(self):
         server = SilentOrResettingServer(reset=True)
         self.addCleanup(server.close)
         self.assertEqual(self.run_pq_check(server.port),
-                         "127.0.0.1:%d,unknown,,connection reset,\n" % server.port)
+                         "127.0.0.1:%d,unknown,,connection reset,,\n" % server.port)
 
     def test_nothing_listening_is_unknown(self):
         port = free_port()
-        self.assertEqual(self.run_pq_check(port), "127.0.0.1:%d,unknown,,connection refused,\n" % port)
+        self.assertEqual(self.run_pq_check(port), "127.0.0.1:%d,unknown,,connection refused,,\n" % port)
 
 
 @unittest.skipUnless(OPENSSL, "needs OpenSSL 3.5 or newer (set OPENSSL=/path/to/openssl)")
@@ -224,7 +231,7 @@ class PqCheckLiveDh(unittest.TestCase):
     def test_dhe_2048_is_recorded_with_its_size_and_quantum_vulnerable(self):
         port = self.start_dhe_server(2048)
         row, csv = run_pq_check(self, self.tmp, port)
-        self.assertEqual(row, "127.0.0.1:%d,no,DH-2048,server chose another key exchange,\n" % port)
+        self.assertEqual(row, "127.0.0.1:%d,no,DH-2048,server chose another key exchange,,\n" % port)
         self.assertEqual(default_group_risk(csv), [("DH-2048", "quantum-vulnerable")])
 
     def test_dhe_1024_is_recorded_with_its_size_and_weak_now(self):
@@ -234,7 +241,7 @@ class PqCheckLiveDh(unittest.TestCase):
         port = self.start_dhe_server(1024)
         row, csv = run_pq_check(self, self.tmp, port)
         self.assertEqual(row, "127.0.0.1:%d,no,DH-1024,server chose another key exchange,"
-                              "client refused the key as too small; size read at security level 0\n" % port)
+                              "client refused the key as too small; size read at security level 0,\n" % port)
         self.assertEqual(default_group_risk(csv), [("DH-1024", "weak-now")])
 
 
@@ -263,8 +270,8 @@ class PqCheckLiveEcdh(unittest.TestCase):
     def check(self, server_args, curve, algorithm, risk):
         port = start_s_server(self, self.key, self.cert, server_args)
         row, csv = run_pq_check(self, self.tmp, port)
-        # The server offers no hybrid group, so it refuses the hybrid-only handshake.
-        self.assertEqual(row, "127.0.0.1:%d,no,%s,server refused,\n" % (port, curve))
+        # The server offers no post-quantum group, so it refuses every one.
+        self.assertEqual(row, "127.0.0.1:%d,no,%s,%s,,\n" % (port, curve, refused_all()))
         self.assertEqual(default_group_risk(csv), [(algorithm, risk)])
 
     def test_tls13_p256_is_recorded_with_its_curve_and_ec256(self):
@@ -283,6 +290,61 @@ class PqCheckLiveEcdh(unittest.TestCase):
     def test_tls12_ecdhe_p384_is_recorded_with_its_curve_and_quantum_vulnerable(self):
         self.check(["-tls1_2", "-cipher", "ECDHE-ECDSA-AES128-GCM-SHA256", "-groups", "P-384"],
                    "secp384r1", "P-384", "quantum-vulnerable")
+
+
+
+@unittest.skipUnless(OPENSSL, "needs OpenSSL 3.5 or newer (set OPENSSL=/path/to/openssl)")
+class PqCheckLiveGroups(unittest.TestCase):
+    """Servers that accept only one post-quantum group, which is not X25519MLKEM768 (issue #10)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.dir = tempfile.mkdtemp()
+        try:
+            cls.key, cls.cert = make_cert(cls.dir, ["ec", "-pkeyopt", "ec_paramgen_curve:P-256"])
+        except BaseException:
+            shutil.rmtree(cls.dir)
+            raise
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.dir)
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp)
+
+    def check(self, group, algorithm):
+        port = start_s_server(self, self.key, self.cert, ["-groups", group])
+        row, csv = run_pq_check(self, self.tmp, port)
+        # OpenSSL's default client groups do not include this one, so the default handshake
+        # agrees on nothing and default_group is empty.
+        self.assertEqual(row, "127.0.0.1:%d,yes,,,,%s\n" % (port, group))
+        got = [(f.algorithm, f.risk) for f in classify(pqcheck.parse(csv))
+               if f.category == "key_exchange" and not (f.attrs or {}).get("default")]
+        self.assertEqual(got, [(algorithm, "pq-ready")])
+
+    def test_secp256r1mlkem768(self):
+        self.check("SecP256r1MLKEM768", "SecP256r1MLKEM768")
+
+    def test_secp384r1mlkem1024(self):
+        self.check("SecP384r1MLKEM1024", "SecP384r1MLKEM1024")
+
+    def test_mlkem768(self):
+        self.check("MLKEM768", "ML-KEM-768")
+
+    def test_mlkem1024(self):
+        self.check("MLKEM1024", "ML-KEM-1024")
+
+    def test_mlkem512(self):
+        self.check("MLKEM512", "ML-KEM-512")
+
+    def test_pq_group_is_the_first_accepted_hybrids_before_pure_mlkem_strongest_first(self):
+        for server_groups, first in (("MLKEM512:MLKEM1024:SecP384r1MLKEM1024", "SecP384r1MLKEM1024"),
+                                     ("MLKEM512:MLKEM1024", "MLKEM1024")):
+            port = start_s_server(self, self.key, self.cert, ["-groups", server_groups])
+            row, _ = run_pq_check(self, self.tmp, port)
+            self.assertEqual(row, "127.0.0.1:%d,yes,,,,%s\n" % (port, first))
 
 
 if __name__ == "__main__":
