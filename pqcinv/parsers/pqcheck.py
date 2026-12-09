@@ -4,6 +4,8 @@ target,pq_hybrid_accepted,default_group,pq_detail,default_detail,pq_group.
 pq_hybrid_accepted is yes, no or unknown (the check got no clear answer; pq_detail says why).
 pq_group is the post-quantum group the server accepted, which may be pure ML-KEM, not a hybrid,
 despite the column name. Files without it come from the check that offered only X25519MLKEM768.
+default_group may be RSA-N: RSA key exchange on TLS 1.2 or older, read as RSA key transport
+with the server's key size.
 default_detail is set when default_group was not agreed by the default handshake: a
 Diffie-Hellman key OpenSSL refused as too small, whose size was read at security level 0.
 Older files have no pq_group or default_detail column, and the oldest no pq_detail and only yes or no.

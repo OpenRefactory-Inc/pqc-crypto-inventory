@@ -30,9 +30,11 @@
 # the remaining groups and the default handshake are skipped and default_group is empty. After
 # the server has answered, a later time out stops the tries but not the default handshake.
 # default_group is the group the default handshake agreed on, such as
-# X25519, prime256v1 for elliptic curve Diffie-Hellman on P-256, or DH-2048 for Diffie-Hellman
-# with its key size. A Diffie-Hellman key OpenSSL finds too small to use gets a second
-# handshake, DHE only at security level 0, only to read its size; default_detail then says so.
+# X25519, prime256v1 for elliptic curve Diffie-Hellman on P-256, DH-2048 for Diffie-Hellman
+# with its key size, or RSA-2048 for RSA key exchange (TLS 1.2 or older, when "openssl ciphers
+# -v" gives the agreed cipher Kx=RSA) with the server's key size. A Diffie-Hellman key OpenSSL
+# finds too small to use gets a second handshake, DHE only at security level 0, only to read its
+# size; default_detail then says so.
 # Otherwise default_detail is empty.
 set -uo pipefail
 
@@ -74,6 +76,22 @@ group_of() {
   grep -E 'Negotiated TLS1.3 group|Server Temp Key|Peer Temp Key' | head -n 1 | cut -d: -f2- |
     sed -E -e 's/^ *//; s/^DH, ([0-9]+) bits$/DH-\1/; s/^ECDH, ([A-Za-z][A-Za-z0-9-]*),.*/\1/' \
       -e 's/,.*//; s/^<NULL>$//'
+}
+
+# rsa_kx_of: read s_client output of a TLS 1.2 or older handshake (TLSv1.2, TLSv1.1, TLSv1,
+# SSLv3) with no group line, and print RSA-N (from "Server public key is N bit") when the agreed
+# cipher's key exchange is RSA, which "openssl ciphers -v" shows as Kx=RSA. The lookup is at
+# security level 0, so local settings can't hide a legacy cipher; its exit status is ignored, as
+# the listed line is what counts. Print nothing otherwise.
+rsa_kx_of() {
+  local out cipher bits list
+  out=$(cat)
+  cipher=$(sed -nE 's/^New, (TLSv1(\.[12])?|SSLv3), Cipher is ([^ ]+)$/\3/p' <<<"$out" | head -n 1)
+  bits=$(sed -nE 's/^Server public key is ([0-9]+) bit$/\1/p' <<<"$out" | head -n 1)
+  [ -n "$cipher" ] && [ -n "$bits" ] || return 0
+  list=$("$OPENSSL" ciphers -v "$cipher:@SECLEVEL=0" 2>/dev/null)
+  awk -v c="$cipher" '$1 == c && $3 == "Kx=RSA" { f = 1 } END { exit !f }' <<<"$list" &&
+    echo "RSA-$bits"
 }
 
 # alert_name NUMBER OUTPUT: the name OpenSSL gives the server's TLS alert, such as
@@ -175,6 +193,8 @@ while read -r t || [ -n "$t" ]; do
        out=$(grep -v '^pq-check-stderr: ' <<<"$both")
        err=$(sed -n 's/^pq-check-stderr: //p' <<<"$both")
        default=$(group_of <<<"$out")
+       # TLS 1.2 or older with no group line: RSA key exchange, if the agreed cipher uses it.
+       [ -n "$default" ] || default=$(rsa_kx_of <<<"$out")
        # OpenSSL 3 stops at a Diffie-Hellman key under 2048 bits, printing "dh key too small" on
        # stderr and no size. Those are the weakest servers, so try once more at security level 0,
        # with DHE suites only (TLS 1.2, as TLS 1.3 suites ignore -cipher), only to read the size.

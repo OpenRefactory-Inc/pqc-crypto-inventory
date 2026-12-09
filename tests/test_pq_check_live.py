@@ -1,9 +1,10 @@
-"""pq-check.sh against real servers on 127.0.0.1 (issues #6, #8, #9 and #10).
+"""pq-check.sh against real servers on 127.0.0.1 (issues #6, #8, #9, #10 and #11).
 
 Only a server that refuses the hybrid group with a TLS alert is "no". A server that never
 answers, one that resets the connection, and a port with nothing listening are "unknown".
 A TLS 1.2 server with Diffie-Hellman key exchange is recorded with its key size, DH-2048 or
-DH-1024, and rated by it. A server with elliptic curve key exchange on P-256, P-384 or P-521 is
+DH-1024, and rated by it; one with RSA key exchange with its RSA key size, RSA-2048 or RSA-1024,
+rated as RSA key transport. A server with elliptic curve key exchange on P-256, P-384 or P-521 is
 recorded with its curve, over TLS 1.3 and TLS 1.2, and rated by it. A server that accepts only
 one post-quantum group, hybrid or pure ML-KEM, is "yes" with that group, and rated pq-ready.
 Needs OpenSSL 3.5 or newer: set OPENSSL, or have it at /opt/homebrew/bin/openssl or on PATH.
@@ -168,12 +169,6 @@ class PqCheckLive(unittest.TestCase):
         port = self.start_s_server(["ec", "-pkeyopt", "ec_paramgen_curve:P-256"], ["-groups", "X25519"])
         self.assertEqual(self.run_pq_check(port), "127.0.0.1:%d,no,X25519,%s,,\n" % (port, refused_all()))
 
-    def test_tls12_server_that_picks_rsa_key_exchange_is_no(self):
-        # The hybrid-only handshake completes, with a key exchange that is not post-quantum.
-        port = self.start_s_server(["rsa:2048"], ["-tls1_2", "-cipher", "AES128-GCM-SHA256"])
-        self.assertEqual(self.run_pq_check(port),
-                         "127.0.0.1:%d,no,,server chose another key exchange,,\n" % port)
-
     def test_server_that_never_answers_is_unknown(self):
         server = SilentOrResettingServer(reset=False)
         self.addCleanup(server.close)
@@ -243,6 +238,33 @@ class PqCheckLiveDh(unittest.TestCase):
         self.assertEqual(row, "127.0.0.1:%d,no,DH-1024,server chose another key exchange,"
                               "client refused the key as too small; size read at security level 0,\n" % port)
         self.assertEqual(default_group_risk(csv), [("DH-1024", "weak-now")])
+
+
+@unittest.skipUnless(OPENSSL, "needs OpenSSL 3.5 or newer (set OPENSSL=/path/to/openssl)")
+class PqCheckLiveRsa(unittest.TestCase):
+    """TLS 1.2 servers with RSA key exchange, with 2048-bit and 1024-bit keys (issue #11)."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp)
+
+    def check(self, bits, risk):
+        key, cert = make_cert(self.tmp, ["rsa:%d" % bits])
+        # The server's own security level would refuse a 1024-bit key, so lower it.
+        cipher = "AES128-GCM-SHA256" + (":@SECLEVEL=0" if bits < 2048 else "")
+        port = start_s_server(self, key, cert, ["-tls1_2", "-cipher", cipher])
+        row, csv = run_pq_check(self, self.tmp, port)
+        # The hybrid-only handshake completes, with a key exchange that is not post-quantum.
+        self.assertEqual(row, "127.0.0.1:%d,no,RSA-%d,server chose another key exchange,,\n" % (port, bits))
+        self.assertEqual(default_group_risk(csv), [("RSA key transport (%d)" % bits, risk)])
+
+    def test_rsa_2048_is_recorded_with_its_size_and_quantum_vulnerable(self):
+        self.check(2048, "quantum-vulnerable")
+
+    def test_rsa_1024_is_recorded_with_its_size_and_weak_now(self):
+        # OpenSSL 3's client does not stop at this key: it only fails certificate verification
+        # ("EE certificate key too weak"), which s_client ignores, so no second try is needed.
+        self.check(1024, "weak-now")
 
 
 @unittest.skipUnless(OPENSSL, "needs OpenSSL 3.5 or newer (set OPENSSL=/path/to/openssl)")

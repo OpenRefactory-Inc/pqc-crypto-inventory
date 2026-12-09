@@ -54,8 +54,9 @@ def tls_group(raw: str) -> str:
     m = re.match(r"^dh-?(\d+)$", key)            # nmap: "dh 2048"; pq-check.sh: "DH-2048"
     if m:
         return f"DH-{m.group(1)}"
-    if key.startswith("rsa") and key[3:].isdigit():  # nmap: "rsa 2048" = RSA key transport
-        return f"RSA key transport ({key[3:]})"
+    m = re.match(r"^rsa-?(\d+)$", key)           # RSA key transport: nmap "rsa 2048"; pq-check.sh "RSA-2048"
+    if m:
+        return f"RSA key transport ({m.group(1)})"
     if is_post_quantum(s):    # a post-quantum group newer than this table, such as SecP521r1MLKEM1024
         return s
     return f"unknown:{s}"

@@ -39,7 +39,13 @@ PYTHON = sys.executable
 # same as older OpenSSL prints it ("Server Temp Key"), ecdhe.* uses ECDHE on P-256, oldecdhe.*
 # ECDHE on P-384 as older OpenSSL prints it, anonecdhe.* ECDHE on a curve OpenSSL has no name
 # for ("ECDH, ?, 256 bits"), and weakdh.* uses 1024-bit DHE, which OpenSSL refuses ("dh key too
-# small") unless the cipher string has @SECLEVEL=0.
+# small") unless the cipher string has @SECLEVEL=0. rsakx.* uses RSA key exchange
+# (AES128-GCM-SHA256) with a 2048-bit key, rsakx1024.* the same with a 1024-bit key, and
+# nogroup.* agrees on DHE-RSA-AES128-GCM-SHA256 but prints no temp key line. rsakx10.* and
+# rsakx11.* use RSA key exchange (AES256-SHA) over TLSv1 and TLSv1.1. legacy.* agrees on
+# AES128-SHA, which "openssl ciphers -v" lists only with @SECLEVEL=0, as when local settings
+# exclude it, and exitrsa.* on CAMELLIA128-SHA, whose line it prints but then exits 1.
+# "openssl ciphers -v NAME" prints OpenSSL 3.6's TLS 1.3 suites and then NAME's line.
 # With FAKE_OPENSSL_CALLS set, each s_client call adds "host [-groups G] [-no_tls1_3 CIPHER]" to
 # that file.
 FAKE_OPENSSL = """#!%s
@@ -48,6 +54,26 @@ if [ "$1" = list ]; then
   [ "$2" = -tls-groups ] || exit 1
   if [ "${FAKE_TLS_GROUPS:-}" = fail ]; then echo "list: Unknown option: -tls-groups" >&2; exit 1; fi
   echo "${FAKE_TLS_GROUPS:-secp256r1:secp384r1:secp521r1:x25519:x448:brainpoolP256r1tls13:brainpoolP384r1tls13:brainpoolP512r1tls13:ffdhe2048:ffdhe3072:ffdhe4096:ffdhe6144:ffdhe8192:MLKEM512:MLKEM768:MLKEM1024:SecP256r1MLKEM768:X25519MLKEM768:SecP384r1MLKEM1024}"
+  exit 0
+fi
+if [ "$1" = ciphers ]; then
+  [ "$2" = -v ] || exit 1
+  name="${3%%:@SECLEVEL=0}"
+  case "$name" in
+    AES128-SHA) [ "$name" != "$3" ] || { echo "Error in cipher list" >&2; exit 1; } ;;
+  esac
+  echo "TLS_AES_256_GCM_SHA384         TLSv1.3 Kx=any      Au=any   Enc=AESGCM(256)            Mac=AEAD"
+  echo "TLS_CHACHA20_POLY1305_SHA256   TLSv1.3 Kx=any      Au=any   Enc=CHACHA20/POLY1305(256) Mac=AEAD"
+  echo "TLS_AES_128_GCM_SHA256         TLSv1.3 Kx=any      Au=any   Enc=AESGCM(128)            Mac=AEAD"
+  case "$name" in
+    AES128-SHA) echo "AES128-SHA                     SSLv3   Kx=RSA      Au=RSA   Enc=AES(128)               Mac=SHA1" ;;
+    AES256-SHA) echo "AES256-SHA                     SSLv3   Kx=RSA      Au=RSA   Enc=AES(256)               Mac=SHA1" ;;
+    CAMELLIA128-SHA) echo "CAMELLIA128-SHA                SSLv3   Kx=RSA      Au=RSA   Enc=Camellia(128)          Mac=SHA1"; exit 1 ;;
+    AES128-GCM-SHA256) echo "AES128-GCM-SHA256              TLSv1.2 Kx=RSA      Au=RSA   Enc=AESGCM(128)            Mac=AEAD" ;;
+    DHE-RSA-AES128-GCM-SHA256) echo "DHE-RSA-AES128-GCM-SHA256      TLSv1.2 Kx=DH       Au=RSA   Enc=AESGCM(128)            Mac=AEAD" ;;
+    ECDHE-RSA-AES128-GCM-SHA256) echo "ECDHE-RSA-AES128-GCM-SHA256    TLSv1.2 Kx=ECDH     Au=RSA   Enc=AESGCM(128)            Mac=AEAD" ;;
+    *) echo "Error in cipher list" >&2; exit 1 ;;
+  esac
   exit 0
 fi
 offer=; host=; cipher=; no13=
@@ -70,7 +96,20 @@ case "$host" in
       oldecdhe.*) echo "Server Temp Key: ECDH, secp384r1, 384 bits"; c=ECDHE-RSA-AES128-GCM-SHA256 ;;
       anonecdhe.*) echo "Peer Temp Key: ECDH, ?, 256 bits"; c=ECDHE-RSA-AES128-GCM-SHA256 ;;
     esac
-    echo "New, TLSv1.2, Cipher is $c"; exit 0 ;;
+    echo "New, TLSv1.2, Cipher is $c"; echo "Server public key is 2048 bit"; exit 0 ;;
+  rsakx.*|rsakx1024.*|nogroup.*|rsakx10.*|rsakx11.*|legacy.*|exitrsa.*)
+    v=TLSv1.2
+    case "$host" in
+      rsakx.*) c=AES128-GCM-SHA256; b=2048 ;;
+      rsakx1024.*) c=AES128-GCM-SHA256; b=1024 ;;
+      nogroup.*) c=DHE-RSA-AES128-GCM-SHA256; b=2048 ;;
+      rsakx10.*) c=AES256-SHA; b=2048; v=TLSv1 ;;
+      rsakx11.*) c=AES256-SHA; b=2048; v=TLSv1.1 ;;
+      legacy.*) c=AES128-SHA; b=2048 ;;
+      exitrsa.*) c=CAMELLIA128-SHA; b=2048 ;;
+    esac
+    echo "CONNECTED(00000003)"; echo "New, $v, Cipher is $c"; echo "Server public key is $b bit"
+    exit 0 ;;
   weakdh.*)
     case "$cipher" in
       *@SECLEVEL=0*)
@@ -393,6 +432,46 @@ class PqCheckDh(PqCheckBase):
                              ["weakdh.example.test:443 -groups X25519MLKEM768", "weakdh.example.test:443",
                               "weakdh.example.test:443 -no_tls1_3 kDHE:@SECLEVEL=0",
                               "dhe.example.test:443 -groups X25519MLKEM768", "dhe.example.test:443"])
+
+    def test_rsa_key_exchange_is_recorded_with_its_key_size(self):
+        # Issue #11: no group line, and the agreed cipher's key exchange is RSA.
+        calls = os.path.join(self.tmp, "calls.log")
+        self.assertEqual(self.run_targets("rsakx.example.test:443", "rsakx1024.example.test:443",
+                                          FAKE_OPENSSL_CALLS=calls),
+                         HEADER +
+                         "rsakx.example.test:443,no,RSA-2048,server chose another key exchange,,\n"
+                         "rsakx1024.example.test:443,no,RSA-1024,server chose another key exchange,,\n")
+        with open(calls) as f:
+            self.assertEqual(f.read().splitlines(),
+                             ["rsakx.example.test:443 -groups X25519MLKEM768", "rsakx.example.test:443",
+                              "rsakx1024.example.test:443 -groups X25519MLKEM768",
+                              "rsakx1024.example.test:443"])
+
+    def test_rsa_key_exchange_over_tls_1_0_and_1_1_is_recorded(self):
+        self.assertEqual(self.run_targets("rsakx10.example.test:443", "rsakx11.example.test:443"),
+                         HEADER +
+                         "rsakx10.example.test:443,no,RSA-2048,server chose another key exchange,,\n"
+                         "rsakx11.example.test:443,no,RSA-2048,server chose another key exchange,,\n")
+
+    def test_cipher_hidden_by_local_security_level_is_still_looked_up(self):
+        # Plain "ciphers -v AES128-SHA" fails; "AES128-SHA:@SECLEVEL=0" lists it as Kx=RSA.
+        self.assertEqual(self.run_targets("legacy.example.test:443"),
+                         HEADER + "legacy.example.test:443,no,RSA-2048,server chose another key exchange,,\n")
+
+    def test_failing_exit_from_ciphers_does_not_hide_a_listed_cipher(self):
+        self.assertEqual(self.run_targets("exitrsa.example.test:443"),
+                         HEADER + "exitrsa.example.test:443,no,RSA-2048,server chose another key exchange,,\n")
+
+    def test_missing_group_line_alone_is_not_rsa(self):
+        # The cipher's key exchange is DHE, so a missing temp key line says nothing about RSA.
+        self.assertEqual(self.run_targets("nogroup.example.test:443"),
+                         HEADER + "nogroup.example.test:443,no,,server chose another key exchange,,\n")
+
+    def test_ecdhe_and_dhe_are_not_recorded_as_rsa(self):
+        self.assertEqual(self.run_targets("ecdhe.example.test:443", "dhe.example.test:443"),
+                         HEADER +
+                         "ecdhe.example.test:443,no,prime256v1,server chose another key exchange,,\n"
+                         "dhe.example.test:443,no,DH-2048,server chose another key exchange,,\n")
 
 
 class PqCheckGroups(PqCheckBase):
