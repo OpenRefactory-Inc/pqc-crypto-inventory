@@ -1,0 +1,7 @@
+{"pqcinv": "aws-cloudfront", "region": "global", "distributions": [
+ {"Id": "E3MEDIA", "DomainName": "d333333abcdef8.cloudfront.net", "Aliases": ["media.example.com"],
+  "MinimumProtocolVersion": "TLSv1.2_2021", "DefaultCertificate": false,
+  "ViewerProtocolPolicies": ["allow-all"],
+  "Origins": [{"DomainName": "media-origin.example.com", "S3": false, "VPC": false,
+               "OriginProtocolPolicy": "match-viewer", "OriginSslProtocols": ["TLSv1", "TLSv1.2"],
+               "HTTPPort": 80, "HTTPSPort": 443}]}]}
