@@ -1,4 +1,4 @@
-"""pq-check.sh against real servers on 127.0.0.1 (issues #6, #8, #9, #10 and #11).
+"""pq-check.sh against real servers on 127.0.0.1 (issues #6, #8, #9, #10, #11 and #13).
 
 Only a server that refuses the hybrid group with a TLS alert is "no". A server that never
 answers, one that resets the connection, and a port with nothing listening are "unknown".
@@ -7,6 +7,8 @@ DH-1024, and rated by it; one with RSA key exchange with its RSA key size, RSA-2
 rated as RSA key transport. A server with elliptic curve key exchange on P-256, P-384 or P-521 is
 recorded with its curve, over TLS 1.3 and TLS 1.2, and rated by it. A server that accepts only
 one post-quantum group, hybrid or pure ML-KEM, is "yes" with that group, and rated pq-ready.
+A server behind a proxy that drops or resets large first messages, as post-quantum offers are,
+breaks on post-quantum offers, and is rated weak-now.
 Needs OpenSSL 3.5 or newer: set OPENSSL, or have it at /opt/homebrew/bin/openssl or on PATH.
 """
 import os
@@ -26,7 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 PQ_CHECK = os.path.join(ROOT, "collectors", "02-network", "pq-check.sh")
 BASH = shutil.which("bash") or "/bin/bash"
-HEADER = "target,pq_hybrid_accepted,default_group,pq_detail,default_detail,pq_group\n"
+HEADER = "target,pq_hybrid_accepted,default_group,pq_detail,default_detail,pq_group,breaks_on_pq\n"
 
 
 def find_openssl():
@@ -99,6 +101,102 @@ class SilentOrResettingServer:
         self.sock.close()
 
 
+class SizeLimitProxy:
+    """Listens on 127.0.0.1 in front of UPSTREAM_PORT. Reads the client's first TLS record; if it is
+    larger than LIMIT bytes, it holds the connection without answering (mode "drop") or resets it
+    (mode "reset"), as some old load balancers and firewalls do with post-quantum offers.
+    Otherwise it forwards both ways."""
+
+    LIMIT = 1200
+
+    def __init__(self, upstream_port, mode):
+        self.upstream_port, self.mode = upstream_port, mode
+        self.sock = socket.socket()
+        self.sock.bind(("127.0.0.1", 0))
+        self.sock.listen(16)
+        self.sock.settimeout(0.2)
+        self.port = self.sock.getsockname()[1]
+        self.conns = []
+        self.sizes = []          # the size of each first record seen
+        self.lock = threading.Lock()
+        self.stop = threading.Event()
+        self.threads = [threading.Thread(target=self._serve, daemon=True)]
+        self.threads[0].start()
+
+    def _keep(self, *socks):
+        with self.lock:
+            self.conns.extend(socks)
+
+    def _serve(self):
+        while not self.stop.is_set():
+            try:
+                c, _ = self.sock.accept()
+            except (socket.timeout, OSError):
+                continue
+            self._keep(c)
+            t = threading.Thread(target=self._handle, args=(c,), daemon=True)
+            self.threads.append(t)
+            t.start()
+
+    @staticmethod
+    def _read(c, n):
+        data = b""
+        while len(data) < n:
+            chunk = c.recv(n - len(data))
+            if not chunk:
+                break
+            data += chunk
+        return data
+
+    def _handle(self, c):
+        try:
+            c.settimeout(5)
+            head = self._read(c, 5)
+            body = self._read(c, struct.unpack("!H", head[3:5])[0]) if len(head) == 5 else b""
+            first = head + body
+            self.sizes.append(len(first))
+            if len(first) > self.LIMIT:
+                if self.mode == "reset":
+                    c.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
+                    c.close()
+                return          # drop: hold it, unanswered, until close()
+            up = socket.create_connection(("127.0.0.1", self.upstream_port), timeout=5)
+            self._keep(up)
+            up.sendall(first)
+            c.settimeout(None)
+            up.settimeout(None)
+            back = threading.Thread(target=self._pump, args=(up, c), daemon=True)
+            self.threads.append(back)
+            back.start()
+            self._pump(c, up)
+        except OSError:
+            pass
+
+    @staticmethod
+    def _pump(src, dst):
+        try:
+            while True:
+                data = src.recv(65536)
+                if not data:
+                    break
+                dst.sendall(data)
+            dst.shutdown(socket.SHUT_WR)
+        except OSError:
+            pass
+
+    def close(self):
+        self.stop.set()
+        with self.lock:
+            for c in self.conns:
+                try:
+                    c.close()
+                except OSError:
+                    pass
+        self.sock.close()
+        for t in list(self.threads):
+            t.join(5)
+
+
 def make_cert(directory, keyopts):
     """Make a self-signed certificate in DIRECTORY with KEYOPTS for -newkey; return (key, cert)."""
     key, cert = os.path.join(directory, "key.pem"), os.path.join(directory, "cert.pem")
@@ -167,7 +265,7 @@ class PqCheckLive(unittest.TestCase):
 
     def test_server_that_refuses_the_hybrid_group_is_no(self):
         port = self.start_s_server(["ec", "-pkeyopt", "ec_paramgen_curve:P-256"], ["-groups", "X25519"])
-        self.assertEqual(self.run_pq_check(port), "127.0.0.1:%d,no,X25519,%s,,\n" % (port, refused_all()))
+        self.assertEqual(self.run_pq_check(port), "127.0.0.1:%d,no,X25519,%s,,,\n" % (port, refused_all()))
 
     def test_server_that_never_answers_is_unknown(self):
         server = SilentOrResettingServer(reset=False)
@@ -175,17 +273,17 @@ class PqCheckLive(unittest.TestCase):
         start = time.monotonic()
         row = self.run_pq_check(server.port, secs="1")
         self.assertLess(time.monotonic() - start, 10)
-        self.assertEqual(row, "127.0.0.1:%d,unknown,,timed out,,\n" % server.port)
+        self.assertEqual(row, "127.0.0.1:%d,unknown,,timed out,,,\n" % server.port)
 
     def test_server_that_resets_the_connection_is_unknown(self):
         server = SilentOrResettingServer(reset=True)
         self.addCleanup(server.close)
         self.assertEqual(self.run_pq_check(server.port),
-                         "127.0.0.1:%d,unknown,,connection reset,,\n" % server.port)
+                         "127.0.0.1:%d,unknown,,connection reset,,,\n" % server.port)
 
     def test_nothing_listening_is_unknown(self):
         port = free_port()
-        self.assertEqual(self.run_pq_check(port), "127.0.0.1:%d,unknown,,connection refused,,\n" % port)
+        self.assertEqual(self.run_pq_check(port), "127.0.0.1:%d,unknown,,connection refused,,,\n" % port)
 
 
 @unittest.skipUnless(OPENSSL, "needs OpenSSL 3.5 or newer (set OPENSSL=/path/to/openssl)")
@@ -226,7 +324,7 @@ class PqCheckLiveDh(unittest.TestCase):
     def test_dhe_2048_is_recorded_with_its_size_and_quantum_vulnerable(self):
         port = self.start_dhe_server(2048)
         row, csv = run_pq_check(self, self.tmp, port)
-        self.assertEqual(row, "127.0.0.1:%d,no,DH-2048,server chose another key exchange,,\n" % port)
+        self.assertEqual(row, "127.0.0.1:%d,no,DH-2048,server chose another key exchange,,,\n" % port)
         self.assertEqual(default_group_risk(csv), [("DH-2048", "quantum-vulnerable")])
 
     def test_dhe_1024_is_recorded_with_its_size_and_weak_now(self):
@@ -236,7 +334,7 @@ class PqCheckLiveDh(unittest.TestCase):
         port = self.start_dhe_server(1024)
         row, csv = run_pq_check(self, self.tmp, port)
         self.assertEqual(row, "127.0.0.1:%d,no,DH-1024,server chose another key exchange,"
-                              "client refused the key as too small; size read at security level 0,\n" % port)
+                              "client refused the key as too small; size read at security level 0,,\n" % port)
         self.assertEqual(default_group_risk(csv), [("DH-1024", "weak-now")])
 
 
@@ -255,7 +353,7 @@ class PqCheckLiveRsa(unittest.TestCase):
         port = start_s_server(self, key, cert, ["-tls1_2", "-cipher", cipher])
         row, csv = run_pq_check(self, self.tmp, port)
         # The hybrid-only handshake completes, with a key exchange that is not post-quantum.
-        self.assertEqual(row, "127.0.0.1:%d,no,RSA-%d,server chose another key exchange,,\n" % (port, bits))
+        self.assertEqual(row, "127.0.0.1:%d,no,RSA-%d,server chose another key exchange,,,\n" % (port, bits))
         self.assertEqual(default_group_risk(csv), [("RSA key transport (%d)" % bits, risk)])
 
     def test_rsa_2048_is_recorded_with_its_size_and_quantum_vulnerable(self):
@@ -293,7 +391,7 @@ class PqCheckLiveEcdh(unittest.TestCase):
         port = start_s_server(self, self.key, self.cert, server_args)
         row, csv = run_pq_check(self, self.tmp, port)
         # The server offers no post-quantum group, so it refuses every one.
-        self.assertEqual(row, "127.0.0.1:%d,no,%s,%s,,\n" % (port, curve, refused_all()))
+        self.assertEqual(row, "127.0.0.1:%d,no,%s,%s,,,\n" % (port, curve, refused_all()))
         self.assertEqual(default_group_risk(csv), [(algorithm, risk)])
 
     def test_tls13_p256_is_recorded_with_its_curve_and_ec256(self):
@@ -341,7 +439,7 @@ class PqCheckLiveGroups(unittest.TestCase):
         row, csv = run_pq_check(self, self.tmp, port)
         # OpenSSL's default client groups do not include this one, so the default handshake
         # agrees on nothing and default_group is empty.
-        self.assertEqual(row, "127.0.0.1:%d,yes,,,,%s\n" % (port, group))
+        self.assertEqual(row, "127.0.0.1:%d,yes,,,,%s,\n" % (port, group))
         got = [(f.algorithm, f.risk) for f in classify(pqcheck.parse(csv))
                if f.category == "key_exchange" and not (f.attrs or {}).get("default")]
         self.assertEqual(got, [(algorithm, "pq-ready")])
@@ -366,7 +464,74 @@ class PqCheckLiveGroups(unittest.TestCase):
                                      ("MLKEM512:MLKEM1024", "MLKEM1024")):
             port = start_s_server(self, self.key, self.cert, ["-groups", server_groups])
             row, _ = run_pq_check(self, self.tmp, port)
-            self.assertEqual(row, "127.0.0.1:%d,yes,,,,%s\n" % (port, first))
+            self.assertEqual(row, "127.0.0.1:%d,yes,,,,%s,\n" % (port, first))
+
+
+@unittest.skipUnless(OPENSSL, "needs OpenSSL 3.5 or newer (set OPENSSL=/path/to/openssl)")
+class PqCheckLiveBreaksOnPq(unittest.TestCase):
+    """A server behind a proxy that drops or resets first messages over about 1,200 bytes, as
+    post-quantum offers are, but lets classical offers through (issue #13)."""
+
+    BREAKS = "breaks when offered post-quantum key exchange"
+    CLASSICAL_ONLY = "agreed only when no post-quantum group was offered"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.dir = tempfile.mkdtemp()
+        try:
+            cls.key, cls.cert = make_cert(cls.dir, ["ec", "-pkeyopt", "ec_paramgen_curve:P-256"])
+        except BaseException:
+            shutil.rmtree(cls.dir)
+            raise
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.dir)
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp)
+
+    def behind_proxy(self, mode, server_args=()):
+        """Start s_server with SERVER_ARGS behind a proxy in MODE; return the proxy."""
+        port = start_s_server(self, self.key, self.cert, list(server_args))
+        proxy = SizeLimitProxy(port, mode)
+        self.addCleanup(proxy.close)
+        return proxy
+
+    def check(self, mode, server_args, accepted, pq_detail):
+        proxy = self.behind_proxy(mode, server_args)
+        row, csv = run_pq_check(self, self.tmp, proxy.port, secs="2")
+        self.assertEqual(row, "127.0.0.1:%d,%s,X25519,%s,%s,%s,yes\n"
+                         % (proxy.port, "yes" if accepted else "no", pq_detail, self.CLASSICAL_ONLY,
+                            accepted))
+        got = [(f.category, f.algorithm, f.risk) for f in classify(pqcheck.parse(csv))
+               if f.category != "key_exchange" or (f.attrs or {}).get("default")]
+        self.assertEqual(got, [("compatibility", "breaks when offered post-quantum key exchange", "weak-now"),
+                               ("key_exchange", "X25519", "ec256")])
+        return proxy
+
+    def test_proxy_that_drops_large_first_messages(self):
+        start = time.monotonic()
+        proxy = self.check("drop", [], "", self.BREAKS)
+        # One time limit for X25519MLKEM768; then the classical offer, which works, so
+        # X25519MLKEM768 once more, as one time out alone could be a lost packet.
+        self.assertLess(time.monotonic() - start, 10)
+        self.assertEqual(len([n for n in proxy.sizes if n > SizeLimitProxy.LIMIT]), 2)
+
+    def test_proxy_that_resets_large_first_messages(self):
+        # Every post-quantum offer but MLKEM512's is too large. The server does not accept MLKEM512
+        # by default, so it refuses that one with a TLS alert.
+        self.check("reset", [], "", self.BREAKS)
+
+    def test_proxy_that_resets_but_server_accepts_mlkem512_is_yes_and_still_breaks(self):
+        # MLKEM512's offer is small enough to get through, and the server accepts it.
+        self.check("reset", ["-groups", "X25519:MLKEM512"], "MLKEM512", "")
+
+    def test_server_that_accepts_x25519mlkem768_without_a_proxy_is_yes(self):
+        port = start_s_server(self, self.key, self.cert, [])
+        row, _ = run_pq_check(self, self.tmp, port, secs="2")
+        self.assertEqual(row, "127.0.0.1:%d,yes,X25519MLKEM768,,,X25519MLKEM768,\n" % port)
 
 
 if __name__ == "__main__":

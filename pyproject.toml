@@ -16,3 +16,6 @@ pqc-inventory = "pqcinv.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["pqcinv*"]
+
+[tool.setuptools.package-data]
+pqcinv = ["data/*.json"]

@@ -15,9 +15,8 @@ def parse(path):
     with open(path, encoding="utf-8") as f:
         d = json.load(f)
     target = d.get("target", "unknown")
-    host, _, port = target.rpartition(":")
-    host = host.strip("[]") or target
-    port = int(port) if port.isdigit() else 22
+    host, port = n.split_target(target)
+    port = 22 if port is None else port
     banner = d.get("banner") or {}
     out = []
     proto = banner.get("protocol", "2.0")

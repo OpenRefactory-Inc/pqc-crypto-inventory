@@ -1,5 +1,5 @@
 """Output of collectors/02-network/pq-check.sh: CSV of
-target,pq_hybrid_accepted,default_group,pq_detail,default_detail,pq_group.
+target,pq_hybrid_accepted,default_group,pq_detail,default_detail,pq_group,breaks_on_pq.
 
 pq_hybrid_accepted is yes, no or unknown (the check got no clear answer; pq_detail says why).
 pq_group is the post-quantum group the server accepted, which may be pure ML-KEM, not a hybrid,
@@ -7,8 +7,13 @@ despite the column name. Files without it come from the check that offered only 
 default_group may be RSA-N: RSA key exchange on TLS 1.2 or older, read as RSA key transport
 with the server's key size.
 default_detail is set when default_group was not agreed by the default handshake: a
-Diffie-Hellman key OpenSSL refused as too small, whose size was read at security level 0.
-Older files have no pq_group or default_detail column, and the oldest no pq_detail and only yes or no.
+Diffie-Hellman key OpenSSL refused as too small, whose size was read at security level 0, or a
+group agreed only when no post-quantum group was offered, or both.
+breaks_on_pq is yes when the server answered only a classical offer: it drops or resets post-quantum
+offers. That becomes a "compatibility" finding, not a key exchange, and default_group is the
+classical group it agreed on.
+Older files have no breaks_on_pq, pq_group or default_detail column, and the oldest no pq_detail
+and only yes or no.
 """
 from __future__ import annotations
 
@@ -28,8 +33,7 @@ def parse(path):
     with open(path, encoding="utf-8") as f:
         for row in csv.DictReader(f):
             target = row.get("target", "")
-            host, _, port = target.rpartition(":")
-            port = int(port) if port.isdigit() else None
+            host, port = n.split_target(target)
             if row.get("pq_hybrid_accepted") == "yes":
                 accepted = (row.get("pq_group") or "").strip() or "X25519MLKEM768"
                 out.append(Finding(host, "key_exchange", n.tls_group(accepted), "openssl", port, "tls",
@@ -40,13 +44,28 @@ def parse(path):
                 out.append(Finding(host, "check", "post-quantum key exchange: unknown", "openssl", port, "tls",
                                    detail="post-quantum check got no clear answer" + (f": {why}" if why else ""),
                                    source_file=path, attrs={"pq_probe": "unknown", "pq_detail": why}))
+            breaks = (row.get("breaks_on_pq") or "").strip() == "yes"
+            if breaks:
+                # Not a key exchange finding: it says which clients fail, not what is negotiated.
+                out.append(Finding(host, "compatibility", "breaks when offered post-quantum key exchange",
+                                   "openssl", port, "tls",
+                                   detail="no answer to post-quantum offers; answered a classical-only offer",
+                                   source_file=path, attrs={"breaks_on_pq": True}))
             group = (row.get("default_group") or "").strip()
             if group and group != "<NULL>":
-                if (row.get("default_detail") or "").strip():
+                attrs = {"default": True}
+                too_small = "too small" in (row.get("default_detail") or "")
+                if breaks:
+                    detail = f"{group} agreed only when no post-quantum group was offered"
+                    if too_small:
+                        detail += ("; a normal OpenSSL 3 client refuses this key as too small; "
+                                   "size read at security level 0")
+                    attrs["classical_only"] = True
+                elif (row.get("default_detail") or "").strip():
                     detail = (f"a normal OpenSSL 3 client refuses this {group} key as too small; "
                               "size read at security level 0")
                 else:
                     detail = f"default handshake negotiated {group}"
                 out.append(Finding(host, "key_exchange", n.tls_group(group.split(",")[0]), "openssl", port,
-                                   "tls", detail=detail, source_file=path, attrs={"default": True}))
+                                   "tls", detail=detail, source_file=path, attrs=attrs))
     return out

@@ -82,7 +82,7 @@ def parse(path):
 
 
 def _local(r, path):
-    host, user, t = r.get("host", "unknown"), r.get("user", "?"), r.get("type")
+    host, user, t = n.host(r.get("host")) or "unknown", r.get("user", "?"), r.get("type")
     who = f"{user}@{host}"
     if t == "ssh_key":
         src = r.get("source", "")

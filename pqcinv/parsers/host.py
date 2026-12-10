@@ -55,7 +55,7 @@ def parse(path):
                 continue
             if r.get("pqcinv") != "host":
                 continue
-            host = r.get("host", "unknown")
+            host = n.host(r.get("host")) or "unknown"
             t = r.get("type")
             mk = lambda cat, alg, svc, obs, det: Finding(host, cat, alg, "host-crypto", None, svc,
                                                           observed=obs, detail=det, source_file=path)

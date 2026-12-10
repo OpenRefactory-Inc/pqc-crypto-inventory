@@ -23,7 +23,7 @@ and writes a report that says what to fix first.
 | --- | --- |
 | `report.md` | Start here. Endpoints without post-quantum key exchange, then findings ranked by what to fix first. |
 | `inventory.csv` | One row per finding. Open it in a spreadsheet and add owners and dates. |
-| `assets.csv` | One row per endpoint or asset: does it do post-quantum key exchange, and what is its worst problem? |
+| `assets.csv` | One row per endpoint or asset: does it do post-quantum key exchange, and what is its worst problem? `also_known_as` lines up an endpoint scanned by name with the addresses the name resolved to, and the other way round. `endpoint` is host:port ready to use, with an IPv6 address in brackets (`[2001:db8::5]:443`), and is blank for assets without a port. |
 | `cbom.json` | A CycloneDX cryptographic bill of materials (CBOM), validated against the official schema. For other tools. |
 | `findings.jsonl` | The findings in this tool's own format, with every detail. |
 
@@ -71,9 +71,64 @@ For better results also install [testssl.sh](https://testssl.sh), [ssh-audit](ht
 | 3. Certificates, login keys and DNS | `collectors/03-identity/` | Public certificates from Certificate Transparency, the signing keys of your SSO (OpenID Connect and SAML) and of CI token issuers such as GitHub Actions, and (with `GITHUB_ORG`) the SSH and signing keys your organization's members and repos have registered on GitHub. From DNS: DNSSEC signing keys, DKIM email signing keys and Encrypted Client Hello keys. |
 | 4. Servers, containers and credentials | `collectors/04-hosts/` | Crypto libraries installed and loaded, crypto built into running programs (the Go version, Rust crates like rustls and ring, or a compiled-in OpenSSL), SSH and web server settings, WireGuard and strongSwan VPN settings, container image libraries, and the keys people use: SSH keys in the agent, in `~/.ssh` and in `authorized_keys`, GPG keys, Git commit signing, and whether the SSH client asks for post-quantum key exchange. |
 | 5. Listen to your network | `collectors/05-network-listen/` | What real traffic uses, in both directions, from Zeek logs. |
-| 6. Cloud settings | `collectors/06-cloud/aws-collect.sh` | On AWS: load balancer, CloudFront and API Gateway TLS settings, ACM certificates, KMS keys, EC2 SSH key pairs, Private CA authorities, and the CA behind each RDS database's certificate. |
+| 6. Cloud settings | `collectors/06-cloud/aws-collect.sh` | On AWS: load balancer, CloudFront and API Gateway TLS settings, each CloudFront distribution's origins and the protocol CloudFront uses to reach them, ACM certificates, KMS keys, EC2 SSH key pairs, Private CA authorities, and the CA behind each RDS database's certificate. |
 | 7. Ask your vendors | `collectors/07-vendors/` | Questions to send, and a CSV for the answers. |
 | 8. Put it together | `pqc-inventory build` | The report and inventory files above. |
+
+Step 2 scans website names as well as addresses: the names in `DOMAINS`, plus the names step 3
+found in certificate logs (`ct-hostnames-<domain>.txt`, for the domains now in `DOMAINS`) on its
+last run, so run step 3 once (the quick playbook does, after step 2) and those are scanned from the
+next run on. To stay within your scan permission, a name is scanned only if every IPv4 and IPv6
+address it resolves to is inside `SCAN_RANGES` (matched against CIDR blocks and single addresses;
+other nmap forms such as `10.0.0.1-20` get a warning and match nothing). It is then pinned to the
+first of those addresses, in the resolver's order, where nmap found TLS services, and scanned on
+every TLS port nmap found there. Its lines in `results/02-network/tls-targets.txt` read
+`name:port address` (an IPv6 address without brackets): testssl.sh and pq-check.sh connect to that
+address and send the name as the site name (SNI), so a DNS answer that changes between the check
+and the scan (round-robin or geographic DNS) can't take the scan outside `SCAN_RANGES`. Names that
+don't resolve, point outside (SaaS, CDNs, third-party hosting), are only partly inside, or have no
+TLS service nmap found at any of their addresses are listed with their addresses and the reason in
+`results/02-network/hostnames-review.csv` and not scanned. Add one to `EXTRA_TLS_TARGETS` if you
+have permission to scan it: those are always scanned, unchecked, at whatever the name resolves to
+then (or at an address you add after it). The addresses of each scanned name go into
+`results/02-network/hostname-addresses.csv`, with the ports scanned at the pinned address in
+`scanned_ports`, so the report shows a name next to its addresses instead of as an unrelated
+server. Set `SCAN_HOSTNAMES=no` to scan addresses only.
+
+Many public sites sit behind a CDN, so a scan of the site's name checks only the CDN's edge: the
+connection from visitors to the CDN, not the one from the CDN to your server (the origin). Step 2
+recognizes the CDNs in [`pqcinv/data/cdn.json`](pqcinv/data/cdn.json), a rule table kept as data:
+a name is behind a CDN when a name in its CNAME chain ends in one of the CDN's suffixes
+(`*.cloudfront.net`, `*.edgekey.net`, `*.akamaiedge.net`, `*.fastly.net`, `*.cdn.cloudflare.net`,
+`*.azureedge.net`, ...) or one of its addresses is in the address ranges the CDN publishes
+(CloudFront, Cloudflare and Fastly; Akamai and Azure publish no simple list, so they are found by
+CNAME only). The ranges are a copy in the package, with the date they were copied: a scan never
+fetches them. `pqc-inventory cdn-ranges` shows the table; maintainers refresh the copy with
+`pqc-inventory cdn-ranges --refresh`. A name outside `SCAN_RANGES` behind a CDN is listed in
+`hostnames-review.csv` with the reason `behind <CDN>`, so it isn't mistaken for a third-party
+service. The names behind a CDN, from `DOMAINS`, the certificate logs and `EXTRA_TLS_TARGETS`, go
+into `results/02-network/cdn.csv` (`name,cdn,matched_by,addresses`; `matched_by` is `cname` or
+`address`). When you scan one through `EXTRA_TLS_TARGETS`, its findings say which CDN answered,
+`assets.csv` has the CDN in its `cdn` column with a note that only the visitor side was checked, and
+the report's headline count leaves it out: it is counted on its own line instead. A line pinned to
+an address (`www.example.com:443 192.0.2.10`, often the origin, to get past the CDN) is judged by
+that address only: it is a CDN edge only when the address is in a CDN's published ranges.
+
+To check the other half, list your origins in the file `CDN_ORIGINS` names, one `site origin:port`
+per line (`www.example.com origin.example.com:443`, `shop.example.com 192.0.2.10:8443`, or
+`[2001:db8::10]:443`). An origin is scanned like any other target, and only inside `SCAN_RANGES`:
+an address is added when nmap found TLS on that port there, and a name is pinned as website names
+are, to the first of its addresses where nmap found TLS on that port. `results/02-network/cdn-origins.csv` says for each
+line whether it was scanned and, if not, why. The report's "Sites behind a CDN" table shows each
+site with its CDN, whether the edge accepts post-quantum key exchange, its origin and whether the
+origin does. On AWS, step 6 also reads each CloudFront distribution's origins and records the
+setting CloudFront uses to reach each one as its own finding (service `cloudfront-origin`): "HTTP
+only" is rated weak-now (unencrypted), and so is `match-viewer` on a distribution whose viewer
+protocol policy lets visitors use HTTP (CloudFront then uses HTTP to the origin too); an origin that
+allows TLS 1.0 or 1.1 is rated weak-now as well. An HTTPS origin whose TLS versions were not
+recorded, and `match-viewer` in an older file without the viewer protocol policy, are rated review.
+A CloudFront alias that step 2 resolved inside `SCAN_RANGES` and scanned there is not marked as a
+CDN edge: what was scanned is your own server.
 
 You can run any collector on its own. You can also skip the collectors and drop tool output
 you already have into `results/`: files are recognized by their content, not their name.
@@ -84,9 +139,11 @@ Then run `./run-all.sh --build-only`.
 | Tool | Output it reads |
 | --- | --- |
 | nmap | XML (`-oX`) with `ssl-cert`, `ssl-enum-ciphers`, `ssh2-enum-algos` |
-| testssl.sh | JSON (`--jsonfile`) from `--protocols --fs --server-defaults` |
+| testssl.sh | JSON (`--jsonfile`) from `--protocols --fs --server-defaults`. A name target is checked with the name as the site name (SNI); a name pinned to an address is checked at that address with `--ip` |
 | ssh-audit | JSON (`-j`) |
-| pq-check.sh | CSV from `collectors/02-network/pq-check.sh` (needs OpenSSL 3.5+). It offers each post-quantum group that OpenSSL lists, one per handshake: X25519MLKEM768 first, then the other hybrids, then pure ML-KEM strongest first (ML-KEM-512 last); `pq_group` names the first one accepted. If OpenSSL's group list can't be read it warns and offers only X25519MLKEM768. `pq_hybrid_accepted` is `unknown`, not `no`, when no group was accepted and the server gave no clear answer (timed out, connection refused or reset, or, when no group got a "no shared group" alert, any other TLS alert); the report lists those endpoints to check again, unless testssl or the TLS versions already settle it. TLS 1.2 RSA key exchange is recorded as `default_group` `RSA-N`, with the server's key size. `default_detail` is set when a Diffie-Hellman key too small for OpenSSL 3 had its size read at security level 0. `PQ_CHECK_TIMEOUT` sets the seconds per handshake (default 15) |
+| pq-check.sh | CSV from `collectors/02-network/pq-check.sh` (needs OpenSSL 3.5+). It offers each post-quantum group that OpenSSL lists, one per handshake: X25519MLKEM768 first, then the other hybrids, then pure ML-KEM strongest first (ML-KEM-512 last); `pq_group` names the first one accepted. If OpenSSL's group list can't be read it warns and offers only X25519MLKEM768. `pq_hybrid_accepted` is `unknown`, not `no`, when no group was accepted and the server gave no clear answer (timed out, connection refused or reset, or, when no group got a "no shared group" alert, any other TLS alert); the report lists those endpoints to check again, unless testssl or the TLS versions already settle it. TLS 1.2 RSA key exchange is recorded as `default_group` `RSA-N`, with the server's key size. `default_detail` is set when a Diffie-Hellman key too small for OpenSSL 3 had its size read at security level 0. When X25519MLKEM768 gets no answer (or a TLS alert other than "no shared group") and the default handshake agrees on nothing, one more handshake offers only classical groups; if that works, `breaks_on_pq` is `yes`, rated weak-now and listed near the top of the report, as browsers may fail to connect. If X25519MLKEM768 timed out, it is offered once more after the classical offer works, and a server that then answers it gets the normal `yes` or `no`. So a host that never answers costs up to two time limits, and one that drops only post-quantum offers up to three. `PQ_CHECK_TIMEOUT` sets the seconds per handshake (default 15). Targets are `name:port`, `192.0.2.1:port` or `[2001:db8::1]:port`, one per line; a name is sent as the site name (SNI) in every handshake, an address is not, as the protocol forbids it. A name may be pinned to an address with a second field, `www.example.com:443 192.0.2.1` or `www.example.com:443 2001:db8::1` (no brackets): it is then checked at that address, and the `target` column still says `www.example.com:443` |
+| hostname-addresses.csv | `name,address,scanned_ports` CSV from step 2, one row per address of each scanned website name; `scanned_ports` lists the ports the name was scanned on at the address it was pinned to, and is empty for its other addresses. Not cryptography: it lines up names and addresses in `assets.csv` and the report |
+| cdn.csv, cdn-origins.csv | CSV from step 2: `name,cdn,matched_by,addresses` for each name behind a CDN, and `site,origin,port,scanned,reason` for each `CDN_ORIGINS` line. Not cryptography: they mark CDN edges and line up sites with their origins in `assets.csv` (the `cdn` column) and the report |
 | ike-probe.py | JSON lines from `collectors/02-network/udp-check.sh`: IKEv2 groups, plus IKEv1 via ike-scan if installed |
 | dig | JSON from `collectors/03-identity/dns-crypto.sh`: DNSKEY, DKIM TXT and HTTPS records |
 | SAML metadata | XML from your identity provider, fetched by `collect-identity.sh` from `SAML_METADATA_URLS` |
@@ -95,7 +152,7 @@ Then run `./run-all.sh --build-only`.
 | credentials-crypto.sh | JSON lines from `collectors/04-hosts/credentials-crypto.sh` (public key details only, no comments) |
 | GitHub | JSON from `collectors/03-identity/github-keys.sh` (needs the `gh` CLI) |
 | Syft | JSON (`-o json`) |
-| AWS CLI | JSON from `collectors/06-cloud/aws-collect.sh` |
+| AWS CLI | JSON from `collectors/06-cloud/aws-collect.sh`. CloudFront files from before origins were collected still parse |
 | OpenID Connect | JWKS from `collectors/03-identity/collect-identity.sh` |
 | Vendors | `vendor-answers.csv` |
 
@@ -159,6 +216,7 @@ This map is here so the gaps are visible instead of silent. "Partly" means some 
 | Linux servers and containers | Yes | Step 4. |
 | Crypto built into programs | Partly | Go, Rust and compiled-in OpenSSL. Not crypto bundled inside Python packages or other language libraries. |
 | AWS | Yes | Step 6. |
+| Sites behind a CDN | Partly | Step 2 recognizes CDN names and checks the CDN's edge; the origin only when you list it in `CDN_ORIGINS` and it is inside `SCAN_RANGES`. The CDN-to-origin setting is read only from CloudFront (step 6). |
 | Azure, Google Cloud, Cloudflare | Not yet | Contributions welcome. |
 | SaaS and appliances | Partly | Step 7: vendor answers, not measurement. |
 | Windows servers and laptops | Not yet | The host and credential collectors are bash. No Windows certificate store, Schannel, IIS or RDP settings. |
@@ -193,8 +251,25 @@ replacement keys, the hardware-key and password-manager catches, and removing ol
 - **Installed isn't the same as loaded.** A crypto library that no running program had loaded when a
   server was checked is rated `ok`, with the reason saying so (unless it's out of support). A program
   that only starts later, like a nightly job, won't be counted, so rerun the check now and then.
-- **The same machine can show up twice.** The tool can't tell that a hostname from one check and an
-  IP address from another are the same server.
+- **A CDN edge is not your server.** A scan of a name behind a CDN checks only the connection from
+  visitors to the CDN. The edge's answer is shown, but not counted in the headline as post-quantum
+  ready, and the connection from the CDN to your server is checked only through the origins in
+  `CDN_ORIGINS` (inside `SCAN_RANGES`). The CDN-to-origin TLS setting is known only for CloudFront.
+  CDNs are recognized from `pqcinv/data/cdn.json`: a CDN not in it, or one whose addresses changed
+  since the ranges were copied, isn't recognized; Akamai and Azure only by CNAME, so a name pointed
+  at them by address (an A record) isn't.
+- **The same machine can show up twice.** A website name step 2 scanned is shown next to the
+  addresses it resolved to (`also_known_as` in `assets.csv`, and a table in the report, which
+  also says which address it was scanned at), on its TLS rows on the ports it was scanned on and
+  the same ports of those addresses, but both rows stay, as a name and its address can reach different servers behind a load balancer. Other
+  names, such as one from a cloud account or one listed in `EXTRA_TLS_TARGETS`, aren't matched to
+  addresses.
+- **One spelling per address.** Each tool writes an IPv6 address its own way (`[2001:db8::5]`,
+  `2001:DB8:0:0::5`, fully expanded), so the build writes every address in its short form
+  (`2001:db8::5`, and an IPv4-mapped address such as `::ffff:10.0.0.5` as `10.0.0.5`) and every
+  name in lowercase. That way one server seen by nmap, testssl.sh,
+  pq-check.sh and ssh-audit is one row per port. Where an address and a port are written together, an
+  IPv6 address is in brackets (`[2001:db8::5]:443`) so the port can't be read as part of it.
 - **CNSA notes are off by default.** CNSA 1.0 and 2.0 only bind US national security systems. Set
   `NATIONAL_SECURITY_SYSTEMS=yes` (or `build --nss`) to add notes like "below the CNSA minimum of
   3072 bits".

@@ -2,8 +2,10 @@
 # Step 3: public certificates and SSO signing keys.
 #
 #   - Certificate Transparency (crt.sh) lists every public certificate for your domains.
-#     The hostnames go into ct-hostnames.txt. Add the ones you didn't know about to
-#     EXTRA_TLS_TARGETS and re-run Step 2.
+#     The hostnames go into ct-hostnames-<domain>.txt. The next run of Step 2 scans the ones that
+#     resolve only to addresses inside SCAN_RANGES (while the domain is still in DOMAINS), at an
+#     address where nmap found TLS services, and lists the rest in 02-network/hostnames-review.csv.
+#     To scan a name outside SCAN_RANGES that you have permission for, add it to EXTRA_TLS_TARGETS.
 #   - Each OpenID Connect issuer publishes its signing keys. Their algorithms go into the inventory.
 #   - Each SAML identity provider publishes metadata with its signing certificates.
 set -euo pipefail

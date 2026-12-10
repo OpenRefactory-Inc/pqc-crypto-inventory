@@ -30,11 +30,13 @@ def parse(path):
     root = ET.parse(path).getroot()
     for host in root.iter("host"):
         addr_el = host.find("address")
-        addr = addr_el.get("addr") if addr_el is not None else "unknown"
+        addr = n.host(addr_el.get("addr")) if addr_el is not None else "unknown"
+        # Findings are filed under the address nmap connected to. Its PTR name goes into attrs only:
+        # filed under that name, they would merge with what was found by connecting to the name,
+        # which may be another server.
         hn = host.find("hostnames/hostname")
+        ptr = n.host(hn.get("name")) if hn is not None and hn.get("name") not in (None, "", "localhost") else ""
         asset = addr
-        if hn is not None and hn.get("name") and hn.get("name") != "localhost":
-            asset = hn.get("name")
         for port in host.iter("port"):
             portid = int(port.get("portid"))
             state = port.find("state")
@@ -43,11 +45,17 @@ def parse(path):
             for script in port.findall("script"):
                 sid = script.get("id")
                 if sid == "ssh2-enum-algos":
-                    out += _ssh(script, asset, portid, path)
+                    found = _ssh(script, asset, portid, path)
                 elif sid == "ssl-enum-ciphers":
-                    out += _tls(script, asset, portid, path)
+                    found = _tls(script, asset, portid, path)
                 elif sid == "ssl-cert":
-                    out += _cert(script, asset, portid, path)
+                    found = _cert(script, asset, portid, path)
+                else:
+                    continue
+                if ptr:
+                    for f in found:
+                        f.attrs["ptr_name"] = ptr
+                out += found
     return out
 
 
