@@ -8,7 +8,7 @@ Every parser turns its tool's output into findings with the same fields.
 | `asset` | `10.0.2.10`, `www.example.com`, `kms:us-east-1:2222-bbbb` | What the finding is about: a host, hostname, cloud resource, image or product. |
 | `port` | `443` | Network port, if there is one. |
 | `service` | `tls`, `ssh`, `https-lb`, `kms`, `container` | The kind of service. |
-| `category` | `key_exchange` | One of `key_exchange`, `signature`, `certificate`, `protocol`, `key`, `library`, `policy`, `vendor`. |
+| `category` | `key_exchange` | One of `key_exchange`, `signature`, `certificate`, `protocol`, `key`, `library`, `policy`, `vendor`, `check`. `check` is a check that got no clear answer, such as pq-check.sh `unknown`: rated `review`, with `attrs` `{"pq_probe": "unknown", "pq_detail": "timed out"}`. |
 | `algorithm` | `X25519`, `ECDSA P-256`, `TLS 1.0`, `OpenSSL 3.0.13` | The normalized name. Each algorithm has exactly one spelling. |
 | `observed` | `in_use` | How sure we are it is used: `supported` < `configured` < `present` < `in_use` < `reported`. |
 | `risk` | `ec256` | `weak-now`, `ec256`, `ec256-sig`, `quantum-vulnerable`, `review`, `pq-ready` or `ok`. |

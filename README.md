@@ -86,7 +86,7 @@ Then run `./run-all.sh --build-only`.
 | nmap | XML (`-oX`) with `ssl-cert`, `ssl-enum-ciphers`, `ssh2-enum-algos` |
 | testssl.sh | JSON (`--jsonfile`) from `--protocols --fs --server-defaults` |
 | ssh-audit | JSON (`-j`) |
-| pq-check.sh | CSV from `collectors/02-network/pq-check.sh` (needs OpenSSL 3.5+) |
+| pq-check.sh | CSV from `collectors/02-network/pq-check.sh` (needs OpenSSL 3.5+). `pq_hybrid_accepted` is `unknown`, not `no`, when the server gave no clear answer (timed out, connection refused or reset, or a TLS alert other than one meaning no shared group); the report lists those endpoints to check again, unless testssl or the TLS versions already settle it. `PQ_CHECK_TIMEOUT` sets the seconds per handshake (default 15) |
 | ike-probe.py | JSON lines from `collectors/02-network/udp-check.sh`: IKEv2 groups, plus IKEv1 via ike-scan if installed |
 | dig | JSON from `collectors/03-identity/dns-crypto.sh`: DNSKEY, DKIM TXT and HTTPS records |
 | SAML metadata | XML from your identity provider, fetched by `collect-identity.sh` from `SAML_METADATA_URLS` |

@@ -59,6 +59,7 @@ def markdown(findings, assets, used, max_rows=200):
     counts = Counter(f.risk for f in findings)
     endpoints = [a for a in assets if a["pq_key_exchange"] in ("yes", "no")]
     no_pq = [a for a in endpoints if a["pq_key_exchange"] == "no"]
+    unknown = [a for a in assets if a["pq_key_exchange"] == "unknown"]
     L = []
     L.append("# Cryptographic inventory report")
     L.append("")
@@ -75,6 +76,11 @@ def markdown(findings, assets, used, max_rows=200):
     if endpoints:
         L.append(f"**{len(no_pq)} of {len(endpoints)} endpoints** do not support post-quantum key exchange.")
         L.append("")
+    if unknown:
+        one = len(unknown) == 1
+        L.append(f"**{len(unknown)} endpoint{'' if one else 's'}** could not be checked for post-quantum key "
+                 f"exchange, so {'it is' if one else 'they are'} not counted above. See the list below.")
+        L.append("")
     if no_pq:
         L.append("## Endpoints without post-quantum key exchange")
         L.append("")
@@ -85,6 +91,19 @@ def markdown(findings, assets, used, max_rows=200):
                      f"{a['worst_risk']} | {_cell(a['notes'], 120)} |")
         if len(no_pq) > max_rows:
             L.append(f"\n{len(no_pq) - max_rows} more in assets.csv.")
+        L.append("")
+    if unknown:
+        L.append("## Endpoints that could not be checked")
+        L.append("")
+        L.append("The post-quantum check got no clear answer from these. A person should check them again.")
+        L.append("")
+        L.append("| Asset | Port | Service | Why |")
+        L.append("| --- | --- | --- | --- |")
+        for a in unknown[:max_rows]:
+            L.append(f"| {_cell(a['asset'])} | {a['port']} | {a['service']} | "
+                     f"{_cell(a.get('pq_unknown_reasons') or 'no answer')} |")
+        if len(unknown) > max_rows:
+            L.append(f"\n{len(unknown) - max_rows} more in assets.csv.")
         L.append("")
     L.append("## What to fix first")
     L.append("")
