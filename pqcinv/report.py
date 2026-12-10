@@ -186,8 +186,10 @@ def _sites_behind_cdn(assets, cdns, max_rows):
             rows.append((site, which, edge_pq, endpoint(o["origin"], o["port"] or None), o["to_origin"], pq))
     L = ["## Sites behind a CDN", "",
          "A visitor connects to the CDN's edge, and the CDN connects to your server, the origin. Step 2 checks the "
-         "edge when it scans the site's name; the origin is checked only when it is listed in CDN_ORIGINS and is "
-         "inside SCAN_RANGES. CDN to origin is the setting the CDN uses for that connection, where AWS told us.", "",
+         "edge only for a name in EXTRA_TLS_TARGETS, since a CDN's addresses are outside SCAN_RANGES; the origin "
+         "is checked only when it is listed in CDN_ORIGINS and is inside SCAN_RANGES. Origin post-quantum is what "
+         "the origin accepts from this tool, not what the CDN and the origin agree on. CDN to origin is the setting "
+         "the CDN uses for that connection, where AWS told us.", "",
          "| Site | CDN | Edge post-quantum | Origin | CDN to origin | Origin post-quantum |",
          "| --- | --- | --- | --- | --- | --- |"]
     for r in rows[:max_rows]:

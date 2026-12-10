@@ -6,9 +6,11 @@ The other steps are short. Step 1 is filling in `config.env` with your network r
 
 One rule covers every check below: scan only systems you own or have written permission to test, and tell your security and network teams first. Nothing scans until `SCAN_I_HAVE_PERMISSION=yes` is set.
 
+The tool takes your side's view, not an attacker's. Each check uses the access you give it in `config.env`, such as your network ranges, SSH to your servers and your cloud accounts, so it can reach what an outsider can't, like the server behind a CDN. A check without the access it needs is skipped with a warning. The results map your systems, so share them with care.
+
 ## Step 2: Scan the network
 
-Step 2 finds every service that sets up an encrypted connection and asks it what it supports. It works from the outside, so the language a service is written in doesn't matter. Every TLS and SSH connection starts with a handshake that names its algorithms in the clear.
+Step 2 finds every service that sets up an encrypted connection and asks it what it supports. It talks to each service over the network, so the language a service is written in doesn't matter. Every TLS and SSH connection starts with a handshake that names its algorithms in the clear.
 
 **Finding TLS and SSH services**
 
@@ -44,8 +46,9 @@ Step 2 finds every service that sets up an encrypted connection and asks it what
 
 **Sites behind a CDN**
 
-- **How:** names are matched against a list of CDNs, such as CloudFront, Cloudflare, Fastly and Akamai. To check the server behind a CDN site, its origin, list it in `CDN_ORIGINS`.
-- **What you'll find:** which sites a CDN answers for. A CDN covers only the visitor's half of the connection, so the report counts these sites separately and shows both halves side by side.
+- **How:** names are matched against a list of CDNs, such as CloudFront, Cloudflare, Fastly and Akamai. A name behind a CDN points at the CDN's addresses, so it isn't scanned unless you list it in `EXTRA_TLS_TARGETS`. To check the server behind it, its origin, list the origin in `CDN_ORIGINS`.
+- **What you'll find:** which sites a CDN answers for. A CDN covers only the visitor's half of the connection, so the report counts these sites separately and shows the edge and the origin side by side, each as checked or not.
+- **Gap:** the origin's answer is what it accepts from this tool, not what the CDN and the origin agree on. Step 5 sees that handshake if Zeek watches traffic to the origin. Origins often accept connections only from the CDN, so run step 2 from somewhere that can reach them.
 
 **IPsec VPN gateways**
 
