@@ -10,7 +10,7 @@ from . import __version__
 from .cbom import write_cbom
 from .classify import adjust_for_endpoints, classify
 from .merge import mark_cdn_edges, merge, rollup, sort_findings, split_cdn, split_names
-from . import roots
+from . import exposure, roots
 from .model import write_jsonl
 from .parsers import parse_dir
 from .report import ASSET_COLUMNS, INVENTORY_COLUMNS, inventory_rows, markdown, write_csv
@@ -36,6 +36,7 @@ def cmd_build(args):
     if store:
         raw = roots.complete(raw, store)
     findings = sort_findings(mark_cdn_edges(adjust_for_endpoints(merge(classify(raw, nss=args.nss))), cdns))
+    findings = exposure.mark(findings, names)     # who can see each: public, internal or unknown
     assets = rollup(findings, names, cdns)
 
     write_jsonl(findings, os.path.join(args.out, "findings.jsonl"))
