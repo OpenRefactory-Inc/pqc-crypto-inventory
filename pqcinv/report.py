@@ -19,8 +19,8 @@ SECTIONS = [
     ("1. Weak today", "Broken or deprecated regardless of quantum computers. Fix these first.",
      lambda f: f.risk == "weak-now"),
     ("2. Certificates on 256-bit curves",
-     "Google stops trusting P-256 root and intermediate CA certificates after March 17, 2027. The "
-     "intermediate certificates each site sends are rated too. After the table: the chain behind each site, "
+     "Chrome stops trusting P-256 root and intermediate CA certificates from March 15, 2027. The "
+     "intermediate certificates each site sends, and the root behind them, are rated too. After the table: the chain behind each site, "
      "and the sites whose own certificate is fine but whose intermediate is not.",
      lambda f: f.risk == "ec256-sig" and f.category == "certificate"),
     ("3. Key exchange on 256-bit curves",
@@ -68,7 +68,8 @@ def _what(f):
 
 def _chain_cert(f):
     a = f.attrs or {}
-    return f"{a.get('subject') or '?'} ({f.algorithm}, expires {str(a.get('not_after') or '?')[:10]})"
+    return (f"{a.get('subject') or '?'} ({f.algorithm}, expires {str(a.get('not_after') or '?')[:10]})"
+            + (", from the trust store" if a.get("trust_store") else ""))
 
 
 def _not_recorded(rows, eps, max_rows):
@@ -118,7 +119,8 @@ def _chains(findings, rows, max_rows):
             eps[_ep(f)]["own"].append(f)
     keys = sorted(eps, key=lambda k: (k[0], k[1] or 0, k[2]))
     L = ["#### The chain behind each site", "",
-         "The certificates each site sends after its own, in order: subject, key and expiry.", "",
+         "The certificates each site sends after its own, in order: subject, key and expiry. A root the site "
+         "doesn't send is added from the trust store.", "",
          "| Site | Port | Own certificate | Intermediate certificates |", "| --- | --- | --- | --- |"]
     for k in keys[:max_rows]:
         e = eps[k]
@@ -130,6 +132,10 @@ def _chains(findings, rows, max_rows):
             sent = f"only its own certificate sent (issuer: {issuer})"
         if e["incomplete"]:
             sent = (sent + "; " if sent else "") + "intermediate not sent: some clients will fail to connect"
+        missing = next(((f.attrs or {}).get("root_not_found") for f in e["chain"] + e["own"]
+                        if (f.attrs or {}).get("root_not_found")), "")
+        if missing:
+            sent = (sent + "; " if sent else "") + f"root not in the trust store (issuer: {missing})"
         own = ", ".join(dict.fromkeys(f.algorithm for f in e["own"])) or "not recorded"
         L.append(f"| {_cell(with_site(k[0], k[2]), 60)} | {k[1] or ''} | {_cell(own, 40)} | {_cell(sent, 200)} |")
     if len(keys) > max_rows:

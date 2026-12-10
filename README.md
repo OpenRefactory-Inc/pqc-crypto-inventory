@@ -176,8 +176,9 @@ algorithm and issuer (the API gives no key size). Origin Rules that send another
 and load balancer pools, are not read yet.
 
 Step 2 also records the certificate chain behind each site, since browsers judge a site by every
-certificate in it: Chrome stops trusting P-256 root and intermediate CA certificates after March 17,
-2027, whatever the site's own certificate is. `collectors/02-network/cert-chain.sh` connects to each
+certificate in it: Chrome stops trusting P-256 root and intermediate CA certificates from March 15,
+2027 ([Google's announcement](https://blog.google/security/keeping-https-connections-safe-in-chrome/)),
+whatever the site's own certificate is. `collectors/02-network/cert-chain.sh` connects to each
 line of `tls-targets.txt` as pq-check.sh does (a pinned name at its address, with the name as the site
 name; an address with no site name; within `PQ_CHECK_TIMEOUT` seconds; OpenSSL 3.5 or newer, from
 `OPENSSL` or the PATH) and writes every certificate the server sends, in order, to
@@ -196,6 +197,16 @@ chain table says "only its own certificate sent" and names its issuer. A site in
 chain was not recorded at all is named, so you can check its intermediates by hand. cert-chain.sh
 asks again offering only classical groups when a server drops or resets the post-quantum offer
 OpenSSL 3.5 makes by default, and skips a certificate the build can't read with a warning.
+
+Servers almost never send their root, so the build completes each chain from a trust store: the
+system's CA bundle by default (`/etc/ssl/certs/ca-certificates.crt`, `/etc/pki/tls/certs/ca-bundle.crt`
+or `/etc/ssl/cert.pem`), or the PEM bundle `pqc-inventory build --trust-store FILE` names (`none`
+leaves chains as sent). The root whose name is the issuer of the top certificate a server sent is
+recorded as a certificate of the endpoint (`role` `root`, `trust_store` the bundle), rated by its key
+like the intermediates, so a P-256 root is in section 2, and the chain table shows it "from the trust
+store". A chain whose root the trust store doesn't hold (a private CA, Cloudflare's Origin CA, or a
+missing intermediate) says "root not in the trust store" and names the issuer. Roots are matched by
+name; no signature is verified.
 
 You can run any collector on its own. You can also skip the collectors and drop tool output
 you already have into `results/`: files are recognized by their content, not their name.

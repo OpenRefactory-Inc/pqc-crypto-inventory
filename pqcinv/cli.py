@@ -10,6 +10,7 @@ from . import __version__
 from .cbom import write_cbom
 from .classify import adjust_for_endpoints, classify
 from .merge import mark_cdn_edges, merge, rollup, sort_findings, split_cdn, split_names
+from . import roots
 from .model import write_jsonl
 from .parsers import parse_dir
 from .report import ASSET_COLUMNS, INVENTORY_COLUMNS, inventory_rows, markdown, write_csv
@@ -29,6 +30,11 @@ def cmd_build(args):
     if not raw:
         print("No findings. Did the collectors write anything into the results folder?", file=sys.stderr)
         return 1
+    # The root behind each chain a server sent, from a trust store (servers rarely send their root).
+    store = roots.default_store() if args.trust_store is None else (None if args.trust_store == "none"
+                                                                    else args.trust_store)
+    if store:
+        raw = roots.complete(raw, store)
     findings = sort_findings(mark_cdn_edges(adjust_for_endpoints(merge(classify(raw, nss=args.nss))), cdns))
     assets = rollup(findings, names, cdns)
 
@@ -215,6 +221,8 @@ def main(argv=None):
     b.add_argument("--nss", action="store_true",
                    help="add the CNSA notes that apply to US national security systems")
     b.add_argument("--cbom", action="store_true", help=argparse.SUPPRESS)  # cbom.json is always written now
+    b.add_argument("--trust-store", help="PEM bundle of root CAs to complete each server's chain with its root "
+                                         "(default: the system's CA bundle; 'none' to leave chains as sent)")
     b.add_argument("-v", "--verbose", action="store_true", help="list every file and its finding count")
     b.set_defaults(func=cmd_build)
     t = sub.add_parser("targets", help="write TLS and SSH target lists from nmap XML")
