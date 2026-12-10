@@ -21,6 +21,13 @@ import re
 RISK_ORDER = ["weak-now", "ec256", "ec256-sig", "quantum-vulnerable", "review", "pq-ready", "ok"]
 
 _PQ = re.compile(r"MLKEM|ML-KEM|ML-DSA|SLH-DSA|sntrup761|mlkem|\bLMS\b|\bXMSS\b", re.I)
+
+
+def is_post_quantum(name: str) -> bool:
+    """Whether NAME is a post-quantum or hybrid post-quantum algorithm by its name alone."""
+    return bool(_PQ.search(name or ""))
+
+
 _EC256 = re.compile(r"^(ECDSA )?(P-256|X25519|Ed25519|secp256k1|brainpoolP256r1)$")
 _QV_EC = re.compile(r"^(ECDSA )?(P-384|P-521|X448|Ed448|brainpoolP384r1|brainpoolP512r1)$")
 
