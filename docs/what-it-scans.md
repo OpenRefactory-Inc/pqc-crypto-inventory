@@ -42,7 +42,7 @@ Step 2 finds every service that sets up an encrypted connection and asks it what
 **Certificate chains**
 
 - **How:** OpenSSL collects the certificates each server sends. testssl.sh's copy is read too.
-- **What you'll find:** the intermediate certificates behind each site. Chrome stops trusting P-256 intermediates after March 2027, so a site with a fine certificate can still be at risk. The report lists these.
+- **What you'll find:** the intermediate certificates behind each site, and the root behind them, taken from your system's trusted roots since servers rarely send it. Chrome stops trusting P-256 roots and intermediates from March 15, 2027, so a site with a fine certificate can still be at risk. The report lists these, and says when a chain ends at a root your system doesn't trust, such as a private CA.
 
 **Sites behind a CDN**
 

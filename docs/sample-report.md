@@ -108,7 +108,7 @@ Broken or deprecated regardless of quantum computers. Fix these first.
 
 ### 2. Certificates on 256-bit curves (6)
 
-Google stops trusting P-256 root and intermediate CA certificates after March 17, 2027. The intermediate certificates each site sends are rated too. After the table: the chain behind each site, and the sites whose own certificate is fine but whose intermediate is not.
+Chrome stops trusting P-256 root and intermediate CA certificates from March 15, 2027. The intermediate certificates each site sends, and the root behind them, are rated too. After the table: the chain behind each site, and the sites whose own certificate is fine but whose intermediate is not.
 
 | Asset | Port | What | Algorithm | Seen by | Why |
 | --- | --- | --- | --- | --- | --- |
@@ -121,11 +121,11 @@ Google stops trusting P-256 root and intermediate CA certificates after March 17
 
 #### The chain behind each site
 
-The certificates each site sends after its own, in order: subject, key and expiry.
+The certificates each site sends after its own, in order: subject, key and expiry. A root the site doesn't send is added from the trust store.
 
 | Site | Port | Own certificate | Intermediate certificates |
 | --- | --- | --- | --- |
-| pq.test | 47601 | RSA-2048 | CN=Test-Int-P256 (ECDSA P-256, expires 2026-12-11) |
+| pq.test | 47601 | RSA-2048 | CN=Test-Int-P256 (ECDSA P-256, expires 2026-12-11); root not in the trust store (issuer: CN=Test-Root) |
 | pq.test | 47602 | RSA-2048 | intermediate not sent: some clients will fail to connect |
 
 #### Sites whose own certificate is fine but whose intermediate is not
