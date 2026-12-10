@@ -27,6 +27,8 @@ set -euo pipefail
 # shellcheck source=collectors/common.sh
 . "$(dirname "$0")/../common.sh"
 load_config
+# pq-check.sh and cert-chain.sh run as their own processes and read these from the environment.
+export OPENSSL PQ_CHECK_TIMEOUT
 require_permission
 
 need nmap "Install it from https://nmap.org or your package manager."
