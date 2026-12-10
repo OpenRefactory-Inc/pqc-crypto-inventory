@@ -459,7 +459,8 @@ class Pipeline(unittest.TestCase):
         self.assertIn("1 CDN edge does not", self.md)
         no_pq = self.md.split("## Endpoints without post-quantum key exchange")[1].split("\n## ")[0]
         self.assertNotIn("shop.example.com", no_pq)
-        self.assertIn("www.example.com:443: X25519MLKEM768 (key_exchange), at the CloudFront edge", self.md)
+        self.assertIn("| www.example.com | 443 | key_exchange | X25519MLKEM768 | openssl | At the CloudFront edge. |",
+                      self.md)
 
     def test_sites_behind_a_cdn_are_lined_up_with_their_origins(self):
         sec = self.md.split("## Sites behind a CDN")[1].split("\n## ")[0]
