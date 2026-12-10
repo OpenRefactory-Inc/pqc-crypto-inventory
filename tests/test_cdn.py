@@ -152,7 +152,10 @@ class Origins(unittest.TestCase):
         return hostnames.check_origins(ORIGINS.splitlines(), nets, parse_found(FOUND), resolve=resolver(ORIGIN_ADDRS))
 
     def test_origins_inside_are_targets_names_pinned_to_an_address_with_tls_on_that_port(self):
-        self.assertEqual(self.check().targets, ["origin.example.com:8443 10.0.0.6", "10.0.0.5:443", "[2001:db8:1::5]:443"])
+        # Each sends the site's name, as the CDN does (#24).
+        self.assertEqual(self.check().targets, ["origin.example.com:8443 10.0.0.6 www.example.com",
+                                                "10.0.0.5:443 10.0.0.5 shop.example.com",
+                                                "[2001:db8:1::5]:443 2001:db8:1::5 v6.example.com"])
 
     def test_every_origin_line_is_listed_with_whether_it_is_scanned_and_why_not(self):
         self.assertEqual(self.check().rows, [
@@ -218,7 +221,9 @@ class Command(unittest.TestCase):
                                                      "shop.example.com,Cloudflare,address,104.16.1.1\n"
                                                      "saas.example.net,Fastly,address,151.101.1.57\n"
                                                      "pinned.example.net,Cloudflare,address,2606:4700::1\n")
-        self.assertEqual(read(self.path("targets")), "origin.example.com:8443 10.0.0.6\n10.0.0.5:443\n[2001:db8:1::5]:443\n")
+        self.assertEqual(read(self.path("targets")), "origin.example.com:8443 10.0.0.6 www.example.com\n"
+                                                     "10.0.0.5:443 10.0.0.5 shop.example.com\n"
+                                                     "[2001:db8:1::5]:443 2001:db8:1::5 v6.example.com\n")
         rows = list(csv.DictReader(open(self.path("cdn-origins.csv"))))
         self.assertEqual(list(rows[0]), ["site", "origin", "port", "scanned", "reason"])
         self.assertEqual([(r["site"], r["scanned"]) for r in rows][:2], [("www.example.com", "yes"), ("shop.example.com", "yes")])

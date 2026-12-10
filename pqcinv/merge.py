@@ -178,8 +178,9 @@ def rollup(findings, names=None, cdns=None):
             by_address.setdefault(host(a), []).append((name, n["ports"]))
     assets: "OrderedDict[tuple, dict]" = OrderedDict()
     for f in findings:
-        k = (f.asset, f.port, f.service)
-        a = assets.setdefault(k, {"asset": f.asset, "port": f.port or "", "service": f.service,
+        site = (f.attrs or {}).get("site_name", "")    # a CDN's origin reached with a site's name
+        k = (f.asset, f.port, f.service, site)
+        a = assets.setdefault(k, {"asset": f.asset, "port": f.port or "", "service": f.service, "site_name": site,
                                   "kex": [], "auth": [], "protocols": [], "other": [], "risks": set(),
                                   "sources": set(), "pq_kex": False, "default_classical": "",
                                   "fallbacks": [], "pq_unknown": [], "pq_unknown_why": [],
@@ -228,6 +229,9 @@ def rollup(findings, names=None, cdns=None):
             notes.extend(dict.fromkeys(a["pq_unknown"]))
         elif pq == "no" and a["service"] in ("tls", "ssh") and not a["breaks"]:
             notes.append("No post-quantum key exchange offered or seen.")
+        if a["site_name"]:
+            notes.insert(0, f"Checked sending {a['site_name']} as the site name, as a CDN reaches this origin for "
+                            "that site.")
         if a["fallbacks"]:
             notes.append("Offers post-quantum key exchange, which up-to-date software uses. Classical "
                          f"fallbacks for older software: {', '.join(dict.fromkeys(a['fallbacks']))}.")
@@ -268,6 +272,8 @@ def rollup(findings, names=None, cdns=None):
             "notes": " ".join(notes),
             # host:port ready to use, an IPv6 address in brackets ([2001:db8::5]:443); blank without a port.
             "endpoint": endpoint(a["asset"], a["port"]) if a["port"] not in (None, "") else "",
+            # The site name sent to reach this endpoint, for a CDN's origin checked as the CDN reaches it.
+            "site_name": a["site_name"],
             # The CDN that answered, for a name behind a CDN: these results are its edge, not the server.
             "cdn": edge,
             # Why the post-quantum check got no answer, for the report. Not an assets.csv column.
@@ -282,5 +288,5 @@ def rollup(findings, names=None, cdns=None):
             "scanned_at": scanned_at,
         })
     rows.sort(key=lambda r: (RISK_ORDER.index(r["worst_risk"]) if r["worst_risk"] in RISK_ORDER else 99,
-                             r["asset"], str(r["port"])))
+                             r["asset"], str(r["port"]), r["site_name"]))
     return rows

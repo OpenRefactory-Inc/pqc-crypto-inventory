@@ -6,13 +6,13 @@ import datetime as dt
 from collections import Counter
 
 from .classify import RISK_ORDER
-from .normalize import endpoint, host
+from .normalize import endpoint, host, with_site
 
 INVENTORY_COLUMNS = ["risk", "asset", "port", "service", "category", "algorithm", "observed", "reason",
                      "sources", "detail", "source_file"]
 ASSET_COLUMNS = ["worst_risk", "asset", "port", "service", "pq_key_exchange", "key_exchange",
                  "signatures_keys_certs", "protocols", "other", "sources", "also_known_as", "notes",
-                 "cdn", "endpoint"]
+                 "cdn", "site_name", "endpoint"]
 
 # What to fix first. Each section is (title, explanation, test).
 SECTIONS = [
@@ -77,11 +77,11 @@ def _not_recorded(rows, eps, max_rows):
     sites = []
     for f in rows:
         a = f.attrs or {}
-        if f.port is None or a.get("role") in _CHAIN_ROLES or (f.asset, f.port) in eps:
+        if f.port is None or a.get("role") in _CHAIN_ROLES or _ep(f) in eps:
             continue
         if a.get("subject") and a.get("subject") == a.get("issuer"):
             continue                          # self-signed: there is no chain behind it
-        site = endpoint(f.asset, f.port)
+        site = with_site(endpoint(f.asset, f.port), a.get("site_name"))
         if site not in sites:
             sites.append(site)
     if not sites:
@@ -89,6 +89,11 @@ def _not_recorded(rows, eps, max_rows):
     more = f" and {len(sites) - max_rows} more" if len(sites) > max_rows else ""
     return [f"Intermediate certificates not recorded for {', '.join(sites[:max_rows])}{more}: check them by hand "
             "(openssl s_client -showcerts -connect host:port).", ""]
+
+
+def _ep(f):
+    """The endpoint F is on: asset, port, and the site name sent to reach it, if not its own."""
+    return f.asset, f.port, (f.attrs or {}).get("site_name", "")
 
 
 def _chains(findings, rows, max_rows):
@@ -100,18 +105,18 @@ def _chains(findings, rows, max_rows):
         a = f.attrs or {}
         new = {"own": [], "chain": [], "incomplete": False}
         if f.category == "certificate" and a.get("role") in _CHAIN_ROLES:
-            eps.setdefault((f.asset, f.port), new)["chain"].append(f)
+            eps.setdefault(_ep(f), new)["chain"].append(f)
         elif f.category == "compatibility" and a.get("chain_incomplete"):
-            eps.setdefault((f.asset, f.port), new)["incomplete"] = True
+            eps.setdefault(_ep(f), new)["incomplete"] = True
         elif f.category == "certificate" and a.get("certs_sent"):
-            eps.setdefault((f.asset, f.port), new)      # cert-chain.sh recorded what this site sends
+            eps.setdefault(_ep(f), new)      # cert-chain.sh recorded what this site sends
     if not eps:
         return _not_recorded(rows, eps, max_rows)
     for f in findings:
-        if f.category == "certificate" and (f.asset, f.port) in eps and \
+        if f.category == "certificate" and _ep(f) in eps and \
                 (f.attrs or {}).get("role") not in _CHAIN_ROLES:
-            eps[(f.asset, f.port)]["own"].append(f)
-    keys = sorted(eps, key=lambda k: (k[0], k[1] or 0))
+            eps[_ep(f)]["own"].append(f)
+    keys = sorted(eps, key=lambda k: (k[0], k[1] or 0, k[2]))
     L = ["#### The chain behind each site", "",
          "The certificates each site sends after its own, in order: subject, key and expiry.", "",
          "| Site | Port | Own certificate | Intermediate certificates |", "| --- | --- | --- | --- |"]
@@ -126,7 +131,7 @@ def _chains(findings, rows, max_rows):
         if e["incomplete"]:
             sent = (sent + "; " if sent else "") + "intermediate not sent: some clients will fail to connect"
         own = ", ".join(dict.fromkeys(f.algorithm for f in e["own"])) or "not recorded"
-        L.append(f"| {_cell(k[0], 60)} | {k[1] or ''} | {_cell(own, 40)} | {_cell(sent, 200)} |")
+        L.append(f"| {_cell(with_site(k[0], k[2]), 60)} | {k[1] or ''} | {_cell(own, 40)} | {_cell(sent, 200)} |")
     if len(keys) > max_rows:
         L.append(f"\n{len(keys) - max_rows} more in inventory.csv.")
     L.append("")
@@ -141,9 +146,10 @@ def _chains(findings, rows, max_rows):
         return L + _not_recorded(rows, eps, max_rows)
     L += ["| Site | Port | Own certificate | Intermediate | Key | Expires | Risk |",
           "| --- | --- | --- | --- | --- | --- | --- |"]
-    for (asset, port), f in fine[:max_rows]:
-        own = ", ".join(dict.fromkeys(o.algorithm for o in eps[(asset, port)]["own"]))
-        L.append(f"| {_cell(asset, 60)} | {port or ''} | {_cell(own, 40)} | {_cell((f.attrs or {}).get('subject'))} | "
+    for (asset, port, site), f in fine[:max_rows]:
+        own = ", ".join(dict.fromkeys(o.algorithm for o in eps[(asset, port, site)]["own"]))
+        L.append(f"| {_cell(with_site(asset, site), 60)} | {port or ''} | "
+                 f"{_cell(own, 40)} | {_cell((f.attrs or {}).get('subject'))} | "
                  f"{f.algorithm} | {str((f.attrs or {}).get('not_after') or '')[:10]} | {f.risk} |")
     if len(fine) > max_rows:
         L.append(f"\n{len(fine) - max_rows} more in inventory.csv.")
@@ -159,10 +165,11 @@ def _sites_behind_cdn(assets, cdns, max_rows):
     sites = sorted(set(edges) | set(origins))
     if not sites:
         return []
-    by_ep = {(host(a["asset"]), str(a["port"]), a["service"]): a for a in assets}
+    by_ep = {(host(a["asset"]), str(a["port"]), a["service"], a.get("site_name", "")): a for a in assets}
     rows = []
     for site in sites:
-        tls = [a for a in assets if host(a["asset"]) == site and a["service"] == "tls" and a["port"] != ""]
+        tls = [a for a in assets if host(a["asset"]) == site and a["service"] == "tls" and a["port"] != ""
+               and not a.get("site_name")]
         if site in aliases:
             edge_pq = "not the edge: resolved to your server"
         elif not tls:
@@ -176,7 +183,9 @@ def _sites_behind_cdn(assets, cdns, max_rows):
             if o is None:
                 rows.append((site, which, edge_pq, "unknown", "", "origin unknown: add it to CDN_ORIGINS"))
                 continue
-            same = by_ep.get((o["origin"], str(o["port"]), "tls"))
+            # Checked with the site's name, as the CDN reaches it; older results were checked without it.
+            ep = (o["origin"], str(o["port"]), "tls")
+            same = by_ep.get(ep + (site,)) or by_ep.get(ep + ("",))
             if same:
                 pq = same["pq_key_exchange"] or "not checked"
             elif o["scanned"] == "yes":
@@ -259,7 +268,8 @@ def markdown(findings, assets, used, max_rows=200, cdns=None):
         L.append("| Asset | Port | Service | Key exchange without post-quantum offers |")
         L.append("| --- | --- | --- | --- |")
         for a in breaks[:max_rows]:
-            L.append(f"| {_cell(a['asset'])} | {a['port']} | {a['service']} | {_cell(a['classical_only'])} |")
+            L.append(f"| {_cell(with_site(a['asset'], a.get('site_name')))} | {a['port']} | {a['service']} | "
+                     f"{_cell(a['classical_only'])} |")
         if len(breaks) > max_rows:
             L.append(f"\n{len(breaks) - max_rows} more in assets.csv.")
         L.append("")
@@ -269,7 +279,8 @@ def markdown(findings, assets, used, max_rows=200, cdns=None):
         L.append("| Asset | Port | Service | Key exchange | Worst risk | Notes |")
         L.append("| --- | --- | --- | --- | --- | --- |")
         for a in no_pq[:max_rows]:
-            L.append(f"| {_cell(a['asset'])} | {a['port']} | {a['service']} | {_cell(a['key_exchange'])} | "
+            L.append(f"| {_cell(with_site(a['asset'], a.get('site_name')))} | {a['port']} | {a['service']} | "
+                     f"{_cell(a['key_exchange'])} | "
                      f"{a['worst_risk']} | {_cell(a['notes'], 120)} |")
         if len(no_pq) > max_rows:
             L.append(f"\n{len(no_pq) - max_rows} more in assets.csv.")
@@ -282,14 +293,14 @@ def markdown(findings, assets, used, max_rows=200, cdns=None):
         L.append("| Asset | Port | Service | Why |")
         L.append("| --- | --- | --- | --- |")
         for a in unknown[:max_rows]:
-            L.append(f"| {_cell(a['asset'])} | {a['port']} | {a['service']} | "
+            L.append(f"| {_cell(with_site(a['asset'], a.get('site_name')))} | {a['port']} | {a['service']} | "
                      f"{_cell(a.get('pq_unknown_reasons') or 'no answer')} |")
         if len(unknown) > max_rows:
             L.append(f"\n{len(unknown) - max_rows} more in assets.csv.")
         L.append("")
     by_name = [a for a in assets if a.get("resolved_to")]
     if by_name:
-        by_ep = {(host(a["asset"]), str(a["port"]), a["service"]): a for a in assets}
+        by_ep = {(host(a["asset"]), str(a["port"]), a["service"]): a for a in assets if not a.get("site_name")}
         L.append("## Names and the addresses they resolved to")
         L.append("")
         L.append("Step 2 scanned these website names, which resolved only to addresses inside SCAN_RANGES. "
@@ -328,7 +339,8 @@ def markdown(findings, assets, used, max_rows=200, cdns=None):
         L.append("| Asset | Port | What | Algorithm | Seen by | Why |")
         L.append("| --- | --- | --- | --- | --- | --- |")
         for f in rows[:max_rows]:
-            L.append(f"| {_cell(f.asset, 60)} | {f.port or ''} | {_what(f)} | {_cell(f.algorithm, 50)} | "
+            asset = with_site(f.asset, (f.attrs or {}).get("site_name"))
+            L.append(f"| {_cell(asset, 60)} | {f.port or ''} | {_what(f)} | {_cell(f.algorithm, 50)} | "
                      f"{', '.join(f.sources or [f.source])} | {_cell(f.reason)} |")
         if len(rows) > max_rows:
             L.append(f"\n{len(rows) - max_rows} more in inventory.csv.")
@@ -339,7 +351,8 @@ def markdown(findings, assets, used, max_rows=200, cdns=None):
     L.append("")
     for f in pq[:max_rows]:
         edge = (f.attrs or {}).get("cdn")
-        L.append(f"- {endpoint(f.asset, f.port or None)}: {f.algorithm} ({f.category})"
+        L.append(f"- {with_site(endpoint(f.asset, f.port or None), (f.attrs or {}).get('site_name'))}: "
+                 f"{f.algorithm} ({f.category})"
                  + (f", at the {edge} edge" if edge else ""))
     if not pq:
         L.append("Nothing yet.")

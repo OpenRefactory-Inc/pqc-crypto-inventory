@@ -12,8 +12,10 @@ group agreed only when no post-quantum group was offered, or both.
 breaks_on_pq is yes when the server answered only a classical offer: it drops or resets post-quantum
 offers. That becomes a "compatibility" finding, not a key exchange, and default_group is the
 classical group it agreed on.
-Older files have no breaks_on_pq, pq_group or default_detail column, and the oldest no pq_detail
-and only yes or no.
+site_name is the site name sent instead of the target's own, for a CDN's origin checked as the CDN
+reaches it; it becomes attrs site_name on the row's findings, so each site's result is kept apart.
+Older files have no site_name, breaks_on_pq, pq_group or default_detail column, and the oldest no
+pq_detail and only yes or no.
 """
 from __future__ import annotations
 
@@ -34,6 +36,7 @@ def parse(path):
         for row in csv.DictReader(f):
             target = row.get("target", "")
             host, port = n.split_target(target)
+            first = len(out)
             if row.get("pq_hybrid_accepted") == "yes":
                 accepted = (row.get("pq_group") or "").strip() or "X25519MLKEM768"
                 out.append(Finding(host, "key_exchange", n.tls_group(accepted), "openssl", port, "tls",
@@ -68,4 +71,8 @@ def parse(path):
                     detail = f"default handshake negotiated {group}"
                 out.append(Finding(host, "key_exchange", n.tls_group(group.split(",")[0]), "openssl", port,
                                    "tls", detail=detail, source_file=path, attrs=attrs))
+            site = n.host(row.get("site_name"))
+            if site and site != host:
+                for f in out[first:]:
+                    f.attrs = dict(f.attrs or {}, site_name=site)
     return out

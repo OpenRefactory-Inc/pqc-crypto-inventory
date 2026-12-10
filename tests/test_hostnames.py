@@ -311,8 +311,8 @@ class ScanNetwork(unittest.TestCase):
         self.nmap_finds(443, 8443, others=["127.0.0.2"])
         r = self.run_scan('CDN_ORIGINS="%s"\n' % origins)
         self.assertEqual(read(os.path.join(self.tmp, "checked.txt")),
-                         "127.0.0.1:443\n127.0.0.1:8443\n127.0.0.2:443\nlocalhost:443 127.0.0.1\n"
-                         "localhost:8443 127.0.0.1\nsaas.example.net:443\n")
+                         "127.0.0.1:443\n127.0.0.1:8443\n127.0.0.2:443\n127.0.0.2:443 127.0.0.2 www.example.com\n"
+                         "localhost:443 127.0.0.1\nlocalhost:8443 127.0.0.1\nsaas.example.net:443\n")
         self.assertEqual(read(self.out("cdn-origins.csv")),
                          "site,origin,port,scanned,reason\nwww.example.com,127.0.0.2,443,yes,\n"
                          "shop.example.com,192.0.2.1,443,no,outside SCAN_RANGES\n"
@@ -327,7 +327,8 @@ class ScanNetwork(unittest.TestCase):
         self.nmap_finds(443, 8443, others=["127.0.0.2"])
         self.run_scan('SCAN_HOSTNAMES=no\nCDN_ORIGINS="%s"\n' % origins)
         self.assertEqual(read(os.path.join(self.tmp, "checked.txt")),
-                         "127.0.0.1:443\n127.0.0.1:8443\n127.0.0.2:443\nsaas.example.net:443\n")
+                         "127.0.0.1:443\n127.0.0.1:8443\n127.0.0.2:443\n127.0.0.2:443 127.0.0.2 www.example.com\n"
+                         "saas.example.net:443\n")
 
     def test_scan_hostnames_no_turns_it_off(self):
         os.makedirs(os.path.dirname(self.out("x")), exist_ok=True)
