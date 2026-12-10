@@ -48,6 +48,11 @@ def classify_one(f, nss: bool = False) -> tuple[str, str]:
     a = f.algorithm
     cat = f.category
 
+    if a.startswith("unknown") and cat == "protocol" and f.service == "cloudfront-origin":
+        who = (f.attrs or {}).get("cdn") or "The CDN"
+        return "review", (f"{who} connects to your server over HTTPS, but the TLS versions it allows were not "
+                          "recorded (no OriginSslProtocols). Check the origin's SSL protocols setting.")
+
     if a.startswith("unknown"):
         return "review", "Unrecognized algorithm name. Check the raw detail."
 
@@ -55,6 +60,11 @@ def classify_one(f, nss: bool = False) -> tuple[str, str]:
         why = (f.attrs or {}).get("pq_detail", "")
         return "review", ("Couldn't tell whether this server supports post-quantum key exchange"
                           + (f": {why}" if why else "") + ". Check it again.")
+
+    if cat == "compatibility":
+        return "weak-now", ("Browsers that offer post-quantum key exchange (current Chrome, Firefox and Edge) "
+                            "may fail to connect: this server drops or resets connections that offer it, "
+                            "usually because of an old load balancer, firewall or TLS library.")
 
     # Vendor answers are classified by what they say.
     if cat == "vendor":
@@ -74,6 +84,28 @@ def classify_one(f, nss: bool = False) -> tuple[str, str]:
         if "draft" in a.lower():
             return "review", "Pre-standard Kyber draft. Move to the final ML-KEM group."
         return "pq-ready", "Post-quantum or hybrid post-quantum."
+
+    if cat == "protocol" and f.service == "cloudfront-origin":
+        # How the CDN connects to the origin server behind it: a setting, not what a server accepts.
+        who = (f.attrs or {}).get("cdn") or "The CDN"
+        if a == "HTTP only":
+            return "weak-now", (f"{who} connects to your server over plain HTTP, so that connection is "
+                                "unencrypted. Use HTTPS only to the origin.")
+        if a == "HTTP when visitors use HTTP":
+            return "weak-now", (f"{who} uses HTTP to the origin when visitors use HTTP (origin protocol policy "
+                                "match-viewer, and visitors may use HTTP), so that connection can be unencrypted. "
+                                "Use HTTPS only to the origin, or redirect visitors to HTTPS.")
+        if a in ("SSLv3", "TLS 1.0", "TLS 1.1"):
+            return "weak-now", (f"{who} may connect to your server with {a}, which is deprecated. Allow only "
+                                "TLS 1.2 to the origin.")
+        attrs = f.attrs or {}
+        if attrs.get("origin_protocol_policy") == "match-viewer" and attrs.get("viewer_policy_known") == "no":
+            return "review", (f"{who} uses HTTP to the origin when visitors use HTTP (match-viewer), and the "
+                              "distribution's viewer protocol policy was not recorded. Run step 6 again, or "
+                              "check that visitors are redirected to HTTPS.")
+        if a == "TLS 1.2":
+            return "ok", (f"{who} connects to your server with TLS 1.2. Fine today, but hybrid post-quantum key "
+                          "exchange needs TLS 1.3.")
 
     if cat == "protocol":
         if a in ("SSLv2", "SSLv3", "TLS 1.0", "TLS 1.1", "SSH-1"):

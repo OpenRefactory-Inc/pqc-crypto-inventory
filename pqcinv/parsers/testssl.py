@@ -17,9 +17,12 @@ def sniff(path, head: str) -> bool:
 
 def _asset(entry, fallback):
     ip = entry.get("ip", "")
-    # testssl writes "hostname/ip"; prefer the hostname part
-    host = ip.split("/")[0] if ip else fallback
-    return host or fallback
+    # testssl writes "name/address": "www.example.com/10.0.0.5", "pq.test/[::1]", or for an address
+    # target the address twice ("::1/[::1]", "0:0:0:0:0:0:0:1/[0:0:0:0:0:0:0:1]"). Prefer the first
+    # part. The scan-wide entries have an ip of "/", whose first part is empty, so host() returns ""
+    # and the fallback is used, as it is when there is no ip at all.
+    first = ip.split("/")[0] if ip else ""
+    return n.host(first) or n.host(fallback)
 
 
 def parse(path):

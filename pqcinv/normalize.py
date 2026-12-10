@@ -7,9 +7,63 @@ classification only has to know one name.
 """
 from __future__ import annotations
 
+import ipaddress
 import re
 
 from .classify import is_post_quantum
+
+# --- Hosts ------------------------------------------------------------------
+
+
+def host(raw) -> str:
+    """One spelling per host, so findings from different tools land on the same asset.
+
+    An IPv4 or IPv6 address, with or without brackets, comes back in its standard short form
+    (2001:DB8:0:0::5, [2001:db8::5] and 2001:0db8:...:0005 all become 2001:db8::5), and a name in
+    lowercase. An IPv6 zone (fe80::1%eth0) is kept as written: without it a link-local address
+    names no particular server. An IPv4-mapped IPv6 address (::ffff:10.0.0.5) is its IPv4 address,
+    which also spares us Python versions writing it differently."""
+    s = (raw or "").strip()
+    if s.startswith("[") and s.endswith("]"):
+        s = s[1:-1]
+    try:
+        a = ipaddress.ip_address(s)
+    except ValueError:
+        return s.lower()
+    return str(getattr(a, "ipv4_mapped", None) or a)
+
+
+def split_target(text):
+    """A target as tools write it, split into (host in host()'s spelling, port or None):
+    [2001:db8::5]:443, [2001:db8::5], 2001:db8::5 (a bare IPv6 address has no port), 10.0.0.5:443,
+    www.example.com:443, or a bare address or name."""
+    s = (text or "").strip()
+    if s.startswith("["):
+        addr, sep, rest = s[1:].partition("]")
+        if sep:
+            port = rest[1:] if rest.startswith(":") else ""
+            return host(addr), int(port) if port.isdigit() else None
+    try:
+        ipaddress.ip_address(s)
+        return host(s), None            # a whole address, IPv6 included: its last group is no port
+    except ValueError:
+        pass
+    h, sep, port = s.rpartition(":")
+    if sep and port.isdigit() and ":" not in h:
+        return host(h), int(port)
+    return host(s), None
+
+
+def endpoint(asset, port=None) -> str:
+    """asset:port as people write it: an IPv6 address in brackets ([2001:db8::5]:443), so the port
+    cannot be read as part of the address. Without a port, the asset as it is."""
+    if port in (None, ""):
+        return asset
+    try:
+        v6 = ipaddress.ip_address(asset).version == 6
+    except ValueError:
+        v6 = False
+    return f"[{asset}]:{port}" if v6 else f"{asset}:{port}"
 
 # --- Key exchange groups (TLS named groups, ECDH curves) -------------------
 

@@ -2,6 +2,20 @@
 # Step 2: find every TLS and SSH service in your ranges and record what it supports.
 #
 #   1. nmap finds listening services and grabs certificates and SSH algorithms.
+#      Website names are added as TLS targets: DOMAINS, plus the names Step 3 found in certificate
+#      logs on its last run for the domains in DOMAINS (so run Step 3 once for those). Only names
+#      whose every address is inside SCAN_RANGES are scanned, each pinned to the first of its
+#      addresses (in the resolver's order) where nmap found TLS services, on every TLS port nmap
+#      found there: the line "name:port address" in tls-targets.txt (IPv6 address unbracketed).
+#      The scanners connect to that address and send the name as the site name (SNI), so DNS
+#      can't send them outside SCAN_RANGES. The other names are listed, with their addresses and
+#      why, in hostnames-review.csv (outside SCAN_RANGES, behind <CDN>, does not resolve, or no TLS
+#      service found at its addresses). hostname-addresses.csv records the addresses of the scanned
+#      names and, in scanned_ports, the ports scanned at the pinned address. SCAN_HOSTNAMES=no turns
+#      this off. EXTRA_TLS_TARGETS are always scanned, unchecked and unpinned (as they resolve then).
+#      cdn.csv lists the names, of both, behind a CDN in pqcinv/data/cdn.json, so the report marks
+#      their results as the CDN's edge. The origins in CDN_ORIGINS inside SCAN_RANGES are scanned
+#      too; cdn-origins.csv says which.
 #   2. testssl.sh records TLS versions, key exchange groups and certificate details.
 #   3. ssh-audit records SSH key exchange and host key algorithms.
 #   4. pq-check.sh tests whether each TLS service accepts post-quantum key exchange.
@@ -24,17 +38,77 @@ log "nmap results: $XML"
 
 # Build target lists from the nmap results.
 python3 -m pqcinv targets "$XML" --tls "$OUT/tls-targets.txt" --ssh "$OUT/ssh-targets.txt"
+
+# Website names: DOMAINS, plus the names step 3 found in certificate logs on its last run, for the
+# domains now in DOMAINS. A name is scanned only if every address it resolves to is inside
+# SCAN_RANGES, pinned to the first of them where nmap found TLS services (the addr:port lines
+# written above), as "name:port address" for each TLS port there; the others go to
+# hostnames-review.csv with their addresses and why, unscanned ("behind <CDN>" for a name behind a
+# CDN the table in pqcinv/data/cdn.json knows). hostname-addresses.csv records each scanned name's
+# addresses and the ports scanned at the pinned one, so the report can line up a name with its
+# addresses. cdn.csv lists the names behind a CDN, of these and of EXTRA_TLS_TARGETS, so the report
+# can mark their results as the CDN's edge. CDN_ORIGINS ("site origin:port" lines) names the servers
+# behind CDN-fronted sites: an origin inside SCAN_RANGES is scanned as its own target (a name pinned
+# as above), and cdn-origins.csv says for each line whether it is scanned and why not.
+rm -f "$OUT/hostname-targets.txt" "$OUT/hostname-addresses.csv" "$OUT/hostnames-review.csv" "$OUT/cdn.csv" \
+  "$OUT/cdn-origins.csv"
+args=()
+if [ "${SCAN_HOSTNAMES:-yes}" != no ]; then
+  ct_files=()
+  for d in ${DOMAINS:-}; do
+    f="$RESULTS_DIR/03-identity/ct-hostnames-$d.txt"
+    [ -f "$f" ] && ct_files+=("$f")
+  done
+  if [ "${#ct_files[@]}" -gt 0 ]; then
+    log "Adding website names from DOMAINS and from the certificate log names of the last run of step 3 (${#ct_files[@]} files in $RESULTS_DIR/03-identity)"
+  else
+    log "Adding website names from DOMAINS. Run step 3 once to add the names in certificate logs too; step 2 uses those from step 3's last run."
+  fi
+  args+=(--domains "${DOMAINS:-}" --map "$OUT/hostname-addresses.csv" --review "$OUT/hostnames-review.csv" ${ct_files[@]+"${ct_files[@]}"})
+fi
+if [ -n "${EXTRA_TLS_TARGETS:-}" ] && [ -f "$EXTRA_TLS_TARGETS" ]; then
+  args+=(--extra "$EXTRA_TLS_TARGETS")
+fi
+if [ -n "${CDN_ORIGINS:-}" ]; then
+  if [ -f "$CDN_ORIGINS" ]; then
+    args+=(--origins "$CDN_ORIGINS" --origins-out "$OUT/cdn-origins.csv" --map "$OUT/hostname-addresses.csv")
+  else
+    warn "CDN_ORIGINS file $CDN_ORIGINS not found. No CDN origins are scanned."
+  fi
+fi
+if [ "${#args[@]}" -gt 0 ]; then
+  if python3 -m pqcinv hostnames --ranges "${SCAN_RANGES:-}" --found "$OUT/tls-targets.txt" \
+       --targets "$OUT/hostname-targets.txt" --cdn "$OUT/cdn.csv" "${args[@]}"; then
+    cat "$OUT/hostname-targets.txt" >> "$OUT/tls-targets.txt"
+  else
+    warn "Could not check the website names, CDNs and CDN origins. Scanning addresses only."
+  fi
+  rm -f "$OUT/hostname-targets.txt"
+fi
+# Targets you list yourself are always scanned, whatever they resolve to.
 if [ -n "${EXTRA_TLS_TARGETS:-}" ] && [ -f "$EXTRA_TLS_TARGETS" ]; then
   grep -v '^\s*#' "$EXTRA_TLS_TARGETS" | grep -v '^\s*$' >> "$OUT/tls-targets.txt" || true
 fi
-sort -u -o "$OUT/tls-targets.txt" "$OUT/tls-targets.txt"
+# One line per target (the first field), sorted. A target listed both pinned to an address and not
+# keeps its first pinned line.
+awk 'NF { if (!($1 in keep) || (NF > 1 && !($1 in pinned))) keep[$1] = $0; if (NF > 1) pinned[$1] = 1 }
+     END { for (t in keep) print keep[t] }' "$OUT/tls-targets.txt" | LC_ALL=C sort > "$OUT/tls-targets.tmp"
+mv "$OUT/tls-targets.tmp" "$OUT/tls-targets.txt"
 log "$(wc -l < "$OUT/tls-targets.txt") TLS targets, $(wc -l < "$OUT/ssh-targets.txt") SSH targets"
 
 if have "$TESTSSL"; then
-  while read -r t; do
+  while read -r t addr _; do
     [ -n "$t" ] || continue
-    log "testssl.sh $t"
-    "$TESTSSL" --quiet --warnings off --protocols --fs --server-defaults --overwrite \
+    # A name pinned to an address: testssl.sh connects to that address (--ip; an IPv6 address in
+    # brackets, with -6) and still sends the name as the site name. The JSON file is named for
+    # name:port, as for any target.
+    case "$addr" in
+      "") pin=() ;;
+      *:*) pin=(-6 "--ip=[$addr]") ;;
+      *) pin=("--ip=$addr") ;;
+    esac
+    log "testssl.sh $t${addr:+ at $addr}"
+    "$TESTSSL" --quiet --warnings off --protocols --fs --server-defaults --overwrite ${pin[@]+"${pin[@]}"} \
       --jsonfile "$OUT/testssl/$(safe_name "$t").json" "$t" >/dev/null 2>&1 \
       || warn "testssl.sh reported a problem with $t (results may be partial)"
   done < "$OUT/tls-targets.txt"

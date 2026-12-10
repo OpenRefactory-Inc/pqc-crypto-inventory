@@ -140,6 +140,6 @@ def _https(domain, lines, path):
 def parse(path):
     with open(path, encoding="utf-8") as f:
         d = json.load(f)
-    domain = d.get("domain", "")
+    domain = n.host(d.get("domain"))
     return (_dnssec(domain, d.get("dnskey", []), path) + _dkim(domain, d.get("dkim", []), path)
             + _https(domain, d.get("https", []), path))

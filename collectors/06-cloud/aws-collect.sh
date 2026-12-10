@@ -9,7 +9,8 @@
 #   aws-apigw-<profile>-<region>.json     API Gateway custom domains and their TLS policy
 #   aws-rds-<profile>-<region>.json       RDS databases and the CA that signs their certificate
 #   aws-pca-<profile>-<region>.json       AWS Private CA authorities and their key and signing algorithm
-#   aws-cloudfront-<profile>.json          CloudFront distributions and their TLS setting (global)
+#   aws-cloudfront-<profile>.json          CloudFront distributions, their TLS setting and their origins, with
+#                                          the protocol CloudFront uses to reach each origin (global)
 #
 # The IAM permissions needed: elasticloadbalancing:Describe*, acm:ListCertificates,
 # kms:ListKeys, kms:DescribeKey, ec2:DescribeKeyPairs, apigateway:GET, rds:DescribeDBInstances,
@@ -98,7 +99,15 @@ for profile in ${AWS_PROFILES:-}; do
     | jq '{pqcinv: "aws-cloudfront", region: "global",
           distributions: [.DistributionList.Items[]? | {Id, DomainName, Aliases: (.Aliases.Items // []),
             MinimumProtocolVersion: .ViewerCertificate.MinimumProtocolVersion,
-            DefaultCertificate: (.ViewerCertificate.CloudFrontDefaultCertificate // false)}]}' \
+            DefaultCertificate: (.ViewerCertificate.CloudFrontDefaultCertificate // false),
+            ViewerProtocolPolicies: ([.DefaultCacheBehavior.ViewerProtocolPolicy,
+              .CacheBehaviors.Items[]?.ViewerProtocolPolicy] | map(select(. != null))),
+            Origins: [.Origins.Items[]? | {DomainName,
+              S3: (.S3OriginConfig != null and .CustomOriginConfig == null),
+              VPC: (.VpcOriginConfig != null),
+              OriginProtocolPolicy: .CustomOriginConfig.OriginProtocolPolicy,
+              OriginSslProtocols: (.CustomOriginConfig.OriginSslProtocols.Items // []),
+              HTTPPort: .CustomOriginConfig.HTTPPort, HTTPSPort: .CustomOriginConfig.HTTPSPort}]}]}' \
     > "$OUT/aws-cloudfront-$(safe_name "$profile").json" || warn "Could not list CloudFront distributions"
 done
 log "Step 6 done. Results are in $OUT"

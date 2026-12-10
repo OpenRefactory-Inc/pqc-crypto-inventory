@@ -6,11 +6,13 @@ import datetime as dt
 from collections import Counter
 
 from .classify import RISK_ORDER
+from .normalize import endpoint, host
 
 INVENTORY_COLUMNS = ["risk", "asset", "port", "service", "category", "algorithm", "observed", "reason",
                      "sources", "detail", "source_file"]
 ASSET_COLUMNS = ["worst_risk", "asset", "port", "service", "pq_key_exchange", "key_exchange",
-                 "signatures_keys_certs", "protocols", "other", "sources", "notes"]
+                 "signatures_keys_certs", "protocols", "other", "sources", "also_known_as", "notes",
+                 "cdn", "endpoint"]
 
 # What to fix first. Each section is (title, explanation, test).
 SECTIONS = [
@@ -54,12 +56,62 @@ def _cell(s, limit=90):
     return s if len(s) <= limit else s[: limit - 3] + "..."
 
 
-def markdown(findings, assets, used, max_rows=200):
+def _sites_behind_cdn(assets, cdns, max_rows):
+    """The "Sites behind a CDN" section: each site with the CDN's edge and its origin side by side.
+    CDNS is merge.split_cdn's {"edges", "origins"}."""
+    edges, origins = (cdns or {}).get("edges", {}), (cdns or {}).get("origins", {})
+    aliases = (cdns or {}).get("aliases", {})   # a CDN's alias that step 2 scanned at your own server
+    sites = sorted(set(edges) | set(origins))
+    if not sites:
+        return []
+    by_ep = {(host(a["asset"]), str(a["port"]), a["service"]): a for a in assets}
+    rows = []
+    for site in sites:
+        tls = [a for a in assets if host(a["asset"]) == site and a["service"] == "tls" and a["port"] != ""]
+        if site in aliases:
+            edge_pq = "not the edge: resolved to your server"
+        elif not tls:
+            edge_pq = "not scanned"
+        elif len(tls) == 1:
+            edge_pq = tls[0]["pq_key_exchange"] or "not checked"
+        else:
+            edge_pq = ", ".join(f"{a['port']}: {a['pq_key_exchange'] or 'not checked'}" for a in tls)
+        which = edges.get(site) or aliases.get(site) or "not recognized"
+        for o in origins.get(site) or [None]:
+            if o is None:
+                rows.append((site, which, edge_pq, "unknown", "", "origin unknown: add it to CDN_ORIGINS"))
+                continue
+            same = by_ep.get((o["origin"], str(o["port"]), "tls"))
+            if same:
+                pq = same["pq_key_exchange"] or "not checked"
+            elif o["scanned"] == "yes":
+                pq = "scanned, no result"
+            else:
+                pq = f"not scanned: {o['reason'] or 'unknown'}"
+            rows.append((site, which, edge_pq, endpoint(o["origin"], o["port"] or None), o["to_origin"], pq))
+    L = ["## Sites behind a CDN", "",
+         "A visitor connects to the CDN's edge, and the CDN connects to your server, the origin. Step 2 checks the "
+         "edge when it scans the site's name; the origin is checked only when it is listed in CDN_ORIGINS and is "
+         "inside SCAN_RANGES. CDN to origin is the setting the CDN uses for that connection, where AWS told us.", "",
+         "| Site | CDN | Edge post-quantum | Origin | CDN to origin | Origin post-quantum |",
+         "| --- | --- | --- | --- | --- | --- |"]
+    for r in rows[:max_rows]:
+        L.append("| " + " | ".join(_cell(c) for c in r) + " |")
+    if len(rows) > max_rows:
+        L.append(f"\n{len(rows) - max_rows} more not shown.")
+    L.append("")
+    return L
+
+
+def markdown(findings, assets, used, max_rows=200, cdns=None):
     now = dt.datetime.now().strftime("%Y-%m-%d %H:%M")
     counts = Counter(f.risk for f in findings)
-    endpoints = [a for a in assets if a["pq_key_exchange"] in ("yes", "no")]
+    # A CDN edge is not counted as an endpoint: only the visitor side of it was checked.
+    edges = [a for a in assets if a.get("cdn") and a["pq_key_exchange"] in ("yes", "no")]
+    endpoints = [a for a in assets if a["pq_key_exchange"] in ("yes", "no") and not a.get("cdn")]
     no_pq = [a for a in endpoints if a["pq_key_exchange"] == "no"]
     unknown = [a for a in assets if a["pq_key_exchange"] == "unknown"]
+    breaks = [a for a in assets if a.get("breaks_on_pq")]
     L = []
     L.append("# Cryptographic inventory report")
     L.append("")
@@ -76,10 +128,43 @@ def markdown(findings, assets, used, max_rows=200):
     if endpoints:
         L.append(f"**{len(no_pq)} of {len(endpoints)} endpoints** do not support post-quantum key exchange.")
         L.append("")
+    if edges:
+        y = sum(a["pq_key_exchange"] == "yes" for a in edges)
+        n = len(edges) - y
+        # "more" and "above" only follow the endpoint count when it is there.
+        more = " more" if endpoints else ""
+        yes_part = f"**{y}{more} accept{'s' if y == 1 else ''} post-quantum key exchange only at a CDN edge**"
+        no_part = f"{n} CDN edge{'' if n == 1 else 's'} {'does' if n == 1 else 'do'} not"
+        line = (f"{yes_part}, and {no_part}." if y and n else f"{yes_part}." if y
+                else f"{no_part} accept post-quantum key exchange.")
+        L.append(f"{line} Only the connection from visitors to the CDN was checked there, not the CDN's "
+                 "connection to the server behind it, so they are not counted "
+                 f"{'above' if endpoints else 'as endpoints'}. See \"Sites behind a CDN\".")
+        L.append("")
+    if breaks:
+        one = len(breaks) == 1
+        L.append(f"**{len(breaks)} endpoint{'' if one else 's'}** break{'s' if one else ''} when a client offers "
+                 "post-quantum key exchange, so browsers may fail to connect today. See the list below.")
+        L.append("")
     if unknown:
         one = len(unknown) == 1
         L.append(f"**{len(unknown)} endpoint{'' if one else 's'}** could not be checked for post-quantum key "
                  f"exchange, so {'it is' if one else 'they are'} not counted above. See the list below.")
+        L.append("")
+    if breaks:
+        L.append("## Endpoints that break on post-quantum offers")
+        L.append("")
+        L.append("These drop or reset connections that offer post-quantum key exchange, and answer only "
+                 "classical offers. Current Chrome, Firefox and Edge offer it, so their users may fail to "
+                 "connect. The cause is usually an old load balancer, firewall or TLS library in front of the "
+                 "server. Fix these first.")
+        L.append("")
+        L.append("| Asset | Port | Service | Key exchange without post-quantum offers |")
+        L.append("| --- | --- | --- | --- |")
+        for a in breaks[:max_rows]:
+            L.append(f"| {_cell(a['asset'])} | {a['port']} | {a['service']} | {_cell(a['classical_only'])} |")
+        if len(breaks) > max_rows:
+            L.append(f"\n{len(breaks) - max_rows} more in assets.csv.")
         L.append("")
     if no_pq:
         L.append("## Endpoints without post-quantum key exchange")
@@ -105,6 +190,30 @@ def markdown(findings, assets, used, max_rows=200):
         if len(unknown) > max_rows:
             L.append(f"\n{len(unknown) - max_rows} more in assets.csv.")
         L.append("")
+    by_name = [a for a in assets if a.get("resolved_to")]
+    if by_name:
+        by_ep = {(host(a["asset"]), str(a["port"]), a["service"]): a for a in assets}
+        L.append("## Names and the addresses they resolved to")
+        L.append("")
+        L.append("Step 2 scanned these website names, which resolved only to addresses inside SCAN_RANGES. "
+                 "A name and its address are usually the same server, so it may be listed above under both, "
+                 "and counted under each. Different results for a name and its address can mean several "
+                 "servers or a load balancer behind the address.")
+        L.append("")
+        L.append("| Name | Port | Scanned at | Resolved to | Post-quantum (name) | Post-quantum (addresses) |")
+        L.append("| --- | --- | --- | --- | --- | --- |")
+        for a in by_name[:max_rows]:
+            pq = []
+            for addr in a["resolved_to"]:
+                same = by_ep.get((host(addr), str(a["port"]), a["service"]))
+                pq.append(f"{addr}: {(same['pq_key_exchange'] or 'not checked') if same else 'not scanned'}")
+            L.append(f"| {_cell(a['asset'])} | {a['port']} | {a['scanned_at']} | "
+                     f"{_cell(', '.join(a['resolved_to']))} | "
+                     f"{a['pq_key_exchange'] or 'not checked'} | {_cell('; '.join(pq), 120)} |")
+        if len(by_name) > max_rows:
+            L.append(f"\n{len(by_name) - max_rows} more in assets.csv.")
+        L.append("")
+    L += _sites_behind_cdn(assets, cdns, max_rows)
     L.append("## What to fix first")
     L.append("")
     for title, why, test in SECTIONS:
@@ -129,7 +238,9 @@ def markdown(findings, assets, used, max_rows=200):
     L.append(f"## Already post-quantum ({len(pq)})")
     L.append("")
     for f in pq[:max_rows]:
-        L.append(f"- {f.asset}{':' + str(f.port) if f.port else ''}: {f.algorithm} ({f.category})")
+        edge = (f.attrs or {}).get("cdn")
+        L.append(f"- {endpoint(f.asset, f.port or None)}: {f.algorithm} ({f.category})"
+                 + (f", at the {edge} edge" if edge else ""))
     if not pq:
         L.append("Nothing yet.")
     L.append("")
