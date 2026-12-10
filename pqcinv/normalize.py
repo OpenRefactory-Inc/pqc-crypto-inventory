@@ -9,12 +9,16 @@ from __future__ import annotations
 
 import re
 
+from .classify import is_post_quantum
+
 # --- Key exchange groups (TLS named groups, ECDH curves) -------------------
 
 _GROUPS = {
     # classical elliptic curves
     "x25519": "X25519", "ecdhx25519": "X25519", "curve25519": "X25519",
     "x448": "X448", "ecdhx448": "X448",
+    "secp192r1": "P-192", "prime192v1": "P-192",
+    "secp224r1": "P-224",
     "secp256r1": "P-256", "prime256v1": "P-256", "p-256": "P-256", "p256": "P-256", "nistp256": "P-256",
     "secp384r1": "P-384", "p-384": "P-384", "p384": "P-384", "nistp384": "P-384",
     "secp521r1": "P-521", "p-521": "P-521", "p521": "P-521", "nistp521": "P-521",
@@ -47,11 +51,14 @@ def tls_group(raw: str) -> str:
     key = re.sub(r"^unknown-?", "", key)          # zeek prints unknown-4588
     if key in _GROUPS:
         return _GROUPS[key]
-    m = re.match(r"^dh(\d+)$", key)              # nmap: "dh 2048"
+    m = re.match(r"^dh-?(\d+)$", key)            # nmap: "dh 2048"; pq-check.sh: "DH-2048"
     if m:
         return f"DH-{m.group(1)}"
-    if key.startswith("rsa") and key[3:].isdigit():  # nmap: "rsa 2048" = RSA key transport
-        return f"RSA key transport ({key[3:]})"
+    m = re.match(r"^rsa-?(\d+)$", key)           # RSA key transport: nmap "rsa 2048"; pq-check.sh "RSA-2048"
+    if m:
+        return f"RSA key transport ({m.group(1)})"
+    if is_post_quantum(s):    # a post-quantum group newer than this table, such as SecP521r1MLKEM1024
+        return s
     return f"unknown:{s}"
 
 
