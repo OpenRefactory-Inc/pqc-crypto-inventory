@@ -101,6 +101,18 @@ safe_name() {  # turn host:port or an image name into a safe file name
 
 timestamp() { date +%Y%m%d-%H%M%S; }
 
+# ranges_of 4|6: the words of SCAN_RANGES for nmap's IPv4 run, or for its IPv6 run (nmap -6), which
+# are those with a colon. nmap skips IPv6 targets unless it runs with -6.
+ranges_of() {
+  local w
+  for w in ${SCAN_RANGES:-}; do
+    case "$w" in
+      *:*) if [ "$1" = 6 ]; then printf '%s ' "$w"; fi ;;
+      *) if [ "$1" = 4 ]; then printf '%s ' "$w"; fi ;;
+    esac
+  done
+}
+
 # openssl_35 WHO: is $OPENSSL (default: openssl on PATH) OpenSSL 3.5 or newer? Sets OPENSSL and
 # openssl_version. If not, says so on stderr, as "WHO: ...", and returns 1.
 openssl_35() {

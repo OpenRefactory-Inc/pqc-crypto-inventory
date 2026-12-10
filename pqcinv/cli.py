@@ -56,11 +56,12 @@ def cmd_build(args):
 
 
 def cmd_targets(args):
-    """Write TLS and SSH host:port lists from an nmap XML file, for the detailed scanners."""
+    """Write TLS and SSH host:port lists from nmap XML files (an IPv4 and an IPv6 run), for the
+    detailed scanners."""
     import xml.etree.ElementTree as ET
     tls, ssh = [], []
-    root = ET.parse(args.nmap_xml).getroot()
-    for host in root.iter("host"):
+    hosts = [h for path in args.nmap_xml for h in ET.parse(path).getroot().iter("host")]
+    for host in hosts:
         addr = host.find("address").get("addr")
         for port in host.iter("port"):
             state = port.find("state")
@@ -227,7 +228,7 @@ def main(argv=None):
     b.add_argument("-v", "--verbose", action="store_true", help="list every file and its finding count")
     b.set_defaults(func=cmd_build)
     t = sub.add_parser("targets", help="write TLS and SSH target lists from nmap XML")
-    t.add_argument("nmap_xml")
+    t.add_argument("nmap_xml", nargs="+")
     t.add_argument("--tls", help="file for TLS host:port targets")
     t.add_argument("--ssh", help="file for SSH host:port targets")
     t.set_defaults(func=cmd_targets)
