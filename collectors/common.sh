@@ -8,13 +8,76 @@ export PYTHONPATH="$PQCINV_ROOT${PYTHONPATH:+:$PYTHONPATH}"
 
 log()  { printf '\033[1m==>\033[0m %s\n' "$*" >&2; }
 warn() { printf '\033[33mwarning:\033[0m %s\n' "$*" >&2; }
-die()  { printf '\033[31merror:\033[0m %s\n' "$*" >&2; exit 1; }
+error() { printf '\033[31merror:\033[0m %s\n' "$*" >&2; }
+die()  { error "$@"; exit 1; }
 
 have() { command -v "$1" >/dev/null 2>&1; }
 
 need() {  # need TOOL "why"
   have "$1" || die "$1 is not installed. $2"
 }
+
+need_time_limit() {  # stop now if with_time_limit has nothing to run with
+  have timeout || have gtimeout || have perl ||
+    die "No way to limit how long a command runs. Install coreutils (timeout, or gtimeout on macOS: brew install coreutils) or perl."
+}
+
+# with_time_limit SECS CMD...: run CMD, stopping it after SECS seconds, like GNU timeout.
+# Uses timeout (Linux), gtimeout (Homebrew coreutils), else the perl supervisor below.
+# Exits with CMD's status, or 124 if CMD ran out of time. Returns 125 if SECS is not a
+# positive whole number or no tool is found: call need_time_limit first so that a missing
+# tool stops the script instead of failing every command.
+with_time_limit() {
+  if ! [[ "${1:-}" =~ ^[0-9]+$ ]] || [ "$1" -eq 0 ]; then
+    error "with_time_limit: '${1:-}' is not a positive whole number of seconds."
+    return 125
+  fi
+  if have timeout; then timeout "$@"
+  elif have gtimeout; then gtimeout "$@"
+  elif have perl; then perl -e "$PQCINV_PERL_TIME_LIMIT" "$@"
+  else
+    error "with_time_limit: no timeout, gtimeout or perl. Install coreutils (brew install coreutils on macOS) or perl."
+    return 125
+  fi
+}
+
+# The perl fallback. Runs the command in its own process group so that, on time out,
+# TERM (then KILL after a second) reaches everything it started, not just the command.
+# Polls instead of using alarm, so a command that ignores SIGALRM is still stopped.
+PQCINV_PERL_TIME_LIMIT='
+  my $secs = shift;
+  my $pid = fork;
+  defined $pid or die "with_time_limit: cannot fork: $!\n";
+  if ($pid == 0) {
+    setpgrp(0, 0);
+    exec { $ARGV[0] } @ARGV;
+    print STDERR "with_time_limit: cannot run $ARGV[0]: $!\n";
+    exit 127;
+  }
+  setpgrp($pid, $pid);    # also here, so the group exists before we may signal it
+
+  # Pass Ctrl-C and kill on to the whole group; we exit once the command does.
+  $SIG{INT}  = sub { kill "INT",  -$pid };
+  $SIG{TERM} = sub { kill "TERM", -$pid };
+
+  sub wait_for {          # wait_for TENTHS: 1 once the command has exited
+    my $tenths = shift;
+    for (1 .. $tenths) {
+      return 1 if waitpid($pid, 1) == $pid;    # 1 is WNOHANG
+      select(undef, undef, undef, 0.1);
+    }
+    return waitpid($pid, 1) == $pid;
+  }
+
+  if (wait_for($secs * 10)) {
+    exit($? & 127 ? 128 + ($? & 127) : $? >> 8);
+  }
+  kill "TERM", -$pid;
+  wait_for(10);
+  kill "KILL", -$pid;     # anything left in the group, grandchildren included
+  waitpid($pid, 0);
+  exit 124;
+'
 
 load_config() {
   local cfg="${PQCINV_CONFIG:-$PQCINV_ROOT/config.env}"
