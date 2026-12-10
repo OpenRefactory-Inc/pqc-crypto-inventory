@@ -70,12 +70,12 @@ Step 2 scanned these website names, which resolved only to addresses inside SCAN
 
 ## Sites behind a CDN
 
-A visitor connects to the CDN's edge, and the CDN connects to your server, the origin. Step 2 checks the edge only for a name in EXTRA_TLS_TARGETS, since a CDN's addresses are outside SCAN_RANGES; the origin is checked only when it is listed in CDN_ORIGINS and is inside SCAN_RANGES. Origin post-quantum is what the origin accepts from this tool, not what the CDN and the origin agree on. CDN to origin is the setting the CDN uses for that connection, where AWS or Cloudflare told us.
+A visitor connects to the CDN's edge, and the CDN connects to your server, the origin. Step 2 checks the edge only for a name in EXTRA_TLS_TARGETS, since a CDN's addresses are outside SCAN_RANGES; the origin is checked only when it is listed in CDN_ORIGINS or step 6 found it, and is inside SCAN_RANGES. Origin post-quantum is what the origin accepts from this tool, not what the CDN and the origin agree on. CDN to origin is the setting the CDN uses for that connection, where AWS or Cloudflare told us.
 
 | Site | CDN | Edge post-quantum | Origin | CDN to origin | Origin post-quantum |
 | --- | --- | --- | --- | --- | --- |
 | d222222abcdef8.cloudfront.net | CloudFront | not scanned | unknown |  | origin unknown: add it to CDN_ORIGINS |
-| media.example.com | CloudFront | not scanned | media-origin.example.com:443 | HTTP when visitors use HTTP (match-viewer) | not scanned: not in CDN_ORIGINS |
+| media.example.com | CloudFront | not scanned | media-origin.example.com:443 | HTTP when visitors use HTTP (match-viewer) | not scanned: found by step 6 after step 2 ran |
 | static.example.com | Cloudflare | yes | 10.0.0.30:443 |  | no |
 | www.example.com | CloudFront | yes | unknown |  | origin unknown: add it to CDN_ORIGINS |
 

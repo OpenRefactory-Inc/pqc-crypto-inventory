@@ -380,7 +380,7 @@ class OriginSources(unittest.TestCase):
                             "reason": "outside SCAN_RANGES"})
     aws = Finding("www.example.com", "origin", "origin.example.com:443", "aws",
                   attrs={"origin": "origin.example.com", "port": 443, "to_origin": "TLS 1.2 allowed", "scanned": "no",
-                         "reason": "not in CDN_ORIGINS"})
+                         "reason": "found by step 6 after step 2 ran"})
 
     def entry(self, findings):
         from pqcinv.merge import split_cdn
@@ -466,7 +466,7 @@ class Pipeline(unittest.TestCase):
         self.assertIn("| Site | CDN | Edge post-quantum | Origin | CDN to origin | Origin post-quantum |", sec)
         self.assertIn("| www.example.com | CloudFront | yes | 10.0.0.5:443 |  | yes |", sec)
         self.assertIn("| www.example.com | CloudFront | yes | origin.example.com:443 | TLS 1.0 allowed (match-viewer) | "
-                      "not scanned: not in CDN_ORIGINS |", sec)
+                      "not scanned: found by step 6 after step 2 ran |", sec)
         self.assertIn("| www.example.com | CloudFront | yes | bucket.s3.us-east-1.amazonaws.com | S3 bucket | "
                       "not scanned: S3 bucket |", sec)
         self.assertIn("| shop.example.com | Cloudflare | no | 198.51.100.7:443 |  | not scanned: outside SCAN_RANGES |",
@@ -474,7 +474,7 @@ class Pipeline(unittest.TestCase):
         self.assertIn("| nopq.example.com | Fastly | not scanned | unknown |  | origin unknown: add it to CDN_ORIGINS |",
                       sec)
         self.assertIn("| static.example.com | CloudFront | yes | 10.0.0.8:8080 | HTTP only | "
-                      "not scanned: not in CDN_ORIGINS |", sec)
+                      "not scanned: HTTP only: no TLS connection to check |", sec)
 
     def test_cdn_to_origin_setting_is_its_own_finding(self):
         with open(os.path.join(self.out, "inventory.csv")) as f:

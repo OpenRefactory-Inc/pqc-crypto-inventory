@@ -14,8 +14,8 @@
 #      names and, in scanned_ports, the ports scanned at the pinned address. SCAN_HOSTNAMES=no turns
 #      this off. EXTRA_TLS_TARGETS are always scanned, unchecked and unpinned (as they resolve then).
 #      cdn.csv lists the names, of both, behind a CDN in pqcinv/data/cdn.json, so the report marks
-#      their results as the CDN's edge. The origins in CDN_ORIGINS inside SCAN_RANGES are scanned
-#      too; cdn-origins.csv says which.
+#      their results as the CDN's edge. The origins in CDN_ORIGINS, and those step 6 found on its last
+#      run, inside SCAN_RANGES are scanned too; cdn-origins.csv says which.
 #   2. testssl.sh records TLS versions, key exchange groups and certificate details.
 #   3. ssh-audit records SSH key exchange and host key algorithms.
 #   4. pq-check.sh tests whether each TLS service accepts post-quantum key exchange.
@@ -52,9 +52,10 @@ python3 -m pqcinv targets "$XML" --tls "$OUT/tls-targets.txt" --ssh "$OUT/ssh-ta
 # addresses and the ports scanned at the pinned one, so the report can line up a name with its
 # addresses. cdn.csv lists the names behind a CDN, of these and of EXTRA_TLS_TARGETS, so the report
 # can mark their results as the CDN's edge. CDN_ORIGINS ("site origin:port" lines) names the servers
-# behind CDN-fronted sites: an origin inside SCAN_RANGES is scanned as its own target (a name pinned
-# as above), sending the site's name as the CDN does ("origin:port address site"), and
-# cdn-origins.csv says for each line whether it is scanned and why not.
+# behind CDN-fronted sites, and step 6's last run names more (CloudFront and Cloudflare): an origin
+# inside SCAN_RANGES is scanned as its own target (a name pinned as above), sending the site's name as
+# the CDN does ("origin:port address site"), and cdn-origins.csv says for each whether it is scanned
+# and why not.
 rm -f "$OUT/hostname-targets.txt" "$OUT/hostname-addresses.csv" "$OUT/hostnames-review.csv" "$OUT/cdn.csv" \
   "$OUT/cdn-origins.csv"
 args=()
@@ -74,12 +75,22 @@ fi
 if [ -n "${EXTRA_TLS_TARGETS:-}" ] && [ -f "$EXTRA_TLS_TARGETS" ]; then
   args+=(--extra "$EXTRA_TLS_TARGETS")
 fi
+origins=()
 if [ -n "${CDN_ORIGINS:-}" ]; then
   if [ -f "$CDN_ORIGINS" ]; then
-    args+=(--origins "$CDN_ORIGINS" --origins-out "$OUT/cdn-origins.csv" --map "$OUT/hostname-addresses.csv")
+    origins+=(--origins "$CDN_ORIGINS")
   else
-    warn "CDN_ORIGINS file $CDN_ORIGINS not found. No CDN origins are scanned."
+    warn "CDN_ORIGINS file $CDN_ORIGINS not found. Only the origins step 6 found are scanned."
   fi
+fi
+# The origins step 6 found on its last run (CloudFront and Cloudflare), checked as CDN_ORIGINS lines
+# are; a site listed in CDN_ORIGINS keeps what is listed there. Run step 6 once for these.
+if [ -d "$RESULTS_DIR/06-cloud" ]; then
+  log "Adding the CDN origins step 6 found on its last run ($RESULTS_DIR/06-cloud)"
+  origins+=(--cloud "$RESULTS_DIR/06-cloud")
+fi
+if [ "${#origins[@]}" -gt 0 ]; then
+  args+=("${origins[@]}" --origins-out "$OUT/cdn-origins.csv" --map "$OUT/hostname-addresses.csv")
 fi
 if [ "${#args[@]}" -gt 0 ]; then
   if python3 -m pqcinv hostnames --ranges "${SCAN_RANGES:-}" --found "$OUT/tls-targets.txt" \

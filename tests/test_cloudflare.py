@@ -68,9 +68,9 @@ class Parse(unittest.TestCase):
         got = sorted((f.asset, f.attrs["origin"], f.attrs["port"], f.attrs["reason"]) for f in by(fs, "origin"))
         self.assertEqual(got, [("app.example.com", "6ff42ae2.cfargotunnel.com", "",
                                 "Cloudflare Tunnel: no address to scan"),
-                               ("shop.example.com", "origin.example.com", 443, "not in CDN_ORIGINS"),
-                               ("www.example.com", "2001:db8::10", 443, "not in CDN_ORIGINS"),
-                               ("www.example.com", "203.0.113.10", 443, "not in CDN_ORIGINS")])
+                               ("shop.example.com", "origin.example.com", 443, "found by step 6 after step 2 ran"),
+                               ("www.example.com", "2001:db8::10", 443, "found by step 6 after step 2 ran"),
+                               ("www.example.com", "203.0.113.10", 443, "found by step 6 after step 2 ran")])
 
     def to_origin(self, **kw):
         fs = [f for f in parse(zone(**kw)) if f.service == "cloudflare-origin" and f.asset.startswith("shop.")]
@@ -150,7 +150,7 @@ class Build(unittest.TestCase):
     def test_sites_are_lined_up_with_their_origins_and_the_setting(self):
         sec = self.md.split("## Sites behind a CDN")[1].split("\n## ")[0]
         self.assertIn("| shop.example.com | Cloudflare | not scanned | origin.example.com:80 | HTTP only (SSL mode flexible) | "
-                      "not scanned: not in CDN_ORIGINS |", sec)
+                      "not scanned: HTTP only: no TLS connection to check |", sec)
         self.assertIn("| app.example.com | Cloudflare | not scanned | 6ff42ae2.cfargotunnel.com | Cloudflare Tunnel | "
                       "not scanned: Cloudflare Tunnel: no address to scan |", sec)
 
