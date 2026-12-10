@@ -2,9 +2,10 @@
 
 Output of collectors/02-network/cert-chain.sh: one file per target, chains/<target>.pem, starting with
 "# cert-chain target: www.example.com:443" (and "# cert-chain address: 192.0.2.10" for a name pinned to
-an address), then every certificate the server sent, in the order sent, as PEM. The first is the
-server's own certificate, recorded as nmap and testssl.sh record it (role cert_key); the others are
-its chain. testssl.sh's intermediate certificates go through the same helpers (parsers/testssl.py).
+an address, and "# cert-chain site name: shop.example.com" for a CDN's origin checked with a site's
+name, which becomes attrs site_name on every finding), then every certificate the server sent, in
+the order sent, as PEM. The first is the server's own certificate, recorded as nmap and testssl.sh
+record it (role cert_key); the others are its chain. testssl.sh's intermediate certificates go through the same helpers (parsers/testssl.py).
 
 Each intermediate is a "certificate" finding on the endpoint, its algorithm the key as the leaf's is
 named ("ECDSA P-256", "RSA-2048"), so the classifier rates it the same way, with attrs role
@@ -110,4 +111,10 @@ def parse(path):
         return []
     out = [leaf_finding(asset, port, certs[0], path, len(certs))]
     out += [chain_finding(asset, port, depth, der, "openssl", path) for depth, der in enumerate(certs) if depth]
-    return [f for f in out if f]
+    out = [f for f in out if f]
+    m = re.search(r"^# cert-chain site name:\s*(\S+)", text, re.M)
+    site = n.host(m.group(1)) if m else ""
+    if site and site != n.host(asset):
+        for f in out:
+            f.attrs = dict(f.attrs, site_name=site)
+    return out

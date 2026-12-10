@@ -12,7 +12,9 @@
 # (the IPv6 address unbracketed; brackets are accepted too). Then every handshake connects to that
 # address, not to whatever the name resolves to now, and the target column still says
 # www.example.com:443. Every handshake sends a name as the site name (SNI); an address gets no
-# site name, as the protocol forbids one.
+# site name, as the protocol forbids one. A third field is the site name to send instead, for a CDN's
+# origin checked as the CDN reaches it: "10.0.0.5:443 10.0.0.5 shop.example.com". The site_name
+# column records it, so each site's result is kept apart.
 #
 # The post-quantum groups are those "openssl list -tls-groups -tls1_3" names that the classifier
 # rates post-quantum (python3 -m pqcinv pq-groups), so groups new OpenSSL versions add are tried
@@ -247,12 +249,12 @@ key_exchange() {
   fi
 }
 
-echo "target,pq_hybrid_accepted,default_group,pq_detail,default_detail,pq_group,breaks_on_pq"
-while read -r t addr _ || [ -n "$t" ]; do
+echo "target,pq_hybrid_accepted,default_group,pq_detail,default_detail,pq_group,breaks_on_pq,site_name"
+while read -r t addr site _ || [ -n "$t" ]; do
   [ -n "$t" ] || continue
-  # Send the host part as the site name (SNI) only when it is a name, and connect to the pinned
-  # address, if any (tls_target, in common.sh).
-  tls_target "$t" "$addr"
+  # Send the site name given, or else the host part when it is a name, as the site name (SNI), and
+  # connect to the pinned address, if any (tls_target, in common.sh).
+  tls_target "$t" "$addr" "$site"
   host=$tls_sni; c=$tls_connect
   offer_groups "$c" "$host"
   default=; default_detail=
@@ -278,5 +280,5 @@ while read -r t addr _ || [ -n "$t" ]; do
       esac
     fi
   fi
-  echo "$t,${result%%,*},${default:-},${result#*,},$default_detail,$pq_group,$breaks"
+  echo "$t,${result%%,*},${default:-},${result#*,},$default_detail,$pq_group,$breaks,$site"
 done < "$TARGETS"

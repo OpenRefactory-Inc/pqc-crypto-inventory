@@ -57,6 +57,9 @@ class Finding:
     #             certificate a TLS server sends after its own (with depth, fingerprint_sha256, key,
     #             signature)
     #   subject, issuer, not_before, not_after (ISO 8601), key_id, key_usage, key_bits
+    #   site_name the site name sent to reach the asset, when not its own: a CDN's origin checked as
+    #             the CDN reaches it. It is part of what the finding describes (key, and the endpoint
+    #             rows), as a server hosting several sites can answer each differently.
     attrs: dict = field(default_factory=dict)
     # Filled in by classify.py
     risk: str = ""
@@ -68,9 +71,10 @@ class Finding:
         """Two findings with the same key describe the same thing. A certificate in a server's chain
         (attrs role intermediate or root) is told apart by its fingerprint, so an intermediate with the
         same key type as the server's own certificate stays its own finding, and the same intermediate
-        from testssl.sh and openssl is one."""
-        k = (self.asset.lower(), self.port, self.category, self.algorithm)
+        from testssl.sh and openssl is one. One reached with another site's name (attrs site_name) is
+        told apart by that name."""
         a = self.attrs or {}
+        k = (self.asset.lower(), self.port, a.get("site_name", ""), self.category, self.algorithm)
         if self.category == "certificate" and a.get("role") in ("intermediate", "root"):
             return k + (str(a.get("fingerprint_sha256", "")).upper(),)
         return k

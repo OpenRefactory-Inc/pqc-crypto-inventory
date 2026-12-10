@@ -5,14 +5,16 @@
 #
 # For each target, writes <output folder>/<target as a safe file name>.pem: a line
 # "# cert-chain target: www.example.com:443" (and "# cert-chain address: 192.0.2.10" for a name
-# pinned to an address), then every certificate the server sent, in the order sent, as PEM
-# (openssl s_client -showcerts). The first is the server's own certificate; the build records the
+# pinned to an address, and "# cert-chain site name: shop.example.com" for a CDN's origin checked
+# with the site's name, its file named for both), then every certificate the server sent, in the
+# order sent, as PEM (openssl s_client -showcerts). The first is the server's own certificate; the build records the
 # rest as intermediate certificates of the endpoint. A server that sends only its own certificate is
 # not flagged (a certificate a root issued needs no intermediate); the report names its issuer.
 #
 # Targets are read as pq-check.sh reads them (tls_target, in common.sh): host:port, or a name
 # pinned to an address ("www.example.com:443 192.0.2.1"), which connects to the address and sends
-# the name as the site name (SNI); an address target sends no site name.
+# the name as the site name (SNI); an address target sends no site name; a third field is the site
+# name to send instead ("10.0.0.5:443 10.0.0.5 shop.example.com").
 # Needs OpenSSL 3.5 or newer (set OPENSSL=/path/to/openssl if that is not the one on your PATH), so
 # servers with post-quantum certificates answer too. Each handshake may take PQ_CHECK_TIMEOUT
 # seconds (default 15), as in pq-check.sh. OpenSSL 3.5 offers post-quantum key exchange
@@ -53,18 +55,19 @@ chain_of() {
     sed -n '/-----BEGIN CERTIFICATE-----/,/-----END CERTIFICATE-----/p'
 }
 
-while read -r t addr _ || [ -n "$t" ]; do
+while read -r t addr site _ || [ -n "$t" ]; do
   [ -n "$t" ] || continue
-  tls_target "$t" "$addr"
+  tls_target "$t" "$addr" "$site"
   certs=$(chain_of)
   [ -n "$certs" ] || certs=$(chain_of -groups X25519:P-256:P-384)
   if [ -z "$certs" ]; then
-    warn "cert-chain: no certificate from $t${addr:+ at $addr}"
+    warn "cert-chain: no certificate from $t${addr:+ at $addr}${site:+ for $site}"
     continue
   fi
   {
     echo "# cert-chain target: $t"
     [ -z "$addr" ] || echo "# cert-chain address: $addr"
+    [ -z "$site" ] || echo "# cert-chain site name: $site"
     echo "$certs"
-  } > "$OUTDIR/$(safe_name "$t").pem"
+  } > "$OUTDIR/$(safe_name "$t${site:+ $site}").pem"
 done < "$TARGETS"

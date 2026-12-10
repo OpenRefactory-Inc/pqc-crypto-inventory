@@ -53,7 +53,8 @@ python3 -m pqcinv targets "$XML" --tls "$OUT/tls-targets.txt" --ssh "$OUT/ssh-ta
 # addresses. cdn.csv lists the names behind a CDN, of these and of EXTRA_TLS_TARGETS, so the report
 # can mark their results as the CDN's edge. CDN_ORIGINS ("site origin:port" lines) names the servers
 # behind CDN-fronted sites: an origin inside SCAN_RANGES is scanned as its own target (a name pinned
-# as above), and cdn-origins.csv says for each line whether it is scanned and why not.
+# as above), sending the site's name as the CDN does ("origin:port address site"), and
+# cdn-origins.csv says for each line whether it is scanned and why not.
 rm -f "$OUT/hostname-targets.txt" "$OUT/hostname-addresses.csv" "$OUT/hostnames-review.csv" "$OUT/cdn.csv" \
   "$OUT/cdn-origins.csv"
 args=()
@@ -93,28 +94,36 @@ fi
 if [ -n "${EXTRA_TLS_TARGETS:-}" ] && [ -f "$EXTRA_TLS_TARGETS" ]; then
   grep -v '^\s*#' "$EXTRA_TLS_TARGETS" | grep -v '^\s*$' >> "$OUT/tls-targets.txt" || true
 fi
-# One line per target (the first field), sorted. A target listed both pinned to an address and not
-# keeps its first pinned line.
-awk 'NF { if (!($1 in keep) || (NF > 1 && !($1 in pinned))) keep[$1] = $0; if (NF > 1) pinned[$1] = 1 }
+# One line per target (the first field) and site name to send (the third, for a CDN's origin), sorted.
+# A target listed both pinned to an address and not keeps its first pinned line.
+awk 'NF { k = $1 " " $3; if (!(k in keep) || (NF > 1 && !(k in pinned))) keep[k] = $0; if (NF > 1) pinned[k] = 1 }
      END { for (t in keep) print keep[t] }' "$OUT/tls-targets.txt" | LC_ALL=C sort > "$OUT/tls-targets.tmp"
 mv "$OUT/tls-targets.tmp" "$OUT/tls-targets.txt"
 log "$(wc -l < "$OUT/tls-targets.txt") TLS targets, $(wc -l < "$OUT/ssh-targets.txt") SSH targets"
 
 if have "$TESTSSL"; then
-  while read -r t addr _; do
+  while read -r t addr site _; do
     [ -n "$t" ] || continue
     # A name pinned to an address: testssl.sh connects to that address (--ip; an IPv6 address in
     # brackets, with -6) and still sends the name as the site name. The JSON file is named for
-    # name:port, as for any target.
+    # name:port, as for any target. testssl.sh sends the name it is given, so a CDN's origin checked
+    # with a site's name is given site:port, and its file is then filed under the origin.
     case "$addr" in
       "") pin=() ;;
       *:*) pin=(-6 "--ip=[$addr]") ;;
       *) pin=("--ip=$addr") ;;
     esac
-    log "testssl.sh $t${addr:+ at $addr}"
+    json="$OUT/testssl/$(safe_name "$t${site:+ $site}").json"
+    uri="$t"; [ -z "$site" ] || uri="$site:${t##*:}"
+    log "testssl.sh $t${addr:+ at $addr}${site:+ for $site}"
     "$TESTSSL" --quiet --warnings off --protocols --fs --server-defaults --overwrite ${pin[@]+"${pin[@]}"} \
-      --jsonfile "$OUT/testssl/$(safe_name "$t").json" "$t" >/dev/null 2>&1 \
+      --jsonfile "$json" "$uri" >/dev/null 2>&1 \
       || warn "testssl.sh reported a problem with $t (results may be partial)"
+    if [ -n "$site" ] && [ -f "$json" ]; then
+      origin="${t%:*}"; origin="${origin#[}"; origin="${origin%]}"
+      python3 -m pqcinv testssl-site "$json" --asset "$origin" --site "$site" ||
+        warn "Could not file the testssl.sh results for $site under its origin $t."
+    fi
   done < "$OUT/tls-targets.txt"
 else
   warn "testssl.sh not found (set TESTSSL in config.env). Skipping the detailed TLS scan."

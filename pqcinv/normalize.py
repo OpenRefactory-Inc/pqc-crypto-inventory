@@ -65,6 +65,13 @@ def endpoint(asset, port=None) -> str:
         v6 = False
     return f"[{asset}]:{port}" if v6 else f"{asset}:{port}"
 
+
+def with_site(text, site=None) -> str:
+    """TEXT (an asset or host:port) with the site name sent to reach it, when it isn't its own: a CDN's
+    origin checked as the CDN reaches it, "10.0.0.5:443 (shop.example.com)"."""
+    return f"{text} ({site})" if site else text
+
+
 # --- Key exchange groups (TLS named groups, ECDH curves) -------------------
 
 _GROUPS = {

@@ -1,5 +1,9 @@
 """testssl.sh JSON output (--jsonfile), from --protocols --fs --server-defaults.
 
+testssl.sh sends the name it is given as the site name. A CDN's origin checked with a site's name is
+given site:port with --ip, and file_under then files the results under the origin, with the site's
+name in each entry's "site_name", which becomes attrs site_name on every finding.
+
 The certificates a server sends after its own (intermediate_cert <#N>, a PEM) and a chain testssl.sh
 finds incomplete (cert_chain_of_trust "failed (chain incomplete).") are read as parsers/chain.py says.
 """
@@ -100,4 +104,23 @@ def parse(path):
             out.append(Finding(asset, "signature", n.sig_alg(finding), "testssl", port, "tls",
                                detail=f"certificate signed with {finding}", source_file=path,
                                attrs={"role": "cert_signature"}))
+    site = next((e["site_name"] for e in data if e.get("site_name")), "")
+    if site:
+        for f in out:
+            f.attrs = dict(f.attrs or {}, site_name=site)
     return out
+
+
+def file_under(path, asset, site):
+    """Rewrite the testssl.sh JSON file PATH, written for site:port at a pinned address, so its results
+    are ASSET's (the origin) as reached with SITE's name: each entry's "ip", "site/address", becomes
+    "asset/address", and gets "site_name"."""
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    for e in data:
+        ip = e.get("ip", "")
+        if ip.split("/")[0]:
+            e["ip"] = asset + "/" + ip.split("/", 1)[1] if "/" in ip else asset
+        e["site_name"] = site
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=1)

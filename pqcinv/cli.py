@@ -159,6 +159,13 @@ def cmd_cdn_ranges(args):
     return 0
 
 
+def cmd_testssl_site(args):
+    """File a testssl.sh JSON file, written for a site's name at a CDN's origin, under the origin."""
+    from .parsers.testssl import file_under
+    file_under(args.json, args.asset, args.site)
+    return 0
+
+
 def cmd_pq_groups(args):
     """Print the post-quantum TLS groups in "openssl list -tls-groups" output read from stdin, one
     per line, in the order pq-check.sh offers them: X25519MLKEM768 first, as browsers use it; then
@@ -226,6 +233,12 @@ def main(argv=None):
     c.set_defaults(func=cmd_cdn_ranges)
     g = sub.add_parser("pq-groups", help="pick the post-quantum groups from 'openssl list -tls-groups' on stdin")
     g.set_defaults(func=cmd_pq_groups)
+    s = sub.add_parser("testssl-site", help="file a testssl.sh JSON file checked with a site's name at a CDN's "
+                                            "origin under the origin (step 2 runs this)")
+    s.add_argument("json")
+    s.add_argument("--asset", required=True, help="the origin: a name or an address")
+    s.add_argument("--site", required=True, help="the site name testssl.sh sent")
+    s.set_defaults(func=cmd_testssl_site)
     args = p.parse_args(argv)
     return args.func(args)
 

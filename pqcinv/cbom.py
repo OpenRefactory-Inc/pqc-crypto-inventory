@@ -30,7 +30,7 @@ import uuid
 from . import __version__
 from .classify import RISK_ORDER
 from .merge import pq_key_exchange
-from .normalize import endpoint
+from .normalize import endpoint, with_site
 
 SUPPORTED_SPECS = ("1.6", "1.7")
 
@@ -206,7 +206,8 @@ def _slug(s) -> str:
 
 
 def _where(f) -> str:
-    return endpoint(f.asset, f.port)
+    """Where F was seen: host:port, with the site name sent to reach it when not its own."""
+    return with_site(endpoint(f.asset, f.port), (f.attrs or {}).get("site_name"))
 
 
 def _pq_key_exchange(findings):
@@ -508,13 +509,13 @@ def to_cbom(findings, spec="1.6"):
         # endpoint. It is in inventory.csv and the report.
         if f.service == "cloudfront-origin":
             continue
-        by_endpoint.setdefault((f.asset, f.port), []).append(f)
+        by_endpoint.setdefault((f.asset, f.port, (f.attrs or {}).get("site_name", "")), []).append(f)
 
-    for (asset, port), fs in by_endpoint.items():
+    for (asset, port, site), fs in by_endpoint.items():
         if all(f.category in ("check", "compatibility") for f in fs):
             continue    # a check with no answer (nothing listening, name not found), or only a
             #             compatibility problem: no crypto seen to record
-        where = endpoint(asset, port)
+        where = with_site(endpoint(asset, port), site)    # a site's name at a CDN's origin is its own service
         children = set()
         alg_refs = set()
 
@@ -572,9 +573,9 @@ def to_cbom(findings, spec="1.6"):
         worst = _worst(fs)
         edge = next((f.attrs["cdn"] for f in fs if (f.attrs or {}).get("cdn")), "")   # answered by a CDN edge
         if port is not None and svc in ("tls", "ssh"):
-            sref = b.service(f"service/{_slug(where)}", where, f"{svc}://{where}",
+            sref = b.service(f"service/{_slug(where)}", where, f"{svc}://{endpoint(asset, port)}",
                              service=svc, pq_key_exchange=_pq_key_exchange(fs),
-                             worst_risk=worst.risk if worst else "", cdn=edge)
+                             worst_risk=worst.risk if worst else "", cdn=edge, site_name=site)
             b.deps[sref].update(children)
         elif any(f.category == "policy" for f in fs):
             pol = [f for f in fs if f.category == "policy"]

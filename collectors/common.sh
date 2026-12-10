@@ -115,12 +115,13 @@ openssl_35() {
   fi
 }
 
-# tls_target TARGET [ADDRESS]: how to reach one line of tls-targets.txt ("host:port", or a name pinned
-# to an address: "www.example.com:443 192.0.2.1", the IPv6 address bracketed or not). Sets
-# tls_connect, the host:port to connect to (the pinned address, if any, an IPv6 address in brackets,
-# on the target's port), and tls_sni, the site name (SNI) to send: the host part when it is a name,
-# empty for an IPv4 or IPv6 address, as the protocol forbids an address there and some servers
-# reject one.
+# tls_target TARGET [ADDRESS [SITE]]: how to reach one line of tls-targets.txt ("host:port", or a
+# host pinned to an address: "www.example.com:443 192.0.2.1", the IPv6 address bracketed or not,
+# and for a CDN's origin the site whose name the CDN sends: "10.0.0.5:443 10.0.0.5 shop.example.com").
+# Sets tls_connect, the host:port to connect to (the pinned address, if any, an IPv6 address in
+# brackets, on the target's port), and tls_sni, the site name (SNI) to send: SITE if given, else the
+# host part when it is a name, empty for an IPv4 or IPv6 address, as the protocol forbids an address
+# there and some servers reject one.
 tls_target() {
   local t="$1" addr="${2:-}"
   tls_sni="${t%:*}"
@@ -128,6 +129,7 @@ tls_target() {
     \[*|*:*) tls_sni= ;;
   esac
   [[ "$tls_sni" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] && tls_sni=
+  [ -z "${3:-}" ] || tls_sni="$3"
   tls_connect="$t"
   if [ -n "$addr" ]; then
     addr="${addr#[}"; addr="${addr%]}"

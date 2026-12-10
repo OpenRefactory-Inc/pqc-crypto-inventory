@@ -97,7 +97,7 @@ class SiteName(unittest.TestCase):
         self.assertFalse([line for line in lines if "example.com:" in line], lines)
         # The CSV keeps name:port as the target.
         self.assertEqual([r.split(",")[0] for r in rows], ["www.example.com:1", "dh.example.com:2", "lb.example.com:3"])
-        self.assertEqual(rows[2].split(",")[-1], "yes")   # port 3 breaks on post-quantum offers
+        self.assertEqual(rows[2].split(",")[-2], "yes")   # port 3 breaks on post-quantum offers
 
     def test_an_address_in_brackets_is_accepted_too(self):
         _, lines = self.run_pq_check("v6.example.com:1 [2001:db8::13]")
@@ -305,14 +305,14 @@ class SiteNameLive(unittest.TestCase):
     def test_each_name_gets_its_own_result(self):
         p = self.proxy()
         rows = self.run_pq_check("pq.test:%d" % p.port, "classic.test:%d" % p.port)
-        self.assertEqual(rows, ["pq.test:%d,yes,X25519MLKEM768,,,X25519MLKEM768," % p.port,
-                                "classic.test:%d,no,X25519,%s,,," % (p.port, refused_all())])
+        self.assertEqual(rows, ["pq.test:%d,yes,X25519MLKEM768,,,X25519MLKEM768,," % p.port,
+                                "classic.test:%d,no,X25519,%s,,,," % (p.port, refused_all())])
         self.assertEqual(set(p.names), {"pq.test", "classic.test"})
 
     def test_ipv4_target_sends_no_site_name(self):
         p = self.proxy()
         rows = self.run_pq_check("127.0.0.1:%d" % p.port)
-        self.assertEqual(rows, ["127.0.0.1:%d,no,X25519,%s,,," % (p.port, refused_all())])
+        self.assertEqual(rows, ["127.0.0.1:%d,no,X25519,%s,,,," % (p.port, refused_all())])
         self.assertTrue(p.names)
         self.assertEqual(set(p.names), {None})
 
@@ -324,22 +324,30 @@ class SiteNameLive(unittest.TestCase):
     def test_names_pinned_to_an_address_each_get_their_own_result(self):
         p = self.proxy()
         rows = self.run_pinned("pq.test:%d 127.0.0.1" % p.port, "classic.test:%d 127.0.0.1" % p.port)
-        self.assertEqual(rows, ["pq.test:%d,yes,X25519MLKEM768,,,X25519MLKEM768," % p.port,
-                                "classic.test:%d,no,X25519,%s,,," % (p.port, refused_all())])
+        self.assertEqual(rows, ["pq.test:%d,yes,X25519MLKEM768,,,X25519MLKEM768,," % p.port,
+                                "classic.test:%d,no,X25519,%s,,,," % (p.port, refused_all())])
+        self.assertEqual(set(p.names), {"pq.test", "classic.test"})
+
+    def test_an_origin_checked_with_each_site_name_gets_each_site_result(self):
+        # A CDN's origin (#24): the address, sending each site's name in turn, as the CDN does.
+        p = self.proxy()
+        rows = self.run_pinned("127.0.0.1:%d 127.0.0.1 pq.test" % p.port, "127.0.0.1:%d 127.0.0.1 classic.test" % p.port)
+        self.assertEqual(rows, ["127.0.0.1:%d,yes,X25519MLKEM768,,,X25519MLKEM768,,pq.test" % p.port,
+                                "127.0.0.1:%d,no,X25519,%s,,,,classic.test" % (p.port, refused_all())])
         self.assertEqual(set(p.names), {"pq.test", "classic.test"})
 
     @unittest.skipUnless(have_ipv6_loopback(), "needs IPv6 on ::1")
     def test_a_name_pinned_to_an_ipv6_address(self):
         p = self.proxy("::1")
         rows = self.run_pinned("pq.test:%d ::1" % p.port)
-        self.assertEqual(rows, ["pq.test:%d,yes,X25519MLKEM768,,,X25519MLKEM768," % p.port])
+        self.assertEqual(rows, ["pq.test:%d,yes,X25519MLKEM768,,,X25519MLKEM768,," % p.port])
         self.assertEqual(set(p.names), {"pq.test"})
 
     @unittest.skipUnless(have_ipv6_loopback(), "needs IPv6 on ::1")
     def test_ipv6_target_sends_no_site_name(self):
         p = self.proxy("::1")
         rows = self.run_pq_check("[::1]:%d" % p.port)
-        self.assertEqual(rows, ["[::1]:%d,no,X25519,%s,,," % (p.port, refused_all())])
+        self.assertEqual(rows, ["[::1]:%d,no,X25519,%s,,,," % (p.port, refused_all())])
         self.assertTrue(p.names)
         self.assertEqual(set(p.names), {None})
 

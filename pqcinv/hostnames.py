@@ -17,7 +17,7 @@ import re
 import socket
 from dataclasses import dataclass, field
 
-from .normalize import split_target
+from .normalize import endpoint, split_target
 
 _LABEL = r"(?!-)[a-z0-9_-]{1,63}(?<!-)"
 _NAME = re.compile(rf"^{_LABEL}(\.{_LABEL})*$")
@@ -156,7 +156,7 @@ def _addresses(name, resolve):
 
 @dataclass
 class Origins:
-    targets: list = field(default_factory=list)   # "origin:port address" for a name, "addr:port" for an address
+    targets: list = field(default_factory=list)   # "origin:port address site": the site's name is sent
     mapping: list = field(default_factory=list)   # (origin name, address, scanned port or ""), as Checked.mapping
     rows: list = field(default_factory=list)      # (site, origin, port, "yes" or "no", reason not scanned)
     warnings: list = field(default_factory=list)
@@ -165,11 +165,12 @@ class Origins:
 def check_origins(lines, networks, found, resolve=resolve):
     """CDN_ORIGINS lines, "site origin:port" (origin a name or an address, an IPv6 address in brackets;
     port 443 if left out): the origin servers behind CDN-fronted sites. An origin is scanned as its own
-    target only inside SCAN_RANGES. An address origin is added as addr:port when nmap found a TLS
-    service on that port there. A name origin follows the
-    rule for website names: every address it resolves to inside SCAN_RANGES, pinned to the first of
-    them where nmap found a TLS service on that port, "origin:port address". Every line gets a row
-    saying whether it is scanned and, if not, why."""
+    target only inside SCAN_RANGES. An address origin is added when nmap found a TLS service on that
+    port there. A name origin follows the rule for website names: every address it resolves to inside
+    SCAN_RANGES, pinned to the first of them where nmap found a TLS service on that port. Either way
+    the target is "origin:port address site": the scanners connect to the address and send the site's
+    name, as the CDN does, so a server hosting several sites answers for this one. Every line gets a
+    row saying whether it is scanned and, if not, why."""
     out = Origins()
     for raw in lines:
         line = raw.strip()
@@ -196,11 +197,11 @@ def check_origins(lines, networks, found, resolve=resolve):
         elif is_addr and pinned is None:
             why = f"no TLS service found on port {port}"
         elif is_addr:
-            out.targets.append(f"[{origin}]:{port}" if addrs[0].version == 6 else f"{origin}:{port}")
+            out.targets.append(f"{endpoint(origin, port)} {origin} {site}")
         elif pinned is None:
             why = f"no TLS service found on port {port} at its addresses"
         else:
-            out.targets.append(f"{origin}:{port} {pinned}")
+            out.targets.append(f"{origin}:{port} {pinned} {site}")
             out.mapping += [(origin, str(a), str(port) if a == pinned else "") for a in addrs]
         out.rows.append((site, origin, port, "no" if why else "yes", why))
     return out
