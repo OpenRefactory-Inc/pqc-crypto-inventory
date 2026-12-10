@@ -19,8 +19,9 @@ SECTIONS = [
     ("1. Weak today", "Broken or deprecated regardless of quantum computers. Fix these first.",
      lambda f: f.risk == "weak-now"),
     ("2. Certificates on 256-bit curves",
-     "Google stops trusting P-256 root and intermediate CA certificates after March 17, 2027. "
-     "Check the issuing CA of each of these.",
+     "Google stops trusting P-256 root and intermediate CA certificates after March 17, 2027. The "
+     "intermediate certificates each site sends are rated too. After the table: the chain behind each site, "
+     "and the sites whose own certificate is fine but whose intermediate is not.",
      lambda f: f.risk == "ec256-sig" and f.category == "certificate"),
     ("3. Key exchange on 256-bit curves",
      "Turn on hybrid post-quantum key exchange (for example X25519MLKEM768) where the software supports it.",
@@ -54,6 +55,100 @@ def inventory_rows(findings):
 def _cell(s, limit=90):
     s = str(s if s is not None else "").replace("|", "/").replace("\n", " ")
     return s if len(s) <= limit else s[: limit - 3] + "..."
+
+
+_CHAIN_ROLES = ("intermediate", "root")
+
+
+def _what(f):
+    """The "What" column: a certificate in a server's chain says so."""
+    role = (f.attrs or {}).get("role")
+    return f"{role} certificate" if f.category == "certificate" and role in _CHAIN_ROLES else f.category
+
+
+def _chain_cert(f):
+    a = f.attrs or {}
+    return f"{a.get('subject') or '?'} ({f.algorithm}, expires {str(a.get('not_after') or '?')[:10]})"
+
+
+def _not_recorded(rows, eps, max_rows):
+    """Section 2's sites with no chain recorded (cert-chain.sh failed and no testssl.sh chain), whose own
+    certificate a CA issued: their intermediates are unknown."""
+    sites = []
+    for f in rows:
+        a = f.attrs or {}
+        if f.port is None or a.get("role") in _CHAIN_ROLES or (f.asset, f.port) in eps:
+            continue
+        if a.get("subject") and a.get("subject") == a.get("issuer"):
+            continue                          # self-signed: there is no chain behind it
+        site = endpoint(f.asset, f.port)
+        if site not in sites:
+            sites.append(site)
+    if not sites:
+        return []
+    more = f" and {len(sites) - max_rows} more" if len(sites) > max_rows else ""
+    return [f"Intermediate certificates not recorded for {', '.join(sites[:max_rows])}{more}: check them by hand "
+            "(openssl s_client -showcerts -connect host:port).", ""]
+
+
+def _chains(findings, rows, max_rows):
+    """Section 2's tables: the certificates each site sends after its own, and the sites whose own
+    certificate is fine but whose chain has a certificate on a 256-bit curve (or one weak today). Then
+    the sites of ROWS (section 2's findings) whose chain was not recorded."""
+    eps = {}
+    for f in findings:
+        a = f.attrs or {}
+        new = {"own": [], "chain": [], "incomplete": False}
+        if f.category == "certificate" and a.get("role") in _CHAIN_ROLES:
+            eps.setdefault((f.asset, f.port), new)["chain"].append(f)
+        elif f.category == "compatibility" and a.get("chain_incomplete"):
+            eps.setdefault((f.asset, f.port), new)["incomplete"] = True
+        elif f.category == "certificate" and a.get("certs_sent"):
+            eps.setdefault((f.asset, f.port), new)      # cert-chain.sh recorded what this site sends
+    if not eps:
+        return _not_recorded(rows, eps, max_rows)
+    for f in findings:
+        if f.category == "certificate" and (f.asset, f.port) in eps and \
+                (f.attrs or {}).get("role") not in _CHAIN_ROLES:
+            eps[(f.asset, f.port)]["own"].append(f)
+    keys = sorted(eps, key=lambda k: (k[0], k[1] or 0))
+    L = ["#### The chain behind each site", "",
+         "The certificates each site sends after its own, in order: subject, key and expiry.", "",
+         "| Site | Port | Own certificate | Intermediate certificates |", "| --- | --- | --- | --- |"]
+    for k in keys[:max_rows]:
+        e = eps[k]
+        chain = sorted(e["chain"], key=lambda f: (f.attrs or {}).get("depth") or 0)
+        sent = "; ".join(_chain_cert(f) for f in chain)
+        if not chain and any((o.attrs or {}).get("certs_sent") == 1 for o in e["own"]):
+            # Not flagged: a root may be left out, so this is a complete chain if a root issued it.
+            issuer = next(((o.attrs or {}).get("issuer") for o in e["own"] if (o.attrs or {}).get("issuer")), "?")
+            sent = f"only its own certificate sent (issuer: {issuer})"
+        if e["incomplete"]:
+            sent = (sent + "; " if sent else "") + "intermediate not sent: some clients will fail to connect"
+        own = ", ".join(dict.fromkeys(f.algorithm for f in e["own"])) or "not recorded"
+        L.append(f"| {_cell(k[0], 60)} | {k[1] or ''} | {_cell(own, 40)} | {_cell(sent, 200)} |")
+    if len(keys) > max_rows:
+        L.append(f"\n{len(keys) - max_rows} more in inventory.csv.")
+    L.append("")
+    bad = ("weak-now", "ec256-sig")
+    fine = [(k, f) for k in keys for f in sorted(eps[k]["chain"], key=lambda f: (f.attrs or {}).get("depth") or 0)
+            if f.risk in bad and eps[k]["own"] and not any(o.risk in bad for o in eps[k]["own"])]
+    L += ["#### Sites whose own certificate is fine but whose intermediate is not", "",
+          "The site's own certificate is not on a 256-bit curve, but a certificate in the chain it sends is "
+          "(or is weak today), so browsers that stop trusting it stop trusting the site.", ""]
+    if not fine:
+        L += ["None.", ""]
+        return L + _not_recorded(rows, eps, max_rows)
+    L += ["| Site | Port | Own certificate | Intermediate | Key | Expires | Risk |",
+          "| --- | --- | --- | --- | --- | --- | --- |"]
+    for (asset, port), f in fine[:max_rows]:
+        own = ", ".join(dict.fromkeys(o.algorithm for o in eps[(asset, port)]["own"]))
+        L.append(f"| {_cell(asset, 60)} | {port or ''} | {_cell(own, 40)} | {_cell((f.attrs or {}).get('subject'))} | "
+                 f"{f.algorithm} | {str((f.attrs or {}).get('not_after') or '')[:10]} | {f.risk} |")
+    if len(fine) > max_rows:
+        L.append(f"\n{len(fine) - max_rows} more in inventory.csv.")
+    L.append("")
+    return L + _not_recorded(rows, eps, max_rows)
 
 
 def _sites_behind_cdn(assets, cdns, max_rows):
@@ -218,6 +313,7 @@ def markdown(findings, assets, used, max_rows=200, cdns=None):
     L.append("")
     for title, why, test in SECTIONS:
         rows = [f for f in findings if test(f)]
+        chains = _chains(findings, rows, max_rows) if title.startswith("2.") else []
         L.append(f"### {title} ({len(rows)})")
         L.append("")
         L.append(why)
@@ -225,15 +321,17 @@ def markdown(findings, assets, used, max_rows=200, cdns=None):
         if not rows:
             L.append("Nothing found.")
             L.append("")
+            L += chains
             continue
         L.append("| Asset | Port | What | Algorithm | Seen by | Why |")
         L.append("| --- | --- | --- | --- | --- | --- |")
         for f in rows[:max_rows]:
-            L.append(f"| {_cell(f.asset, 60)} | {f.port or ''} | {f.category} | {_cell(f.algorithm, 50)} | "
+            L.append(f"| {_cell(f.asset, 60)} | {f.port or ''} | {_what(f)} | {_cell(f.algorithm, 50)} | "
                      f"{', '.join(f.sources or [f.source])} | {_cell(f.reason)} |")
         if len(rows) > max_rows:
             L.append(f"\n{len(rows) - max_rows} more in inventory.csv.")
         L.append("")
+        L += chains
     pq = [f for f in findings if f.risk == "pq-ready"]
     L.append(f"## Already post-quantum ({len(pq)})")
     L.append("")

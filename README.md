@@ -67,7 +67,7 @@ For better results also install [testssl.sh](https://testssl.sh), [ssh-audit](ht
 | Step | Collector | What it finds |
 | --- | --- | --- |
 | 1. List what you run | `config.env` | Your ranges, domains, servers, images, cloud accounts and vendors. |
-| 2. Scan your network | `collectors/02-network/` | Every TLS and SSH service, what it supports, and whether it accepts post-quantum key exchange. Over UDP: the key exchange groups each IPsec VPN gateway accepts, whether old IKEv1 still works, and which web hosts offer QUIC. |
+| 2. Scan your network | `collectors/02-network/` | Every TLS and SSH service, what it supports, whether it accepts post-quantum key exchange, and the certificate chain each TLS service sends. Over UDP: the key exchange groups each IPsec VPN gateway accepts, whether old IKEv1 still works, and which web hosts offer QUIC. |
 | 3. Certificates, login keys and DNS | `collectors/03-identity/` | Public certificates from Certificate Transparency, the signing keys of your SSO (OpenID Connect and SAML) and of CI token issuers such as GitHub Actions, and (with `GITHUB_ORG`) the SSH and signing keys your organization's members and repos have registered on GitHub. From DNS: DNSSEC signing keys, DKIM email signing keys and Encrypted Client Hello keys. |
 | 4. Servers, containers and credentials | `collectors/04-hosts/` | Crypto libraries installed and loaded, crypto built into running programs (the Go version, Rust crates like rustls and ring, or a compiled-in OpenSSL), SSH and web server settings, WireGuard and strongSwan VPN settings, container image libraries, and the keys people use: SSH keys in the agent, in `~/.ssh` and in `authorized_keys`, GPG keys, Git commit signing, and whether the SSH client asks for post-quantum key exchange. |
 | 5. Listen to your network | `collectors/05-network-listen/` | What real traffic uses, in both directions, from Zeek logs. |
@@ -130,6 +130,28 @@ recorded, and `match-viewer` in an older file without the viewer protocol policy
 A CloudFront alias that step 2 resolved inside `SCAN_RANGES` and scanned there is not marked as a
 CDN edge: what was scanned is your own server.
 
+Step 2 also records the certificate chain behind each site, since browsers judge a site by every
+certificate in it: Chrome stops trusting P-256 root and intermediate CA certificates after March 17,
+2027, whatever the site's own certificate is. `collectors/02-network/cert-chain.sh` connects to each
+line of `tls-targets.txt` as pq-check.sh does (a pinned name at its address, with the name as the site
+name; an address with no site name; within `PQ_CHECK_TIMEOUT` seconds; OpenSSL 3.5 or newer, from
+`OPENSSL` or the PATH) and writes every certificate the server sends, in order, to
+`results/02-network/chains/<target>.pem`. testssl.sh records the intermediates too, when it is
+installed. The build reads each intermediate's key, signature algorithm, subject, issuer and expiry
+from the certificate itself, records it as a certificate finding of the endpoint (`role`
+`intermediate`, or `root` for a self-signed root a server sends), rated like the site's own
+certificate, so a P-256 intermediate is in report section 2 and an RSA one is not quantum-safe. The
+same intermediate from testssl.sh and cert-chain.sh is one finding. Section 2 also lists the chain
+behind each site, and the sites whose own certificate is fine but whose intermediate is not, such as
+an RSA certificate issued by a P-256 intermediate. A server that testssl.sh finds "chain
+incomplete" is rated review: it does not send its intermediate certificate, and some clients will
+fail to connect. A server that sends only its own certificate is not flagged from cert-chain.sh
+alone, since a certificate a root issued needs no intermediate (and roots may be left out); the
+chain table says "only its own certificate sent" and names its issuer. A site in section 2 whose
+chain was not recorded at all is named, so you can check its intermediates by hand. cert-chain.sh
+asks again offering only classical groups when a server drops or resets the post-quantum offer
+OpenSSL 3.5 makes by default, and skips a certificate the build can't read with a warning.
+
 You can run any collector on its own. You can also skip the collectors and drop tool output
 you already have into `results/`: files are recognized by their content, not their name.
 Then run `./run-all.sh --build-only`.
@@ -139,9 +161,10 @@ Then run `./run-all.sh --build-only`.
 | Tool | Output it reads |
 | --- | --- |
 | nmap | XML (`-oX`) with `ssl-cert`, `ssl-enum-ciphers`, `ssh2-enum-algos` |
-| testssl.sh | JSON (`--jsonfile`) from `--protocols --fs --server-defaults`. A name target is checked with the name as the site name (SNI); a name pinned to an address is checked at that address with `--ip` |
+| testssl.sh | JSON (`--jsonfile`) from `--protocols --fs --server-defaults`, including the intermediate certificates the server sends (`intermediate_cert`, read from their PEM) and a chain it finds incomplete (`cert_chain_of_trust`). A name target is checked with the name as the site name (SNI); a name pinned to an address is checked at that address with `--ip` |
 | ssh-audit | JSON (`-j`) |
 | pq-check.sh | CSV from `collectors/02-network/pq-check.sh` (needs OpenSSL 3.5+). It offers each post-quantum group that OpenSSL lists, one per handshake: X25519MLKEM768 first, then the other hybrids, then pure ML-KEM strongest first (ML-KEM-512 last); `pq_group` names the first one accepted. If OpenSSL's group list can't be read it warns and offers only X25519MLKEM768. `pq_hybrid_accepted` is `unknown`, not `no`, when no group was accepted and the server gave no clear answer (timed out, connection refused or reset, or, when no group got a "no shared group" alert, any other TLS alert); the report lists those endpoints to check again, unless testssl or the TLS versions already settle it. TLS 1.2 RSA key exchange is recorded as `default_group` `RSA-N`, with the server's key size. `default_detail` is set when a Diffie-Hellman key too small for OpenSSL 3 had its size read at security level 0. When X25519MLKEM768 gets no answer (or a TLS alert other than "no shared group") and the default handshake agrees on nothing, one more handshake offers only classical groups; if that works, `breaks_on_pq` is `yes`, rated weak-now and listed near the top of the report, as browsers may fail to connect. If X25519MLKEM768 timed out, it is offered once more after the classical offer works, and a server that then answers it gets the normal `yes` or `no`. So a host that never answers costs up to two time limits, and one that drops only post-quantum offers up to three. `PQ_CHECK_TIMEOUT` sets the seconds per handshake (default 15). Targets are `name:port`, `192.0.2.1:port` or `[2001:db8::1]:port`, one per line; a name is sent as the site name (SNI) in every handshake, an address is not, as the protocol forbids it. A name may be pinned to an address with a second field, `www.example.com:443 192.0.2.1` or `www.example.com:443 2001:db8::1` (no brackets): it is then checked at that address, and the `target` column still says `www.example.com:443` |
+| cert-chain.sh | `chains/<target>.pem` from `collectors/02-network/cert-chain.sh` (needs OpenSSL 3.5+): a `# cert-chain target: name:port` line (and `# cert-chain address:` for a pinned name), then every certificate the server sent, in order, as PEM (`openssl s_client -showcerts`). The first is the site's own certificate; the rest are its intermediate certificates, read with the package's own X.509 reader (no openssl needed to build). Targets, the time limit (`PQ_CHECK_TIMEOUT`) and the site name are handled as in pq-check.sh |
 | hostname-addresses.csv | `name,address,scanned_ports` CSV from step 2, one row per address of each scanned website name; `scanned_ports` lists the ports the name was scanned on at the address it was pinned to, and is empty for its other addresses. Not cryptography: it lines up names and addresses in `assets.csv` and the report |
 | cdn.csv, cdn-origins.csv | CSV from step 2: `name,cdn,matched_by,addresses` for each name behind a CDN, and `site,origin,port,scanned,reason` for each `CDN_ORIGINS` line. Not cryptography: they mark CDN edges and line up sites with their origins in `assets.csv` (the `cdn` column) and the report |
 | ike-probe.py | JSON lines from `collectors/02-network/udp-check.sh`: IKEv2 groups, plus IKEv1 via ike-scan if installed |
@@ -165,7 +188,7 @@ set `CBOM_SPEC=1.7` in `config.env` (or `--cbom-spec 1.7`) for the newer version
 | CycloneDX | What goes in it |
 | --- | --- |
 | `algorithm` asset | Every distinct algorithm, with primitive (`kem`, `key-agree`, `signature`, ...), curve, parameter set, OID, classical security level and NIST quantum security level (0 means not quantum-safe). 1.7 adds the algorithm family and the standard curve name. |
-| `certificate` asset | Every certificate seen, with subject, issuer, validity dates, a link to its signature algorithm and a link to its public key. 1.7 adds the serial number and SHA-256 fingerprint. |
+| `certificate` asset | Every certificate seen, with subject, issuer, validity dates, a link to its signature algorithm and a link to its public key. 1.7 adds the serial number and SHA-256 fingerprint. The intermediate certificates sites send are certificate assets too, one per certificate (by fingerprint), with each endpoint that sends it in `evidence.occurrences` and a link from each endpoint's service. |
 | `related-crypto-material` asset | Certificate public keys, SSH host keys, SSO signing keys, DNSSEC and DKIM keys and cloud KMS keys, each linked to its algorithm, with key size and state where known. |
 | `protocol` asset | Each TLS, SSH or IKE version on each endpoint, and QUIC, linked to the algorithms seen there. (QUIC is type `quic` in 1.7 and `other` in 1.6, which has no QUIC type.) |
 | `library` component | Crypto libraries on servers and in container images, with versions. |
@@ -175,9 +198,8 @@ set `CBOM_SPEC=1.7` in `config.env` (or `--cbom-spec 1.7`) for the newer version
 Risk levels are kept as `pqcinv:risk` and `pqcinv:reason` properties, so tools that read CycloneDX
 see them too. Each algorithm lists where it was seen in its `evidence.occurrences`.
 
-Two simplifications to know about: a protocol is linked to every algorithm seen on its endpoint
-(except that post-quantum KEMs are left off TLS 1.2, which can't use them), and certificate chains
-are not modeled, only the certificate each endpoint presents.
+One simplification to know about: a protocol is linked to every algorithm seen on its endpoint
+(except that post-quantum KEMs are left off TLS 1.2, which can't use them).
 
 The common finding format is described in [`docs/finding-format.md`](docs/finding-format.md).
 To add a tool, write a parser in `pqcinv/parsers/` with a `sniff()` and a `parse()` function.

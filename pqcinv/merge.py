@@ -183,7 +183,8 @@ def rollup(findings, names=None, cdns=None):
                                   "kex": [], "auth": [], "protocols": [], "other": [], "risks": set(),
                                   "sources": set(), "pq_kex": False, "default_classical": "",
                                   "fallbacks": [], "pq_unknown": [], "pq_unknown_why": [],
-                                  "breaks": [], "classical_only": [], "findings": []})
+                                  "breaks": [], "classical_only": [], "chain_incomplete": False,
+                                  "findings": []})
         a["findings"].append(f)
         a["risks"].add(f.risk)
         a["sources"].update(f.sources or [f.source])
@@ -205,6 +206,8 @@ def rollup(findings, names=None, cdns=None):
             a["pq_unknown"].append(f.reason)
             if f.attrs.get("pq_detail"):
                 a["pq_unknown_why"].append(f.attrs["pq_detail"])
+        elif f.category == "compatibility" and (f.attrs or {}).get("chain_incomplete"):
+            a["chain_incomplete"] = True
         elif f.category == "compatibility":
             a["breaks"].append(f.reason)
         else:
@@ -219,6 +222,8 @@ def rollup(findings, names=None, cdns=None):
         if a["breaks"]:
             notes.append("Breaks when a client offers post-quantum key exchange: browsers that offer it "
                          "may fail to connect.")
+        if a["chain_incomplete"]:
+            notes.append("Does not send its intermediate certificate: some clients will fail to connect.")
         if pq == "unknown":
             notes.extend(dict.fromkeys(a["pq_unknown"]))
         elif pq == "no" and a["service"] in ("tls", "ssh") and not a["breaks"]:
