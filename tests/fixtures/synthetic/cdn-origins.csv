@@ -1,0 +1,2 @@
+site,origin,port,scanned,reason
+static.example.com,10.0.0.30,443,yes,

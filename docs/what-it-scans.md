@@ -16,6 +16,11 @@ Step 2 finds every service that sets up an encrypted connection and asks it what
 - **What you'll find:** every open TLS and SSH port, the TLS versions each allows, its key exchange groups, and its certificate's key, signature, owner and expiry date. Expect old appliances with TLS 1.0, printers with RSA-1024 certificates, and many P-256 certificates.
 - **Gap:** nmap only checks the ports you list, so add mail and directory ports (25, 587, 143, 389). It also doesn't recognize post-quantum groups yet, which is why the next checks exist.
 
+**Website names**
+
+- **How:** the tool also checks your domains and the names step 3 found in certificate logs on its last run. A name is scanned only if it points inside your ranges; the rest are listed for review.
+- **What you'll find:** the site people actually visit, not just the default site a shared server shows. The report lines up each name with its addresses.
+
 **A closer look at TLS**
 
 - **How:** testssl.sh connects to each TLS service nmap found and tests every protocol, group and certificate detail.
@@ -28,8 +33,19 @@ Step 2 finds every service that sets up an encrypted connection and asks it what
 
 **Supported versus used**
 
-- **How:** OpenSSL 3.5 makes two connections to each TLS server. The first asks only for X25519MLKEM768; the second is an ordinary connection.
-- **What you'll find:** whether the server accepts post-quantum key exchange, and what a normal client actually gets. A server can support post-quantum key exchange and still hand most clients a classical curve. The report calls that out.
+- **How:** OpenSSL 3.5 offers each TLS server every post-quantum group it knows, one connection at a time, then makes an ordinary connection.
+- **What you'll find:** whether the server accepts post-quantum key exchange, with which group, and what a normal client actually gets, with its size (P-256, DH-1024, RSA-2048). A server can support post-quantum key exchange and still hand most clients a classical curve. The report calls that out.
+- **Also flagged:** a server that doesn't answer is listed as not checked, not as a "no". A server that breaks when offered post-quantum key exchange, as some old load balancers do, is flagged, since browsers that offer it can't connect.
+
+**Certificate chains**
+
+- **How:** OpenSSL collects the certificates each server sends. testssl.sh's copy is read too.
+- **What you'll find:** the intermediate certificates behind each site. Chrome stops trusting P-256 intermediates after March 2027, so a site with a fine certificate can still be at risk. The report lists these.
+
+**Sites behind a CDN**
+
+- **How:** names are matched against a list of CDNs, such as CloudFront, Cloudflare, Fastly and Akamai. To check the server behind a CDN site, its origin, list it in `CDN_ORIGINS`.
+- **What you'll find:** which sites a CDN answers for. A CDN covers only the visitor's half of the connection, so the report counts these sites separately and shows both halves side by side.
 
 **IPsec VPN gateways**
 
@@ -49,7 +65,7 @@ Step 3 reads cryptography that your organization publishes on purpose. Most of i
 **Public certificates**
 
 - **How:** the tool looks up your domains in Certificate Transparency logs through crt.sh. Every publicly trusted certificate is recorded there.
-- **What you'll find:** a list of hostnames that have certificates. It isn't a finding by itself. It's a check on step 1: hostnames you didn't know about are services to add to the scan.
+- **What you'll find:** a list of hostnames that have certificates. It isn't a finding by itself. Step 2 scans these names on its next run, if they point inside your ranges.
 
 **Single sign-on signing keys (OpenID Connect)**
 
@@ -156,7 +172,7 @@ Step 6 reads your AWS accounts' crypto settings through the AWS CLI. It only rea
 It looks at eight services in each account and region:
 
 - **Load balancer listeners:** the TLS security policy on each. Older policies still allow TLS 1.0, and only some newer ones offer post-quantum key exchange.
-- **CloudFront distributions and API Gateway domains:** the minimum TLS version each allows. That setting doesn't say whether post-quantum key exchange is offered, so the report suggests checking the hostname with step 2.
+- **CloudFront distributions and API Gateway domains:** the minimum TLS version each allows. That setting doesn't say whether post-quantum key exchange is offered, so the report suggests checking the hostname with step 2. For CloudFront, the tool also reads how it connects to the servers behind it; plain HTTP or TLS 1.0 there is weak today.
 - **Certificate Manager (ACM) certificates:** each certificate's key type and expiry date. Expect mostly RSA-2048, with some P-256.
 - **KMS keys:** each key's type and what it's used for. AES keys are fine. RSA and elliptic-curve keys used for signing or encryption are not quantum-safe.
 - **EC2 key pairs:** the type of each SSH key pair, RSA or Ed25519.
@@ -169,4 +185,4 @@ Azure, Google Cloud and Cloudflare aren't covered yet.
 
 **Step 7: Ask your vendors.** SaaS tools and closed appliances can't be scanned, so you ask. The repo has a short list of questions to send, and a spreadsheet for the answers: does the product support post-quantum cryptography, by when, and with which algorithms. These are vendor claims, not measurements, and the report labels them that way.
 
-**Step 8: Put it all together.** The tool reads every result file from steps 2 to 7 and turns each into findings in one common format. It gives each algorithm a single name (P-256 has five spellings across these tools), rates every finding, and merges duplicates. A server that offers post-quantum key exchange isn't marked down for the classical fallbacks it keeps for older clients. The result is five files: a report ranked by what to fix first, a spreadsheet of findings, a spreadsheet of endpoints, the raw findings, and a CBOM in the CycloneDX standard.
+**Step 8: Put it all together.** The tool reads every result file from steps 2 to 7 and turns each into findings in one common format. It gives each algorithm and each host a single name (P-256 has five spellings across these tools), rates every finding, and merges duplicates. A server that offers post-quantum key exchange isn't marked down for the classical fallbacks it keeps for older clients. The result is five files: a report ranked by what to fix first, a spreadsheet of findings, a spreadsheet of endpoints, the raw findings, and a CBOM in the CycloneDX standard.

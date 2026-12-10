@@ -1,0 +1,10 @@
+target,pq_hybrid_accepted,default_group,pq_detail,default_detail,pq_group,breaks_on_pq
+legacy-lb.example.com:443,no,X25519,breaks when offered post-quantum key exchange,agreed only when no post-quantum group was offered,,yes
+10.0.0.40:443,unknown,,timed out,,,
+old-portal.example.com:443,no,DH-1024,server chose another key exchange,client refused the key as too small; size read at security level 0,,
+mail.example.com:993,no,RSA-2048,server chose another key exchange,,,
+shop.example.com:443,yes,X25519,,,SecP256r1MLKEM768,
+portal.example.com:443,yes,X25519MLKEM768,,,X25519MLKEM768,
+10.0.0.21:443,yes,X25519MLKEM768,,,X25519MLKEM768,
+static.example.com:443,yes,X25519MLKEM768,,,X25519MLKEM768,
+10.0.0.30:443,no,X25519,refused every post-quantum group OpenSSL 3.5.4 could offer (6),,,

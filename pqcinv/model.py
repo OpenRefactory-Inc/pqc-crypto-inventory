@@ -20,7 +20,9 @@ CATEGORIES = (
     "policy",         # managed TLS policies (cloud load balancers, system crypto policy)
     "vendor",         # answers from vendors
     "check",          # a check that got no clear answer, e.g. pq-check.sh "unknown"
-    "compatibility",  # clients that may fail to connect, e.g. a server that breaks on post-quantum offers
+    "compatibility",  # clients that may fail to connect: a server that breaks on post-quantum offers
+                      # (attrs breaks_on_pq), or one that does not send its intermediate certificate
+                      # (attrs chain_incomplete)
     "address",        # not crypto: a website name (asset) and an address it resolved to (algorithm),
                       # so the report can line up names and addresses; kept out of the inventory
     "cdn",            # not crypto: a website name (asset) behind a CDN (algorithm), so its scan results are
@@ -51,7 +53,9 @@ class Finding:
     detail: str = ""                 # the raw value from the tool
     source_file: str = ""
     # Extra structured details some sources know, used by the CBOM export:
-    #   role      cert_key, cert_signature, host_key, sso_key, kms_key
+    #   role      cert_key, cert_signature, host_key, sso_key, kms_key; intermediate or root for a
+    #             certificate a TLS server sends after its own (with depth, fingerprint_sha256, key,
+    #             signature)
     #   subject, issuer, not_before, not_after (ISO 8601), key_id, key_usage, key_bits
     attrs: dict = field(default_factory=dict)
     # Filled in by classify.py
@@ -61,8 +65,15 @@ class Finding:
     sources: list = field(default_factory=list)
 
     def key(self) -> tuple:
-        """Two findings with the same key describe the same thing."""
-        return (self.asset.lower(), self.port, self.category, self.algorithm)
+        """Two findings with the same key describe the same thing. A certificate in a server's chain
+        (attrs role intermediate or root) is told apart by its fingerprint, so an intermediate with the
+        same key type as the server's own certificate stays its own finding, and the same intermediate
+        from testssl.sh and openssl is one."""
+        k = (self.asset.lower(), self.port, self.category, self.algorithm)
+        a = self.attrs or {}
+        if self.category == "certificate" and a.get("role") in ("intermediate", "root"):
+            return k + (str(a.get("fingerprint_sha256", "")).upper(),)
+        return k
 
     def to_dict(self) -> dict:
         return asdict(self)

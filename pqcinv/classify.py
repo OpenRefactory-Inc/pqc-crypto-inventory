@@ -61,6 +61,10 @@ def classify_one(f, nss: bool = False) -> tuple[str, str]:
         return "review", ("Couldn't tell whether this server supports post-quantum key exchange"
                           + (f": {why}" if why else "") + ". Check it again.")
 
+    if cat == "compatibility" and (f.attrs or {}).get("chain_incomplete"):
+        return "review", ("Server does not send its intermediate certificate; some clients will fail to "
+                          "connect. Configure the server to send the full chain.")
+
     if cat == "compatibility":
         return "weak-now", ("Browsers that offer post-quantum key exchange (current Chrome, Firefox and Edge) "
                             "may fail to connect: this server drops or resets connections that offer it, "

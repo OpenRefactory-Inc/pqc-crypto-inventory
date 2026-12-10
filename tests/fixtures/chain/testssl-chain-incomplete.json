@@ -1,0 +1,310 @@
+[
+         {
+              "id"           : "engine_problem",
+              "ip"           : "/",
+              "port"         : "443",
+              "severity"     : "WARN",
+              "finding"      : "No engine or GOST support via engine with your /opt/homebrew/bin/openssl"
+          }
+,         {
+              "id"           : "service",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "INFO",
+              "finding"      : "HTTP"
+          }
+,         {
+              "id"           : "pre_128cipher",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "INFO",
+              "finding"      : "No 128 cipher limit bug"
+          }
+,         {
+              "id"           : "TLS_extensions",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "INFO",
+              "finding"      : "'max fragment length/#1' 'EC point formats/#11' 'encrypt-then-mac/#22' 'extended master secret/#23' 'session ticket/#35' 'supported versions/#43' 'key share/#51' 'renegotiation info/#65281'"
+          }
+,         {
+              "id"           : "TLS_session_ticket",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "INFO",
+              "finding"      : "valid for 7200 seconds only (<daily)"
+          }
+,         {
+              "id"           : "SSL_sessionID_support",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "INFO",
+              "finding"      : "yes"
+          }
+,         {
+              "id"           : "sessionresumption_ticket",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "INFO",
+              "finding"      : "supported"
+          }
+,         {
+              "id"           : "sessionresumption_ID",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "INFO",
+              "finding"      : "supported"
+          }
+,         {
+              "id"           : "TLS_timestamp",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "INFO",
+              "finding"      : "random"
+          }
+,         {
+              "id"           : "certificate_compression",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "INFO",
+              "finding"      : "none"
+          }
+,         {
+              "id"           : "clientAuth",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "INFO",
+              "finding"      : "none"
+          }
+,         {
+              "id"           : "cert_numbers",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "INFO",
+              "finding"      : "1"
+          }
+,         {
+              "id"           : "cert_signatureAlgorithm",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "OK",
+              "finding"      : "ECDSA with SHA256"
+          }
+,         {
+              "id"           : "cert_keySize",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "INFO",
+              "finding"      : "RSA 2048 bits (exponent is 65537)"
+          }
+,         {
+              "id"           : "cert_keyUsage",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "INFO",
+              "finding"      : "No server key usage information"
+          }
+,         {
+              "id"           : "cert_extKeyUsage",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "INFO",
+              "finding"      : "No server extended key usage information"
+          }
+,         {
+              "id"           : "cert_serialNumber",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "INFO",
+              "finding"      : "41959171EB624A3A7FD4CCFD1183E138F763116F"
+          }
+,         {
+              "id"           : "cert_serialNumberLen",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "INFO",
+              "finding"      : "20"
+          }
+,         {
+              "id"           : "cert_fingerprintSHA1",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "INFO",
+              "finding"      : "6864FD6E0C400B3650625D4CE9492AD8003E8397"
+          }
+,         {
+              "id"           : "cert_fingerprintSHA256",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "INFO",
+              "finding"      : "70C5B044400F24D0430B2D462AD9E2BF6F43ACB8D8BD297388A89B9F50CDFDDC"
+          }
+,         {
+              "id"           : "cert",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "INFO",
+              "finding"      : "-----BEGIN CERTIFICATE-----\nMIICTDCCAfOgAwIBAgIUQZWRcetiSjp/1Mz9EYPhOPdjEW8wCgYIKoZIzj0EAwIwGDEWMBQGA1UEAwwNVGVzdC1JbnQtUDI1NjAeFw0yNjEyMDkxMDI5MDNaFw0yNjEyMTExMDI5MDNaMBIxEDAOBgNVBAMMB3BxLnRlc3QwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQCxa/CXNQL0+QSmSgmUQ2EltBGUKER5F8SeIhUnUN6lZzHwV1aYVXKMnEL5PpQFkHh0vNJlD1KE681Y14RkjFzKFQOGWVh984u+dldurmTe1FIFcPNodHg7PxiKovMiZqBjo60ebUumMQrBwsGkfAjvNaYfah10zYwYuG4ORI5oGB+Drvq6nxM6SNRUl74/deqrpx4VlYYo6xNIqGh0s2agK8A2WF2u/gOLzcE7mwy1W4ElnlNqRIp8TX+0syyhAsG3s81beaPMW3NzvorPAjs9xPuf5R9S2KCx28mSBoZjYTrRkxoDhpmDwmK2GFv4g0kdI4WBhFB8prJDW4yQcrphAgMBAAGjVjBUMBIGA1UdEQQLMAmCB3BxLnRlc3QwHQYDVR0OBBYEFLT9HMnEebAXNnG4GZ3fKXJZCYXCMB8GA1UdIwQYMBaAFMKjaR50jrJYoehggw4ty53+vc3CMAoGCCqGSM49BAMCA0cAMEQCIFyvEbvXSQERyNSW7FvPGCa7hH8D7ohz2hbQWrrtb/W5AiAODK7U9QIrsoaM4iM3scqzNWSl4PhiJJWqGwrAf9bMIA==\n-----END CERTIFICATE-----"
+          }
+,         {
+              "id"           : "cert_commonName",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "OK",
+              "finding"      : "pq.test"
+          }
+,         {
+              "id"           : "cert_commonName_wo_SNI",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "INFO",
+              "finding"      : "pq.test"
+          }
+,         {
+              "id"           : "cert_subjectAltName",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "INFO",
+              "finding"      : "pq.test"
+          }
+,         {
+              "id"           : "cert_trust",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "OK",
+              "finding"      : "Ok via SAN and CN (same w/o SNI)"
+          }
+,         {
+              "id"           : "cert_chain_of_trust",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "CRITICAL",
+              "finding"      : "failed (chain incomplete)."
+          }
+,         {
+              "id"           : "cert_certificatePolicies_EV",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "INFO",
+              "finding"      : "no"
+          }
+,         {
+              "id"           : "cert_expirationStatus",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "HIGH",
+              "finding"      : "expires < 30 days (1)"
+          }
+,         {
+              "id"           : "cert_notBefore",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "INFO",
+              "finding"      : "2026-12-09 10:29"
+          }
+,         {
+              "id"           : "cert_notAfter",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "HIGH",
+              "finding"      : "2026-12-11 10:29"
+          }
+,         {
+              "id"           : "cert_extlifeSpan",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "OK",
+              "finding"      : "certificate has no extended life time according to browser forum"
+          }
+,         {
+              "id"           : "cert_eTLS",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "INFO",
+              "finding"      : "not present"
+          }
+,         {
+              "id"           : "cert_crlDistributionPoints",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "INFO",
+              "finding"      : "--"
+          }
+,         {
+              "id"           : "cert_ocspURL",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "INFO",
+              "finding"      : "--"
+          }
+,         {
+              "id"           : "cert_revocation",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "HIGH",
+              "finding"      : "Neither CRL nor OCSP URI provided"
+          }
+,         {
+              "id"           : "OCSP_stapling",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "INFO",
+              "finding"      : "not offered"
+          }
+,         {
+              "id"           : "cert_mustStapleExtension",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "INFO",
+              "finding"      : "--"
+          }
+,         {
+              "id"           : "DNS_CAArecord",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "LOW",
+              "finding"      : "--"
+          }
+,         {
+              "id"           : "certificate_transparency",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "INFO",
+              "finding"      : "--"
+          }
+,         {
+              "id"           : "certs_countServer",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "INFO",
+              "finding"      : "1"
+          }
+,         {
+              "id"           : "certs_list_ordering_problem",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "INFO",
+              "finding"      : "no"
+          }
+,         {
+              "id"           : "cert_caIssuers",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "INFO",
+              "finding"      : "Test-Int-P256"
+          }
+,         {
+              "id"           : "intermediate_cert_badOCSP",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "OK",
+              "finding"      : "intermediate certificate(s) is/are ok"
+          }
+,         {
+              "id"           : "scanTime",
+              "ip"           : "pq.test/127.0.0.1",
+              "port"         : "47602",
+              "severity"     : "INFO",
+              "finding"      : "29"
+          }
+]
