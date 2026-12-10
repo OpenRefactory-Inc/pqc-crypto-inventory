@@ -1,2 +1,13 @@
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+
+# Local config (may hold credentials); config.env.example stays tracked
+config.env
+
+# Scan output: real hosts, keys and findings
+results/
+inventory/
