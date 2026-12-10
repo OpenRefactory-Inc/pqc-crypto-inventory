@@ -4,8 +4,19 @@ Find the cryptography in the software you run, and get one ranked list of what t
 for the move to post-quantum cryptography.
 
 You probably don't have the source code for most of what your company runs: web servers,
-databases, VPNs, SSO, vendor appliances, SaaS. This tool looks at your systems from the outside
-(the network, the servers and the cloud) and works whatever language the software is written in.
+databases, VPNs, SSO, vendor appliances, SaaS. This tool looks at your systems as they run, without
+their source code (the network, the servers and the cloud), and works whatever language the
+software is written in.
+
+It takes your side's view, not an attacker's. It uses the access you give it in `config.env`
+(your network ranges, SSH to your servers, your cloud accounts, a copy of your traffic) to answer
+"where is all our cryptography, and is each connection safe?", including connections an outsider
+can't reach, such as the one from a CDN to the server behind it. A step without the access it
+needs is skipped with a warning. An attacker sees only part of this: public DNS, certificate logs
+and what answers from the internet, such as a CDN's edge. That part matters most when deciding
+what to protect first, since key exchange anyone can record today can be decrypted later, but the
+inventory doesn't mark it yet. The results map your systems, including the servers a CDN hides,
+so share them as carefully as a network diagram.
 
 It uses scanners you may already know (nmap, testssl.sh, ssh-audit, Zeek, Syft, the AWS CLI).
 What it adds is the part nobody wants to do by hand: it reads all their different output formats,
@@ -121,7 +132,15 @@ an address is added when nmap found TLS on that port there, and a name is pinned
 are, to the first of its addresses where nmap found TLS on that port. `results/02-network/cdn-origins.csv` says for each
 line whether it was scanned and, if not, why. The report's "Sites behind a CDN" table shows each
 site with its CDN, whether the edge accepts post-quantum key exchange, its origin and whether the
-origin does. On AWS, step 6 also reads each CloudFront distribution's origins and records the
+origin does. The edge is only checked for a name in `EXTRA_TLS_TARGETS`: step 2 doesn't scan a name
+behind a CDN by itself, since its addresses are the CDN's, so on a default run the edge reads "not
+scanned". The origin's answer is what the origin accepts from this tool's OpenSSL client, not what
+the CDN and the origin agree on, which depends on what the CDN offers; step 5 (Zeek), watching
+traffic to the origin, sees that handshake. Run step 2 from somewhere that can reach the origin:
+origins behind a CDN often accept connections only from the CDN's addresses, and some ask the CDN
+for a client certificate (Cloudflare's Authenticated Origin Pulls), so a check from elsewhere reads
+"no TLS service found" or can't complete. `CDN_ORIGINS`, `cdn-origins.csv` and the report name the
+servers a CDN hides; share them with care. On AWS, step 6 also reads each CloudFront distribution's origins and records the
 setting CloudFront uses to reach each one as its own finding (service `cloudfront-origin`): "HTTP
 only" is rated weak-now (unencrypted), and so is `match-viewer` on a distribution whose viewer
 protocol policy lets visitors use HTTP (CloudFront then uses HTTP to the origin too); an origin that
