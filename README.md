@@ -35,6 +35,8 @@ and writes a report that says what to fix first.
 | `report.md` | Start here. Endpoints without post-quantum key exchange, then findings ranked by what to fix first. |
 | `inventory.csv` | One row per finding. Open it in a spreadsheet and add owners and dates. `exposure` says who can see it: `public`, `internal` or `unknown` (see below). |
 | `assets.csv` | One row per endpoint or asset: does it do post-quantum key exchange, and what is its worst problem? `also_known_as` lines up an endpoint scanned by name with the addresses the name resolved to, and the other way round. `endpoint` is host:port ready to use, with an IPv6 address in brackets (`[2001:db8::5]:443`), and is blank for assets without a port. `site_name` is set on a CDN's origin checked with a site's name: one row per site at that origin, apart from the origin's row without a site name. `exposure` is `public` if any of its findings is, `internal` if all are, else `unknown`. |
+| `cbom.json` | A CycloneDX cryptographic bill of materials (CBOM), validated against the official schema. For other tools. |
+| `findings.jsonl` | The findings in this tool's own format, with every detail. |
 
 **Who can see it.** The inventory takes your side's view, so it also holds what only someone inside
 can reach. Each finding's `exposure` says which, taken from how it was found and never guessed:
@@ -46,8 +48,6 @@ as a scan from inside `SCAN_RANGES` can't tell whether the internet reaches it. 
 public endpoint's key exchange today and decrypt it once a quantum computer can, so the report counts
 the public endpoints without post-quantum key exchange and lists them first. The CBOM has it too,
 as the service property `pqcinv:exposure`.
-| `cbom.json` | A CycloneDX cryptographic bill of materials (CBOM), validated against the official schema. For other tools. |
-| `findings.jsonl` | The findings in this tool's own format, with every detail. |
 
 Every finding gets one of these risk levels:
 
