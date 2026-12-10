@@ -1,0 +1,305 @@
+"""pq-check.sh must cap each handshake's run time on Linux and on macOS (issue #3).
+
+Each test runs pq-check.sh with a PATH that holds only the tools it needs, a fake
+openssl, and whichever time limit tool the case is about.
+"""
+import os
+import shutil
+import signal
+import subprocess
+import tempfile
+import time
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+PQ_CHECK = os.path.join(ROOT, "collectors", "02-network", "pq-check.sh")
+SCAN_NETWORK = os.path.join(ROOT, "collectors", "02-network", "scan-network.sh")
+COMMON = os.path.join(ROOT, "collectors", "common.sh")
+BASH = shutil.which("bash") or "/bin/bash"
+
+TOOLS = ["bash", "grep", "sed", "cut", "head", "awk", "cat", "dirname", "sleep"]
+
+# Speaks just enough of "openssl version" and "openssl s_client".
+# Hosts named classic.* do not accept the hybrid group.
+FAKE_OPENSSL = """#!%s
+if [ "$1" = version ]; then echo "OpenSSL 3.5.0 8 Apr 2025 (Library: OpenSSL 3.5.0 8 Apr 2025)"; exit 0; fi
+pq=no; host=
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -groups) [ "$2" = X25519MLKEM768 ] && pq=yes; shift ;;
+    -connect) host="$2"; shift ;;
+  esac
+  shift
+done
+if [ "$pq" = yes ]; then
+  case "$host" in classic.*) echo "handshake failure"; exit 1 ;; esac
+  echo "Negotiated TLS1.3 group: X25519MLKEM768"
+else
+  echo "Negotiated TLS1.3 group: X25519"
+fi
+""" % BASH
+
+# Stands in for GNU timeout / gtimeout: notes that it was used, then runs the command.
+FAKE_TIMEOUT = """#!%s
+echo "$0 $1" >> "%s"
+shift
+exec "$@"
+"""
+
+LINUX_CSV = (
+    "target,pq_hybrid_accepted,default_group\n"
+    "pq.example.test:443,yes,X25519\n"
+    "classic.example.test:8443,no,X25519\n"
+)
+
+
+class PqCheckTimeout(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp)
+        self.bin = os.path.join(self.tmp, "bin")
+        os.mkdir(self.bin)
+        self.log = os.path.join(self.tmp, "used.log")
+        for t in TOOLS:
+            self._wrap(t, shutil.which(t))
+        self._script("openssl", FAKE_OPENSSL)
+        self.targets = os.path.join(self.tmp, "tls-targets.txt")
+        with open(self.targets, "w") as f:
+            f.write("pq.example.test:443\nclassic.example.test:8443\n")
+
+    def _script(self, name, body):
+        p = os.path.join(self.bin, name)
+        with open(p, "w") as f:
+            f.write(body)
+        os.chmod(p, 0o755)
+
+    def _wrap(self, name, real):
+        self.assertTrue(real, "%s is needed to run this test" % name)
+        self._script(name, '#!/bin/sh\nexec "%s" "$@"\n' % real)
+
+    def _fake_timeout(self, name):
+        self._script(name, FAKE_TIMEOUT % (BASH, self.log))
+
+    def _used(self):
+        if not os.path.exists(self.log):
+            return []
+        with open(self.log) as f:
+            return [os.path.basename(line.split()[0]) for line in f]
+
+    def run_pq_check(self, script=PQ_CHECK):
+        env = {"PATH": self.bin, "HOME": self.tmp}
+        return subprocess.run([BASH, script, self.targets], env=env,
+                              capture_output=True, text=True, timeout=60)
+
+    def test_linux_timeout_output_unchanged(self):
+        self._fake_timeout("timeout")
+        self._fake_timeout("gtimeout")
+        r = self.run_pq_check()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout, LINUX_CSV)
+        self.assertEqual(set(self._used()), {"timeout"})
+        with open(self.log) as f:
+            self.assertIn("timeout 15", f.read())
+
+    def test_macos_with_coreutils_uses_gtimeout(self):
+        self._fake_timeout("gtimeout")
+        r = self.run_pq_check()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout, LINUX_CSV)
+        self.assertEqual(set(self._used()), {"gtimeout"})
+
+    def test_macos_without_coreutils_uses_perl(self):
+        self._wrap("perl", shutil.which("perl"))
+        r = self.run_pq_check()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout, LINUX_CSV)
+        self.assertEqual(self._used(), [])
+
+    def test_no_time_limit_tool_is_an_error_without_results(self):
+        r = self.run_pq_check()
+        self.assertNotEqual(r.returncode, 0)
+        self.assertNotIn("example.test", r.stdout)
+        self.assertIn("coreutils", r.stderr)
+        self.assertIn("perl", r.stderr)
+
+    def test_perl_fallback_stops_a_slow_command(self):
+        self._wrap("perl", shutil.which("perl"))
+        env = {"PATH": self.bin, "HOME": self.tmp}
+        start = time.monotonic()
+        r = subprocess.run([BASH, "-c", '. "$1"; with_time_limit 1 sleep 10', "x", COMMON],
+                           env=env, capture_output=True, text=True, timeout=30)
+        self.assertLess(time.monotonic() - start, 5)
+        self.assertNotEqual(r.returncode, 0)
+
+    def test_runs_through_a_symlink(self):
+        self._fake_timeout("timeout")
+        self._wrap("readlink", shutil.which("readlink"))
+        links = os.path.join(self.tmp, "links")
+        os.mkdir(links)
+        os.symlink(os.path.join(links, "pq-check.sh"), os.path.join(links, "pq"))
+        os.symlink(PQ_CHECK, os.path.join(links, "pq-check.sh"))
+        r = self.run_pq_check(os.path.join(links, "pq"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout, LINUX_CSV)
+
+    def test_copy_without_common_sh_fails_without_results(self):
+        self._fake_timeout("timeout")
+        copy = os.path.join(self.tmp, "pq-check.sh")
+        shutil.copy(PQ_CHECK, copy)
+        r = self.run_pq_check(copy)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertEqual(r.stdout, "")
+        self.assertIn("common.sh", r.stderr)
+
+    def test_old_openssl_is_reported_before_missing_time_limit_tool(self):
+        self._script("openssl", "#!/bin/sh\necho 'OpenSSL 3.0.2 15 Mar 2022'\n")
+        r = self.run_pq_check()
+        self.assertNotEqual(r.returncode, 0)
+        self.assertEqual(r.stdout, "")
+        self.assertIn("OpenSSL 3.5 or newer", r.stderr)
+        self.assertNotIn("coreutils", r.stderr)
+
+    def test_last_target_without_trailing_newline_is_checked(self):
+        self._fake_timeout("timeout")
+        with open(self.targets, "w") as f:
+            f.write("pq.example.test:443\nclassic.example.test:8443")
+        r = self.run_pq_check()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout, LINUX_CSV)
+
+
+class WithTimeLimit(unittest.TestCase):
+    """with_time_limit from common.sh, run with only perl to limit time (macOS without coreutils)."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp)
+        self.bin = os.path.join(self.tmp, "bin")
+        os.mkdir(self.bin)
+        for t in TOOLS + ["sh", "perl"]:
+            real = shutil.which(t)
+            self.assertTrue(real, "%s is needed to run this test" % t)
+            self._script(t, '#!/bin/sh\nexec "%s" "$@"\n' % real)
+
+    def _script(self, name, body):
+        p = os.path.join(self.bin, name)
+        with open(p, "w") as f:
+            f.write(body)
+        os.chmod(p, 0o755)
+
+    def run_bash(self, snippet):
+        """Run snippet in bash after sourcing common.sh; return (result, seconds)."""
+        env = {"PATH": self.bin, "HOME": self.tmp}
+        start = time.monotonic()
+        r = subprocess.run([BASH, "-c", '. "$1"; ' + snippet, "x", COMMON],
+                           env=env, capture_output=True, text=True, timeout=30)
+        return r, time.monotonic() - start
+
+    def test_exit_status_passes_through(self):
+        r, _ = self.run_bash('with_time_limit 5 sh -c "echo hi; exit 3"; echo "status $?"')
+        self.assertEqual(r.stdout, "hi\nstatus 3\n", r.stderr)
+
+    def test_timeout_gives_124(self):
+        r, secs = self.run_bash('with_time_limit 1 sleep 10; echo "status $?"')
+        self.assertEqual(r.stdout, "status 124\n", r.stderr)
+        self.assertLess(secs, 4)
+
+    def test_stops_grandchildren_that_hold_the_pipe_open(self):
+        # The wrapper forks sleep (no exec), like an OPENSSL wrapper script would.
+        self._script("slow-wrapper", "#!/bin/sh\nsleep 4\necho finished\n")
+        r, secs = self.run_bash('with_time_limit 1 slow-wrapper | cat')
+        self.assertLess(secs, 2.5, r.stderr)
+        self.assertNotIn("finished", r.stdout)
+
+    def test_stops_a_command_that_ignores_sigalrm(self):
+        r, secs = self.run_bash('with_time_limit 1 sh -c \'trap "" ALRM; sleep 3\'; echo "status $?"')
+        self.assertLess(secs, 2.5, r.stderr)
+        self.assertEqual(r.stdout, "status 124\n")
+
+    def test_ctrl_c_stops_the_command(self):
+        # Ctrl-C sends INT to the terminal's foreground group: bash and perl, but not the
+        # command, which perl put in a group of its own. perl must pass INT on.
+        env = {"PATH": self.bin, "HOME": self.tmp}
+        p = subprocess.Popen([BASH, "-c", '. "$1"; with_time_limit 20 sleep 10 | cat', "x", COMMON],
+                             env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                             start_new_session=True)
+        time.sleep(0.5)
+        start = time.monotonic()
+        os.killpg(p.pid, signal.SIGINT)
+        p.communicate(timeout=30)   # returns once nothing holds the pipe open
+        self.assertLess(time.monotonic() - start, 2)
+
+    def test_rejects_secs_that_are_not_a_positive_whole_number(self):
+        for secs in ["0", "-1", "1.5", "abc", "", "1s"]:
+            r, _ = self.run_bash('with_time_limit "%s" sh -c "echo ran"; echo "status $?"' % secs)
+            self.assertEqual(r.stdout, "status 125\n", "SECS=%r: %s" % (secs, r.stderr))
+            self.assertIn("whole number", r.stderr)
+
+    def test_rejects_bad_secs_with_gnu_timeout_too(self):
+        self._script("timeout", '#!/bin/sh\nshift\nexec "$@"\n')
+        r, _ = self.run_bash('with_time_limit 1.5 sh -c "echo ran"; echo "status $?"')
+        self.assertEqual(r.stdout, "status 125\n", r.stderr)
+
+    def test_no_tool_returns_125_instead_of_exiting(self):
+        os.remove(os.path.join(self.bin, "perl"))
+        r, _ = self.run_bash('with_time_limit 1 sh -c "echo ran"; echo "status $?"')
+        self.assertEqual(r.stdout, "status 125\n")
+        self.assertIn("coreutils", r.stderr)
+
+
+class ScanNetworkWhenPqCheckFails(unittest.TestCase):
+    """scan-network.sh keeps whatever rows pq-check.sh wrote before it failed."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp)
+        net = os.path.join(self.tmp, "collectors", "02-network")
+        os.makedirs(net)
+        shutil.copy(COMMON, os.path.join(self.tmp, "collectors"))
+        shutil.copy(SCAN_NETWORK, net)
+        self.pq_check = os.path.join(net, "pq-check.sh")
+        self.bin = os.path.join(self.tmp, "bin")
+        os.mkdir(self.bin)
+        self._script(os.path.join(self.bin, "nmap"),
+                     '#!/bin/sh\nwhile [ "$1" != -oX ]; do shift; done\n'
+                     'printf \'<?xml version="1.0"?>\\n<nmaprun></nmaprun>\\n\' > "$2"\n')
+        self.results = os.path.join(self.tmp, "results")
+        self.config = os.path.join(self.tmp, "config.env")
+        with open(self.config, "w") as f:
+            f.write('SCAN_I_HAVE_PERMISSION=yes\nRESULTS_DIR="%s"\nSCAN_RANGES=127.0.0.1\n'
+                    'SCAN_PORTS=443\nTESTSSL=no-such-testssl\n' % self.results)
+
+    def _script(self, path, body):
+        with open(path, "w") as f:
+            f.write(body)
+        os.chmod(path, 0o755)
+
+    def run_scan(self, pq_check_output):
+        self._script(self.pq_check, "#!/bin/sh\nprintf '%s'\necho 'pq-check: broke' >&2\nexit 1\n"
+                     % pq_check_output)
+        env = {"PATH": self.bin + ":/usr/bin:/bin", "HOME": self.tmp, "PQCINV_CONFIG": self.config,
+               "PYTHONPATH": ROOT}
+        r = subprocess.run([BASH, os.path.join(self.tmp, "collectors", "02-network", "scan-network.sh")],
+                           env=env, capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("pq-check.sh failed (see above)", r.stderr)
+        self.assertNotIn("did not run", r.stderr)
+        return os.path.join(self.results, "02-network", "pq-check.csv")
+
+    def test_keeps_rows_written_before_the_failure(self):
+        csv = self.run_scan("target,pq_hybrid_accepted,default_group\\na.test:443,yes,X25519\\n")
+        with open(csv) as f:
+            self.assertEqual(f.read(), "target,pq_hybrid_accepted,default_group\na.test:443,yes,X25519\n")
+
+    def test_removes_a_file_with_only_the_header(self):
+        csv = self.run_scan("target,pq_hybrid_accepted,default_group\\n")
+        self.assertFalse(os.path.exists(csv))
+
+    def test_removes_an_empty_file(self):
+        csv = self.run_scan("")
+        self.assertFalse(os.path.exists(csv))
+
+
+if __name__ == "__main__":
+    unittest.main()
