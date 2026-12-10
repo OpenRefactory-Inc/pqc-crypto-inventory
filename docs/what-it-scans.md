@@ -46,7 +46,7 @@ Step 2 finds every service that sets up an encrypted connection and asks it what
 
 **Sites behind a CDN**
 
-- **How:** names are matched against a list of CDNs, such as CloudFront, Cloudflare, Fastly and Akamai. A name behind a CDN points at the CDN's addresses, so it isn't scanned unless you list it in `EXTRA_TLS_TARGETS`. To check the server behind it, its origin, list the origin in `CDN_ORIGINS`. It is checked with the site's name, as the CDN reaches it.
+- **How:** names are matched against a list of CDNs, such as CloudFront, Cloudflare, Fastly and Akamai. A name behind a CDN points at the CDN's addresses, so it isn't scanned unless you list it in `EXTRA_TLS_TARGETS`. The server behind it, its origin, is checked when step 6 found it on CloudFront or Cloudflare, or when you list it in `CDN_ORIGINS`, with the site's name, as the CDN reaches it.
 - **What you'll find:** which sites a CDN answers for. A CDN covers only the visitor's half of the connection, so the report counts these sites separately and shows the edge and the origin side by side, each as checked or not.
 - **Gap:** the origin's answer is what it accepts from this tool, not what the CDN and the origin agree on. Step 5 sees that handshake if Zeek watches traffic to the origin. Origins often accept connections only from the CDN, so run step 2 from somewhere that can reach them.
 

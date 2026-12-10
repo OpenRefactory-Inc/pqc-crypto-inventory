@@ -30,6 +30,7 @@ import re
 
 from ..model import Finding
 from .. import normalize as n
+from .aws import FOUND_LATER, NO_TLS
 
 CDN = "Cloudflare"
 TUNNEL = "Cloudflare Tunnel"
@@ -85,7 +86,7 @@ def parse(path):
         alg, port, setting = _to_origin(settings, aop)
         out.append(Finding(site, "origin", n.endpoint(origin, port), "cloudflare", detail=det, source_file=path,
                            attrs={"origin": origin, "port": port, "to_origin": setting, "scanned": "no",
-                                  "reason": "not in CDN_ORIGINS"}))
+                                  "reason": NO_TLS if alg == "HTTP only" else FOUND_LATER}))
         # The asset names the site and the origin, so each origin's setting is its own finding.
         out.append(Finding(f"{site} -> {n.endpoint(origin, port)}", "protocol", alg, "cloudflare", None,
                            "cloudflare-origin", observed="configured", detail=f"{det}: {setting}",

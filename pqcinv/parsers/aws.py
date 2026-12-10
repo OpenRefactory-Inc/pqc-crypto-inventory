@@ -98,6 +98,10 @@ def parse(path):
     return out
 
 
+# Why an origin step 6 found isn't scanned, until step 2's check lines up with it (cdn-origins.csv).
+FOUND_LATER = "found by step 6 after step 2 ran"
+NO_TLS = "HTTP only: no TLS connection to check"
+
 # CloudFront's OriginSslProtocols, oldest first.
 _ORIGIN_PROTOCOLS = ["SSLv3", "TLSv1", "TLSv1.1", "TLSv1.2"]
 
@@ -134,7 +138,8 @@ def _cloudfront_origin(site, dist, o, which, path):
     det += f": {policy or 'no protocol policy'}, {' '.join(allowed) or 'no SSL protocols listed'}"
     return [Finding(site, "origin", n.endpoint(name, port), "aws", detail=det, source_file=path,
                     attrs={"origin": name, "port": port, "to_origin": setting, "scanned": "no",
-                           "reason": "not in CDN_ORIGINS"}),
+                           # Step 2 checks it on its next run (#26), unless no TLS reaches it.
+                           "reason": NO_TLS if alg == "HTTP only" else FOUND_LATER}),
             # The asset names the site and the origin ("www.example.com -> origin.example.com:443"), so each
             # origin's setting is its own finding, not merged with another origin's or the site's own.
             Finding(f"{site} -> {n.endpoint(name, port)}", "protocol", alg, "aws", None, "cloudfront-origin",

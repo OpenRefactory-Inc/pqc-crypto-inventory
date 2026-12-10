@@ -94,10 +94,23 @@ def cmd_hostnames(args):
     if args.extra:
         with open(args.extra, encoding="utf-8") as f:
             cdn_rows += hostnames.check_extra(f.read().splitlines(), resolve=hostnames.resolve, cdn_of=cdn_of)
-    origins = hostnames.Origins()
+    lines = []
     if args.origins:
         with open(args.origins, encoding="utf-8") as f:
-            origins = hostnames.check_origins(f.read().splitlines(), nets, found, resolve=hostnames.resolve)
+            lines = f.read().splitlines()
+    if args.cloud:
+        # The origins step 6 found on its last run; a site in CDN_ORIGINS keeps what is listed there.
+        from .parsers import detect
+        listed = {hostnames.clean_name(x.split()[0]) for x in lines if len(x.split()) == 2 and not x.startswith("#")}
+        found_by_cloud = []
+        for fn in sorted(os.listdir(args.cloud)) if os.path.isdir(args.cloud) else []:
+            hit = detect(os.path.join(args.cloud, fn))
+            if hit and hit[0] in ("aws", "cloudflare"):
+                found_by_cloud += hit[1].parse(os.path.join(args.cloud, fn))
+        lines += hostnames.cloud_origins(found_by_cloud, listed)
+    origins = hostnames.Origins()
+    if lines:
+        origins = hostnames.check_origins(lines, nets, found, resolve=hostnames.resolve)
         for w in origins.warnings:
             print(f"warning: {w}", file=sys.stderr)
     with open(args.targets, "w", encoding="utf-8") as f:
@@ -116,7 +129,7 @@ def cmd_hostnames(args):
                 if name not in seen:
                     seen.add(name)
                     w.writerow([name, which, by, " ".join(addrs)])
-    if args.origins_out and args.origins:
+    if args.origins_out and (args.origins or args.cloud):
         with open(args.origins_out, "w", newline="", encoding="utf-8") as f:
             w = csv.writer(f, lineterminator="\n")
             w.writerow(["site", "origin", "port", "scanned", "reason"])
@@ -224,6 +237,8 @@ def main(argv=None):
     h.add_argument("--cdn", help="CSV file for name,cdn,matched_by,addresses of the names behind a CDN")
     h.add_argument("--origins", help="CDN_ORIGINS: 'site origin:port' lines; the origins inside SCAN_RANGES "
                                      "are added to the targets")
+    h.add_argument("--cloud", help="step 6's results folder: the origins its CloudFront and Cloudflare files name "
+                                   "are checked as CDN_ORIGINS lines are, unless CDN_ORIGINS lists the site")
     h.add_argument("--origins-out", help="CSV file for site,origin,port,scanned,reason of each CDN_ORIGINS line")
     h.set_defaults(func=cmd_hostnames)
     c = sub.add_parser("cdn-ranges", help="show the CDN rule table; --refresh (maintainers only) re-reads the "

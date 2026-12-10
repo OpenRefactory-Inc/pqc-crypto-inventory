@@ -207,6 +207,23 @@ def check_origins(lines, networks, found, resolve=resolve):
     return out
 
 
+def cloud_origins(findings, listed=()):
+    """CDN_ORIGINS-style lines, "site origin:port", for the origins step 6 found: the "origin" findings
+    of its CloudFront and Cloudflare files. Left out: a site in LISTED (named in CDN_ORIGINS, which wins),
+    and origins with no TLS connection from the CDN to check (no port: an S3 bucket, a VPC origin or a
+    Cloudflare Tunnel; or HTTP only)."""
+    lines = []
+    for f in findings:
+        a = f.attrs or {}
+        if f.category != "origin" or not a.get("port") or str(a.get("to_origin", "")).startswith("HTTP only"):
+            continue
+        site = clean_name(f.asset)
+        line = f"{site} {endpoint(a.get('origin') or '', a['port'])}"
+        if site and site not in listed and line not in lines:
+            lines.append(line)
+    return lines
+
+
 def check_extra(lines, resolve=resolve, cdn_of=None):
     """The names in EXTRA_TLS_TARGETS lines ("name:port" or "name:port address") that are behind a
     CDN, as (name, CDN, matched_by, [addresses]). They are scanned whatever this says: this only

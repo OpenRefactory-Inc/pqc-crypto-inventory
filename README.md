@@ -135,8 +135,11 @@ certificate and settings by that name: `www.example.com origin.example.com:443` 
 `origin.example.com:443 10.0.0.6 www.example.com`. Its results are the origin's for that site, kept
 apart from the origin checked without a name and from its other sites, with the site in the
 `site_name` column of `assets.csv` and after the origin in the report
-(`10.0.0.5:443 (shop.example.com)`). `results/02-network/cdn-origins.csv` says for each line whether
-it was scanned and, if not, why. The report's "Sites behind a CDN" table shows each
+(`10.0.0.5:443 (shop.example.com)`). Step 2 also checks the origins step 6 found on its last run
+(CloudFront's and Cloudflare's), the same way, so run step 6 once for these; a site listed in
+`CDN_ORIGINS` keeps what is listed there. Origins with no TLS connection from the CDN to check (HTTP
+only, S3 buckets, VPC origins, Cloudflare Tunnels) are listed but not scanned.
+`results/02-network/cdn-origins.csv` says for each origin whether it was scanned and, if not, why. The report's "Sites behind a CDN" table shows each
 site with its CDN, whether the edge accepts post-quantum key exchange, its origin and whether the
 origin does. The edge is only checked for a name in `EXTRA_TLS_TARGETS`: step 2 doesn't scan a name
 behind a CDN by itself, since its addresses are the CDN's, so on a default run the edge reads "not
@@ -165,7 +168,7 @@ Flexible send HTTP to the origin and are rated weak-now, and so are Full and Ful
 visitors may use HTTP (Always Use HTTPS off), since Cloudflare then uses HTTP to the origin too. Full
 doesn't check the origin's certificate and is rated review; Full (strict) and Strict are ok.
 Cloudflare offers post-quantum key exchange to origins by default, so whether that connection is
-post-quantum depends on the origin, which step 2 checks when the origin is listed in `CDN_ORIGINS`. A
+post-quantum depends on the origin, which step 2 checks on its next run. A
 CNAME to `*.cfargotunnel.com` is a Cloudflare Tunnel: listed, with no address to scan. The edge's
 minimum TLS version is rated weak-now below 1.2, TLS 1.3 turned off is quantum-vulnerable (no
 post-quantum key exchange without it), and each edge certificate is recorded by its signature
@@ -281,7 +284,7 @@ This map is here so the gaps are visible instead of silent. "Partly" means some 
 | Linux servers and containers | Yes | Step 4. |
 | Crypto built into programs | Partly | Go, Rust and compiled-in OpenSSL. Not crypto bundled inside Python packages or other language libraries. |
 | AWS | Yes | Step 6. |
-| Sites behind a CDN | Partly | Step 2 recognizes CDN names and checks the CDN's edge; the origin only when you list it in `CDN_ORIGINS` and it is inside `SCAN_RANGES`. The CDN-to-origin setting is read from CloudFront and Cloudflare (step 6). |
+| Sites behind a CDN | Partly | Step 2 recognizes CDN names and checks the CDN's edge; the origin when you list it in `CDN_ORIGINS` or step 6 found it on CloudFront or Cloudflare, and it is inside `SCAN_RANGES`. The CDN-to-origin setting is read from CloudFront and Cloudflare (step 6). |
 | Cloudflare | Partly | Step 6: sites, origins, SSL mode, edge settings and certificates. Not yet Origin Rules or load balancer pools. |
 | Azure, Google Cloud | Not yet | Contributions welcome. |
 | SaaS and appliances | Partly | Step 7: vendor answers, not measurement. |
