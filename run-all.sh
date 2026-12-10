@@ -86,6 +86,8 @@ if [ "$BUILD_ONLY" = no ]; then
     step "Step 6: cloud settings"
     if [ -n "${AWS_PROFILES:-}" ]; then "$C/06-cloud/aws-collect.sh" || warn "Step 6 had errors."
     else skip "AWS_PROFILES is not set"; fi
+    if [ -n "${CLOUDFLARE_API_TOKEN:-}" ]; then "$C/06-cloud/cloudflare-collect.sh" || warn "Step 6 had errors on Cloudflare."
+    else skip "CLOUDFLARE_API_TOKEN is not set"; fi
 
     step "Step 7: ask your vendors"
     mkdir -p "$RESULTS_DIR/07-vendors"

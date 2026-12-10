@@ -82,7 +82,7 @@ For better results also install [testssl.sh](https://testssl.sh), [ssh-audit](ht
 | 3. Certificates, login keys and DNS | `collectors/03-identity/` | Public certificates from Certificate Transparency, the signing keys of your SSO (OpenID Connect and SAML) and of CI token issuers such as GitHub Actions, and (with `GITHUB_ORG`) the SSH and signing keys your organization's members and repos have registered on GitHub. From DNS: DNSSEC signing keys, DKIM email signing keys and Encrypted Client Hello keys. |
 | 4. Servers, containers and credentials | `collectors/04-hosts/` | Crypto libraries installed and loaded, crypto built into running programs (the Go version, Rust crates like rustls and ring, or a compiled-in OpenSSL), SSH and web server settings, WireGuard and strongSwan VPN settings, container image libraries, and the keys people use: SSH keys in the agent, in `~/.ssh` and in `authorized_keys`, GPG keys, Git commit signing, and whether the SSH client asks for post-quantum key exchange. |
 | 5. Listen to your network | `collectors/05-network-listen/` | What real traffic uses, in both directions, from Zeek logs. |
-| 6. Cloud settings | `collectors/06-cloud/aws-collect.sh` | On AWS: load balancer, CloudFront and API Gateway TLS settings, each CloudFront distribution's origins and the protocol CloudFront uses to reach them, ACM certificates, KMS keys, EC2 SSH key pairs, Private CA authorities, and the CA behind each RDS database's certificate. |
+| 6. Cloud settings | `collectors/06-cloud/aws-collect.sh`, `collectors/06-cloud/cloudflare-collect.sh` | On AWS: load balancer, CloudFront and API Gateway TLS settings, each CloudFront distribution's origins and the protocol CloudFront uses to reach them, ACM certificates, KMS keys, EC2 SSH key pairs, Private CA authorities, and the CA behind each RDS database's certificate. On Cloudflare: each zone's proxied DNS records (the sites and their origins), its SSL mode (how Cloudflare reaches the origins), Authenticated Origin Pulls, the edge's minimum TLS version and TLS 1.3, and the edge certificates. |
 | 7. Ask your vendors | `collectors/07-vendors/` | Questions to send, and a CSV for the answers. |
 | 8. Put it together | `pqc-inventory build` | The report and inventory files above. |
 
@@ -155,6 +155,23 @@ recorded, and `match-viewer` in an older file without the viewer protocol policy
 A CloudFront alias that step 2 resolved inside `SCAN_RANGES` and scanned there is not marked as a
 CDN edge: what was scanned is your own server.
 
+On Cloudflare, step 6 reads each zone with a read-only API token (`CLOUDFLARE_API_TOKEN`, with Zone
+Read, DNS Read, Zone Settings Read and SSL and Certificates Read; set it in the environment, not in
+`config.env`). `CLOUDFLARE_ZONES` limits it to the zones named. Each proxied A, AAAA or CNAME record
+is a site behind Cloudflare: it is marked as a Cloudflare edge and lined up with its origin, the
+record's address or the name it points at, without `CDN_ORIGINS`. The zone's SSL mode is how
+Cloudflare reaches that origin, recorded as its own finding (service `cloudflare-origin`): Off and
+Flexible send HTTP to the origin and are rated weak-now, and so are Full and Full (strict) when
+visitors may use HTTP (Always Use HTTPS off), since Cloudflare then uses HTTP to the origin too. Full
+doesn't check the origin's certificate and is rated review; Full (strict) and Strict are ok.
+Cloudflare offers post-quantum key exchange to origins by default, so whether that connection is
+post-quantum depends on the origin, which step 2 checks when the origin is listed in `CDN_ORIGINS`. A
+CNAME to `*.cfargotunnel.com` is a Cloudflare Tunnel: listed, with no address to scan. The edge's
+minimum TLS version is rated weak-now below 1.2, TLS 1.3 turned off is quantum-vulnerable (no
+post-quantum key exchange without it), and each edge certificate is recorded by its signature
+algorithm and issuer (the API gives no key size). Origin Rules that send another site name or port,
+and load balancer pools, are not read yet.
+
 Step 2 also records the certificate chain behind each site, since browsers judge a site by every
 certificate in it: Chrome stops trusting P-256 root and intermediate CA certificates after March 17,
 2027, whatever the site's own certificate is. `collectors/02-network/cert-chain.sh` connects to each
@@ -201,6 +218,7 @@ Then run `./run-all.sh --build-only`.
 | GitHub | JSON from `collectors/03-identity/github-keys.sh` (needs the `gh` CLI) |
 | Syft | JSON (`-o json`) |
 | AWS CLI | JSON from `collectors/06-cloud/aws-collect.sh`. CloudFront files from before origins were collected still parse |
+| Cloudflare API | `cloudflare-<zone>.json` from `collectors/06-cloud/cloudflare-collect.sh`: the zone's DNS records, SSL mode, edge settings, Authenticated Origin Pulls and edge certificates. A part the token couldn't read is `null` and gives no findings |
 | OpenID Connect | JWKS from `collectors/03-identity/collect-identity.sh` |
 | Vendors | `vendor-answers.csv` |
 
@@ -263,8 +281,9 @@ This map is here so the gaps are visible instead of silent. "Partly" means some 
 | Linux servers and containers | Yes | Step 4. |
 | Crypto built into programs | Partly | Go, Rust and compiled-in OpenSSL. Not crypto bundled inside Python packages or other language libraries. |
 | AWS | Yes | Step 6. |
-| Sites behind a CDN | Partly | Step 2 recognizes CDN names and checks the CDN's edge; the origin only when you list it in `CDN_ORIGINS` and it is inside `SCAN_RANGES`. The CDN-to-origin setting is read only from CloudFront (step 6). |
-| Azure, Google Cloud, Cloudflare | Not yet | Contributions welcome. |
+| Sites behind a CDN | Partly | Step 2 recognizes CDN names and checks the CDN's edge; the origin only when you list it in `CDN_ORIGINS` and it is inside `SCAN_RANGES`. The CDN-to-origin setting is read from CloudFront and Cloudflare (step 6). |
+| Cloudflare | Partly | Step 6: sites, origins, SSL mode, edge settings and certificates. Not yet Origin Rules or load balancer pools. |
+| Azure, Google Cloud | Not yet | Contributions welcome. |
 | SaaS and appliances | Partly | Step 7: vendor answers, not measurement. |
 | Windows servers and laptops | Not yet | The host and credential collectors are bash. No Windows certificate store, Schannel, IIS or RDP settings. |
 | Internal PKI | Not yet | Private CAs (Active Directory Certificate Services, Vault, step-ca), client certificates, and certificates or keystores on disk. AWS Private CA is the exception, through step 6. |

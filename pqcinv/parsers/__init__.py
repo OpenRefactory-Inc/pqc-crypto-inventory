@@ -8,12 +8,13 @@ from __future__ import annotations
 import os
 import sys
 
-from . import aws, cdn, chain, credentials, dns, host, hostaddr, jwks, nmap, pqcheck, saml, sshaudit, syft, testssl, udp, vendors, zeek
+from . import aws, cdn, chain, cloudflare, credentials, dns, host, hostaddr, jwks, nmap, pqcheck, saml, sshaudit, syft, testssl, udp, vendors, zeek
 
 # Order matters: the more specific sniffers go first.
 PARSERS = [
     ("credentials", credentials),
     ("aws", aws),
+    ("cloudflare", cloudflare),
     ("jwks", jwks),
     ("dns", dns),
     ("saml", saml),

@@ -168,7 +168,7 @@ Step 5 shows what connections actually use, not just what servers offer. It's al
 - **What you'll find:** the key exchange groups, TLS versions and SSH methods that real clients and servers settle on. This is where you catch the surprises: an internal service still on TLS 1.0, a vendor appliance phoning home with weak Diffie-Hellman, or a server that supports post-quantum key exchange that no client is using yet.
 - **Gap:** TLS 1.3 encrypts certificates, so Zeek only logs certificates from older TLS 1.2 connections. Steps 2 and 3 cover certificates instead.
 
-## Step 6: Check cloud settings (AWS)
+## Step 6: Check cloud settings (AWS and Cloudflare)
 
 Step 6 reads your AWS accounts' crypto settings through the AWS CLI. It only reads; it changes nothing. You need a CLI profile for each account, and the AWS managed SecurityAudit policy covers every permission it uses. Anything it isn't allowed to read is skipped with a warning.
 
@@ -182,7 +182,13 @@ It looks at eight services in each account and region:
 - **Private CA:** each private certificate authority's key and signing algorithm. A private root CA lives for years, so its algorithm matters.
 - **RDS databases:** which certificate authority signs each database's server certificate: RSA-2048, RSA-4096 or P-384.
 
-Azure, Google Cloud and Cloudflare aren't covered yet.
+Step 6 also reads Cloudflare, with a read-only API token:
+
+- **Sites and their origins:** each proxied DNS record names a site behind Cloudflare and the server behind it, so you don't have to list origins by hand.
+- **How Cloudflare reaches the origin:** the zone's SSL mode. Flexible sends visitors' traffic to your server as plain HTTP, which is weak today. Full encrypts it but doesn't check your server's certificate. Cloudflare offers post-quantum key exchange to origins by default, so what's left is whether your server accepts it.
+- **The edge:** the minimum TLS version, whether TLS 1.3 is on (post-quantum key exchange needs it), and the signature algorithm of each edge certificate.
+
+Azure and Google Cloud aren't covered yet.
 
 ## Steps 7 and 8 in brief
 

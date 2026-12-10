@@ -507,7 +507,7 @@ def to_cbom(findings, spec="1.6"):
         # CDN, as a client, may use to reach an origin, not a protocol seen on an endpoint, and "HTTP
         # only" is no cryptographic protocol. A CycloneDX protocol asset would put it on the wrong
         # endpoint. It is in inventory.csv and the report.
-        if f.service == "cloudfront-origin":
+        if f.service in ("cloudfront-origin", "cloudflare-origin"):
             continue
         by_endpoint.setdefault((f.asset, f.port, (f.attrs or {}).get("site_name", "")), []).append(f)
 
