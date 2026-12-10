@@ -36,14 +36,26 @@ OUT="$RESULTS_DIR/02-network"
 mkdir -p "$OUT/testssl" "$OUT/ssh-audit"
 
 log "Discovering TLS and SSH services in: $SCAN_RANGES"
-XML="$OUT/nmap-$(timestamp).xml"
-# shellcheck disable=SC2086
-nmap -sV --open -p "$SCAN_PORTS" --script ssl-cert,ssl-enum-ciphers,ssh2-enum-algos \
-  -oX "$XML" $SCAN_RANGES >/dev/null
-log "nmap results: $XML"
+# One nmap run for the IPv4 ranges and one, with -6, for the IPv6 ones, as nmap skips IPv6 targets
+# without it.
+stamp=$(timestamp)
+v4=$(ranges_of 4)
+v6=$(ranges_of 6)
+XMLS=()
+for family in 4 6; do
+  if [ "$family" = 4 ]; then ranges=$v4 six=() XML="$OUT/nmap-$stamp.xml"
+  else ranges=$v6 six=(-6) XML="$OUT/nmap-$stamp-ipv6.xml"; fi
+  # No IPv4 ranges: skip that run, unless there are none at all (an empty run still writes its file).
+  if [ -z "$ranges" ] && { [ "$family" = 6 ] || [ -n "$v6" ]; }; then continue; fi
+  # shellcheck disable=SC2086
+  nmap "${six[@]}" -sV --open -p "$SCAN_PORTS" --script ssl-cert,ssl-enum-ciphers,ssh2-enum-algos \
+    -oX "$XML" $ranges >/dev/null
+  XMLS+=("$XML")
+done
+log "nmap results: ${XMLS[*]}"
 
 # Build target lists from the nmap results.
-python3 -m pqcinv targets "$XML" --tls "$OUT/tls-targets.txt" --ssh "$OUT/ssh-targets.txt"
+python3 -m pqcinv targets "${XMLS[@]}" --tls "$OUT/tls-targets.txt" --ssh "$OUT/ssh-targets.txt"
 
 # Website names: DOMAINS, plus the names step 3 found in certificate logs on its last run, for the
 # domains now in DOMAINS. A name is scanned only if every address it resolves to is inside

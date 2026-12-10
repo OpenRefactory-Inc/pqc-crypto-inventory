@@ -22,8 +22,11 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 targets="${IKE_TARGETS:-}"
 if [ -z "$targets" ] && [ -n "${SCAN_RANGES:-}" ] && [ "$(id -u)" = 0 ] && have nmap; then
   log "Looking for IKE VPN gateways on UDP 500 in $SCAN_RANGES"
+  # One run for the IPv4 ranges and one, with -6, for the IPv6 ones (ranges_of in common.sh).
+  v4=$(ranges_of 4) v6=$(ranges_of 6)
   # shellcheck disable=SC2086
-  nmap -sU -p 500 --open -n -oG - $SCAN_RANGES 2>/dev/null \
+  { if [ -n "$v4" ]; then nmap -sU -p 500 --open -n -oG - $v4 2>/dev/null; fi
+    if [ -n "$v6" ]; then nmap -6 -sU -p 500 --open -n -oG - $v6 2>/dev/null; fi; } \
     | awk '/500\/open/ {print $2}' > "$OUT/ike-targets.txt" || true
   targets=$(tr '\n' ' ' < "$OUT/ike-targets.txt")
 fi
