@@ -215,7 +215,8 @@ class OneServer(unittest.TestCase):
 
     def test_report_writes_ipv6_endpoints_in_brackets(self):
         md = self.read("report.md")
-        self.assertIn("- [2001:db8::5]:443: X25519MLKEM768", md)
+        self.assertIn("[2001:db8::5]:443", md)
+        self.assertIn("| 2001:db8::5 | 443 | key_exchange | X25519MLKEM768 |", md)
         self.assertNotIn("2001:db8::5:443", md)
 
     def test_cbom_endpoint_is_bracketed(self):

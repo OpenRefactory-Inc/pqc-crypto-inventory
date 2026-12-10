@@ -19,9 +19,8 @@ SECTIONS = [
     ("1. Weak today", "Broken or deprecated regardless of quantum computers. Fix these first.",
      lambda f: f.risk == "weak-now"),
     ("2. Certificates on 256-bit curves",
-     "Chrome stops trusting P-256 root and intermediate CA certificates from March 15, 2027. The "
-     "intermediate certificates each site sends, and the root behind them, are rated too. After the table: the chain behind each site, "
-     "and the sites whose own certificate is fine but whose intermediate is not.",
+     "Chrome stops trusting P-256 CA certificates on March 15, 2027. Includes the intermediates and roots "
+     "behind each site.",
      lambda f: f.risk == "ec256-sig" and f.category == "certificate"),
     ("3. Key exchange on 256-bit curves",
      "Turn on hybrid post-quantum key exchange (for example X25519MLKEM768) where the software supports it.",
@@ -31,7 +30,7 @@ SECTIONS = [
      lambda f: f.risk == "ec256-sig" and f.category != "certificate"),
     ("5. Not quantum-safe", "Plan a replacement and a date for each.",
      lambda f: f.risk == "quantum-vulnerable"),
-    ("6. Needs a human", "Not enough information to classify automatically.",
+    ("6. Needs a human", "Not enough information to rate automatically.",
      lambda f: f.risk == "review"),
 ]
 
@@ -53,9 +52,9 @@ def inventory_rows(findings):
         yield d
 
 
-def _cell(s, limit=90):
-    s = str(s if s is not None else "").replace("|", "/").replace("\n", " ")
-    return s if len(s) <= limit else s[: limit - 3] + "..."
+def _cell(s):
+    """S for a table cell, whole: a "|" would end the cell and a line break the row."""
+    return str(s if s is not None else "").replace("|", "/").replace("\n", " ")
 
 
 _CHAIN_ROLES = ("intermediate", "root")
@@ -120,8 +119,8 @@ def _chains(findings, rows, max_rows):
             eps[_ep(f)]["own"].append(f)
     keys = sorted(eps, key=lambda k: (k[0], k[1] or 0, k[2]))
     L = ["#### The chain behind each site", "",
-         "The certificates each site sends after its own, in order: subject, key and expiry. A root the site "
-         "doesn't send is added from the trust store.", "",
+         "Certificates each site sends after its own, in order. Roots the site doesn't send come from the "
+         "trust store.", "",
          "| Site | Port | Own certificate | Intermediate certificates |", "| --- | --- | --- | --- |"]
     for k in keys[:max_rows]:
         e = eps[k]
@@ -138,7 +137,7 @@ def _chains(findings, rows, max_rows):
         if missing:
             sent = (sent + "; " if sent else "") + f"root not in the trust store (issuer: {missing})"
         own = ", ".join(dict.fromkeys(f.algorithm for f in e["own"])) or "not recorded"
-        L.append(f"| {_cell(with_site(k[0], k[2]), 60)} | {k[1] or ''} | {_cell(own, 40)} | {_cell(sent, 200)} |")
+        L.append(f"| {_cell(with_site(k[0], k[2]))} | {k[1] or ''} | {_cell(own)} | {_cell(sent)} |")
     if len(keys) > max_rows:
         L.append(f"\n{len(keys) - max_rows} more in inventory.csv.")
     L.append("")
@@ -146,8 +145,8 @@ def _chains(findings, rows, max_rows):
     fine = [(k, f) for k in keys for f in sorted(eps[k]["chain"], key=lambda f: (f.attrs or {}).get("depth") or 0)
             if f.risk in bad and eps[k]["own"] and not any(o.risk in bad for o in eps[k]["own"])]
     L += ["#### Sites whose own certificate is fine but whose intermediate is not", "",
-          "The site's own certificate is not on a 256-bit curve, but a certificate in the chain it sends is "
-          "(or is weak today), so browsers that stop trusting it stop trusting the site.", ""]
+          "A certificate in the chain is on a 256-bit curve or weak today: browsers that distrust it distrust the "
+          "site.", ""]
     if not fine:
         L += ["None.", ""]
         return L + _not_recorded(rows, eps, max_rows)
@@ -155,8 +154,8 @@ def _chains(findings, rows, max_rows):
           "| --- | --- | --- | --- | --- | --- | --- |"]
     for (asset, port, site), f in fine[:max_rows]:
         own = ", ".join(dict.fromkeys(o.algorithm for o in eps[(asset, port, site)]["own"]))
-        L.append(f"| {_cell(with_site(asset, site), 60)} | {port or ''} | "
-                 f"{_cell(own, 40)} | {_cell((f.attrs or {}).get('subject'))} | "
+        L.append(f"| {_cell(with_site(asset, site))} | {port or ''} | "
+                 f"{_cell(own)} | {_cell((f.attrs or {}).get('subject'))} | "
                  f"{f.algorithm} | {str((f.attrs or {}).get('not_after') or '')[:10]} | {f.risk} |")
     if len(fine) > max_rows:
         L.append(f"\n{len(fine) - max_rows} more in inventory.csv.")
@@ -201,11 +200,10 @@ def _sites_behind_cdn(assets, cdns, max_rows):
                 pq = f"not scanned: {o['reason'] or 'unknown'}"
             rows.append((site, which, edge_pq, endpoint(o["origin"], o["port"] or None), o["to_origin"], pq))
     L = ["## Sites behind a CDN", "",
-         "A visitor connects to the CDN's edge, and the CDN connects to your server, the origin. Step 2 checks the "
-         "edge only for a name in EXTRA_TLS_TARGETS, since a CDN's addresses are outside SCAN_RANGES; the origin "
-         "is checked only when it is listed in CDN_ORIGINS or step 6 found it, and is inside SCAN_RANGES. Origin "
-         "post-quantum is what the origin accepts from this tool, not what the CDN and the origin agree on. CDN to "
-         "origin is the setting the CDN uses for that connection, where AWS or Cloudflare told us.", "",
+         "Edges are checked only for names in EXTRA_TLS_TARGETS. Origins are checked when listed in CDN_ORIGINS "
+         "or found by step 6, and inside SCAN_RANGES; the result is what the origin accepts from this tool, which "
+         "may differ from what it agrees with the CDN. CDN to origin is the CDN's setting, from AWS or Cloudflare.",
+         "",
          "| Site | CDN | Edge post-quantum | Origin | CDN to origin | Origin post-quantum |",
          "| --- | --- | --- | --- | --- | --- |"]
     for r in rows[:max_rows]:
@@ -245,9 +243,8 @@ def markdown(findings, assets, used, max_rows=200, cdns=None):
         if public:
             one = public == 1
             L.append("")
-            L.append(f"**{public} of them {'is' if one else 'are'} public**, reachable by name from the internet or at a "
-                     f"CDN's edge: anyone can record {'its' if one else 'their'} key exchange today and decrypt it once "
-                     "a quantum computer can, so start there. They are listed first below.")
+            L.append(f"**{public} of them {'is' if one else 'are'} public** and listed first: anyone can record "
+                     f"{'its' if one else 'their'} traffic today and decrypt it once a quantum computer can.")
         L.append("")
     if edges:
         y = sum(a["pq_key_exchange"] == "yes" for a in edges)
@@ -258,27 +255,24 @@ def markdown(findings, assets, used, max_rows=200, cdns=None):
         no_part = f"{n} CDN edge{'' if n == 1 else 's'} {'does' if n == 1 else 'do'} not"
         line = (f"{yes_part}, and {no_part}." if y and n else f"{yes_part}." if y
                 else f"{no_part} accept post-quantum key exchange.")
-        L.append(f"{line} Only the connection from visitors to the CDN was checked there, not the CDN's "
-                 "connection to the server behind it, so they are not counted "
-                 f"{'above' if endpoints else 'as endpoints'}. See \"Sites behind a CDN\".")
+        L.append(f"{line} Only the visitor side was checked, so they are not counted "
+                 f"{'above' if endpoints else 'as endpoints'} (see Sites behind a CDN).")
         L.append("")
     if breaks:
         one = len(breaks) == 1
         L.append(f"**{len(breaks)} endpoint{'' if one else 's'}** break{'s' if one else ''} when a client offers "
-                 "post-quantum key exchange, so browsers may fail to connect today. See the list below.")
+                 "post-quantum key exchange: browsers may fail to connect today.")
         L.append("")
     if unknown:
         one = len(unknown) == 1
         L.append(f"**{len(unknown)} endpoint{'' if one else 's'}** could not be checked for post-quantum key "
-                 f"exchange, so {'it is' if one else 'they are'} not counted above. See the list below.")
+                 f"exchange and {'is' if one else 'are'} not counted above.")
         L.append("")
     if breaks:
         L.append("## Endpoints that break on post-quantum offers")
         L.append("")
-        L.append("These drop or reset connections that offer post-quantum key exchange, and answer only "
-                 "classical offers. Current Chrome, Firefox and Edge offer it, so their users may fail to "
-                 "connect. The cause is usually an old load balancer, firewall or TLS library in front of the "
-                 "server. Fix these first.")
+        L.append("These drop connections that offer post-quantum key exchange, as Chrome, Firefox and Edge do. "
+                 "Usually an old load balancer, firewall or TLS library in front of the server. Fix these first.")
         L.append("")
         L.append("| Asset | Port | Service | Key exchange without post-quantum offers |")
         L.append("| --- | --- | --- | --- |")
@@ -296,14 +290,14 @@ def markdown(findings, assets, used, max_rows=200, cdns=None):
         for a in no_pq[:max_rows]:
             L.append(f"| {_cell(with_site(a['asset'], a.get('site_name')))} | {a['port']} | {a['service']} | "
                      f"{a.get('exposure') or 'unknown'} | {_cell(a['key_exchange'])} | "
-                     f"{a['worst_risk']} | {_cell(a['notes'], 120)} |")
+                     f"{a['worst_risk']} | {_cell(a['notes'])} |")
         if len(no_pq) > max_rows:
             L.append(f"\n{len(no_pq) - max_rows} more in assets.csv.")
         L.append("")
     if unknown:
         L.append("## Endpoints that could not be checked")
         L.append("")
-        L.append("The post-quantum check got no clear answer from these. A person should check them again.")
+        L.append("No clear answer from the post-quantum check. Check these again.")
         L.append("")
         L.append("| Asset | Port | Service | Why |")
         L.append("| --- | --- | --- | --- |")
@@ -318,10 +312,8 @@ def markdown(findings, assets, used, max_rows=200, cdns=None):
         by_ep = {(host(a["asset"]), str(a["port"]), a["service"]): a for a in assets if not a.get("site_name")}
         L.append("## Names and the addresses they resolved to")
         L.append("")
-        L.append("Step 2 scanned these website names, which resolved only to addresses inside SCAN_RANGES. "
-                 "A name and its address are usually the same server, so it may be listed above under both, "
-                 "and counted under each. Different results for a name and its address can mean several "
-                 "servers or a load balancer behind the address.")
+        L.append("A name and its address are usually one server, listed and counted under both above. Different "
+                 "results suggest several servers or a load balancer.")
         L.append("")
         L.append("| Name | Port | Scanned at | Resolved to | Post-quantum (name) | Post-quantum (addresses) |")
         L.append("| --- | --- | --- | --- | --- | --- |")
@@ -332,7 +324,7 @@ def markdown(findings, assets, used, max_rows=200, cdns=None):
                 pq.append(f"{addr}: {(same['pq_key_exchange'] or 'not checked') if same else 'not scanned'}")
             L.append(f"| {_cell(a['asset'])} | {a['port']} | {a['scanned_at']} | "
                      f"{_cell(', '.join(a['resolved_to']))} | "
-                     f"{a['pq_key_exchange'] or 'not checked'} | {_cell('; '.join(pq), 120)} |")
+                     f"{a['pq_key_exchange'] or 'not checked'} | {_cell('; '.join(pq))} |")
         if len(by_name) > max_rows:
             L.append(f"\n{len(by_name) - max_rows} more in assets.csv.")
         L.append("")
@@ -344,7 +336,12 @@ def markdown(findings, assets, used, max_rows=200, cdns=None):
         chains = _chains(findings, rows, max_rows) if title.startswith("2.") else []
         L.append(f"### {title} ({len(rows)})")
         L.append("")
-        L.append(why)
+        # The reason most rows share is said once here; the table shows only the others.
+        common, n = Counter(f.reason for f in rows).most_common(1)[0] if rows else ("", 0)
+        if n < 2:
+            common = None
+        said = not common or common.rstrip(".").lower() in title.lower()   # "Not quantum-safe." under "5. Not quantum-safe"
+        L.append(why + ("" if said else f" *Why, unless a row says otherwise:* {_cell(common)}"))
         L.append("")
         if not rows:
             L.append("Nothing found.")
@@ -355,8 +352,8 @@ def markdown(findings, assets, used, max_rows=200, cdns=None):
         L.append("| --- | --- | --- | --- | --- | --- |")
         for f in rows[:max_rows]:
             asset = with_site(f.asset, (f.attrs or {}).get("site_name"))
-            L.append(f"| {_cell(asset, 60)} | {f.port or ''} | {_what(f)} | {_cell(f.algorithm, 50)} | "
-                     f"{', '.join(f.sources or [f.source])} | {_cell(f.reason)} |")
+            L.append(f"| {_cell(asset)} | {f.port or ''} | {_what(f)} | {_cell(f.algorithm)} | "
+                     f"{', '.join(f.sources or [f.source])} | {'' if f.reason == common else _cell(f.reason)} |")
         if len(rows) > max_rows:
             L.append(f"\n{len(rows) - max_rows} more in inventory.csv.")
         L.append("")
@@ -364,16 +361,21 @@ def markdown(findings, assets, used, max_rows=200, cdns=None):
     pq = [f for f in findings if f.risk == "pq-ready"]
     L.append(f"## Already post-quantum ({len(pq)})")
     L.append("")
+    if pq:
+        L.append("| Asset | Port | What | Algorithm | Seen by | Notes |")
+        L.append("| --- | --- | --- | --- | --- | --- |")
     for f in pq[:max_rows]:
         edge = (f.attrs or {}).get("cdn")
-        L.append(f"- {with_site(endpoint(f.asset, f.port or None), (f.attrs or {}).get('site_name'))}: "
-                 f"{f.algorithm} ({f.category})"
-                 + (f", at the {edge} edge" if edge else ""))
+        asset = with_site(f.asset, (f.attrs or {}).get("site_name"))
+        L.append(f"| {_cell(asset)} | {f.port or ''} | {_what(f)} | {_cell(f.algorithm)} | "
+                 f"{', '.join(f.sources or [f.source])} | {f'At the {edge} edge.' if edge else ''} |")
+    if len(pq) > max_rows:
+        L.append(f"\n{len(pq) - max_rows} more in inventory.csv.")
     if not pq:
         L.append("Nothing yet.")
     L.append("")
     L.append("---")
     L.append("")
-    L.append("Automatic classification is a starting point. Check every finding before acting on it, "
-             "and add owners and dates in inventory.csv.")
+    L.append("Ratings are automatic: check each finding before acting on it. Track owners and dates in "
+             "inventory.csv.")
     return "\n".join(L) + "\n"
