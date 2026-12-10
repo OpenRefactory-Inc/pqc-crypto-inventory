@@ -25,11 +25,17 @@ class ReportTables(unittest.TestCase):
         self.assertTrue(rows)
         self.assertEqual([l for l in rows if "... |" in l], [])
 
-    def test_a_reason_most_rows_share_is_said_once_above_the_table(self):
+    def test_every_row_has_a_reason_and_a_shared_one_is_spelled_out_once(self):
+        for n in range(1, 7):
+            section = self.md.split(f"### {n}. ")[1].split("\n### ")[0].split("\n####")[0].split("\n## ")[0]
+            rows = [l for l in section.splitlines() if l.startswith("| ") and not l.startswith(("| Asset", "| ---"))]
+            self.assertEqual([l for l in rows if l.endswith("|  |")], [], n)
         section = self.md.split("### 3. Key exchange on 256-bit curves")[1].split("\n### ")[0]
-        why = "256-bit elliptic curve key exchange. Not quantum-safe"
-        self.assertEqual(section.count(why), 1)
-        self.assertIn("*Why, unless a row says otherwise:* " + why, section)
+        rows = [l for l in section.splitlines() if l.startswith("| 10.")]
+        self.assertTrue(rows)
+        self.assertTrue(all(l.endswith("| 256-bit elliptic curve key exchange. |") for l in rows), rows)
+        self.assertEqual(section.count("traffic recorded today could be read later"), 1)
+        self.assertIn("**256-bit elliptic curve key exchange.** Not quantum-safe", section)
 
     def test_already_post_quantum_is_a_table(self):
         section = self.md.split("## Already post-quantum")[1].split("\n---")[0]

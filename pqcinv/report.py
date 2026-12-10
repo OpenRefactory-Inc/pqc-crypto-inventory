@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import csv
+import re
 import datetime as dt
 from collections import Counter
 
@@ -58,6 +59,13 @@ def _cell(s):
 
 
 _CHAIN_ROLES = ("intermediate", "root")
+
+
+def _split_reason(reason):
+    """(first sentence, the rest) of a finding's reason. A sentence ends at a full stop followed by a
+    capital, so "TLS 1.0" and "(CNSA 1.0)" don't end one."""
+    parts = re.split(r"(?<=\.)\s+(?=[A-Z])", reason or "", maxsplit=1)
+    return parts[0], parts[1] if len(parts) > 1 else ""
 
 
 def _what(f):
@@ -336,13 +344,17 @@ def markdown(findings, assets, used, max_rows=200, cdns=None):
         chains = _chains(findings, rows, max_rows) if title.startswith("2.") else []
         L.append(f"### {title} ({len(rows)})")
         L.append("")
-        # The reason most rows share is said once here; the table shows only the others.
-        common, n = Counter(f.reason for f in rows).most_common(1)[0] if rows else ("", 0)
-        if n < 2:
-            common = None
-        said = not common or common.rstrip(".").lower() in title.lower()   # "Not quantum-safe." under "5. Not quantum-safe"
-        L.append(why + ("" if said else f" *Why, unless a row says otherwise:* {_cell(common)}"))
+        # A reason two or more rows share shows its first sentence in the table, and the rest of it once
+        # here; a reason one row has shows in full.
+        shared = Counter(f.reason for f in rows)
+        L.append(why)
         L.append("")
+        for reason, n in shared.most_common():
+            short, rest = _split_reason(reason)
+            if n > 1 and rest:
+                L.append(f"- **{_cell(short)}** {_cell(rest)}")
+        if any(n > 1 and _split_reason(r)[1] for r, n in shared.items()):
+            L.append("")
         if not rows:
             L.append("Nothing found.")
             L.append("")
@@ -353,7 +365,8 @@ def markdown(findings, assets, used, max_rows=200, cdns=None):
         for f in rows[:max_rows]:
             asset = with_site(f.asset, (f.attrs or {}).get("site_name"))
             L.append(f"| {_cell(asset)} | {f.port or ''} | {_what(f)} | {_cell(f.algorithm)} | "
-                     f"{', '.join(f.sources or [f.source])} | {'' if f.reason == common else _cell(f.reason)} |")
+                     f"{', '.join(f.sources or [f.source])} | "
+                     f"{_cell(_split_reason(f.reason)[0] if shared[f.reason] > 1 else f.reason)} |")
         if len(rows) > max_rows:
             L.append(f"\n{len(rows) - max_rows} more in inventory.csv.")
         L.append("")
