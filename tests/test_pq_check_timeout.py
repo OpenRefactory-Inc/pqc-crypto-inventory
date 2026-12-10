@@ -20,8 +20,11 @@ BASH = shutil.which("bash") or "/bin/bash"
 
 TOOLS = ["bash", "grep", "sed", "cut", "head", "awk", "cat", "dirname", "sleep"]
 
-# Speaks just enough of "openssl version" and "openssl s_client".
-# Hosts named classic.* do not accept the hybrid group.
+# Speaks just enough of "openssl version" and "openssl s_client", with OpenSSL 3.6's messages.
+# Hosts named classic.* refuse the hybrid group with a TLS alert (handshake failure), as do
+# insecure.* (insufficient security) and illegal.* (illegal parameter); sni.* and denied.* send
+# alerts that do not mean "no shared group" (unrecognized name, access denied). For the hybrid-only handshake,
+# slow.* never answers, reset.* resets the connection and closed.* has nothing listening.
 FAKE_OPENSSL = """#!%s
 if [ "$1" = version ]; then echo "OpenSSL 3.5.0 8 Apr 2025 (Library: OpenSSL 3.5.0 8 Apr 2025)"; exit 0; fi
 pq=no; host=
@@ -32,8 +35,32 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
+[ -n "${FAKE_OPENSSL_CALLS:-}" ] && echo "$host" >> "$FAKE_OPENSSL_CALLS"
 if [ "$pq" = yes ]; then
-  case "$host" in classic.*) echo "handshake failure"; exit 1 ;; esac
+  case "$host" in
+    classic.*)
+      echo "CONNECTED(00000003)"; echo "Negotiated TLS1.3 group: <NULL>"
+      echo "40E7:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40" >&2
+      exit 1 ;;
+    insecure.*|illegal.*|sni.*|denied.*)
+      case "$host" in
+        insecure.*) n=71; why="tlsv1 alert insufficient security"; code=42F ;;
+        illegal.*) n=47; why="ssl/tls alert illegal parameter"; code=417 ;;
+        sni.*) n=112; why="tlsv1 unrecognized name"; code=458 ;;
+        denied.*) n=49; why="tlsv1 alert access denied"; code=419 ;;
+      esac
+      echo "CONNECTED(00000003)"; echo "Negotiated TLS1.3 group: <NULL>"
+      echo "40E7:error:0A000$code:SSL routines:ssl3_read_bytes:$why:ssl/record/rec_layer_s3.c:918:SSL alert number $n" >&2
+      exit 1 ;;
+    slow.*) sleep 5; exit 1 ;;
+    reset.*) echo "CONNECTED(00000003)"; echo "write:errno=104" >&2; exit 1 ;;
+    closed.*)
+      echo "40E7:error:8000006F:system library:BIO_connect:Connection refused:crypto/bio/bio_sock2.c:183:calling connect()" >&2
+      echo "connect:errno=111" >&2; exit 1 ;;
+    nowhere.*)
+      echo "40E7:error:10000080:BIO routines:BIO_lookup_ex:system lib:crypto/bio/bio_addr.c:741:nodename nor servname provided, or not known" >&2
+      echo "connect:errno=0" >&2; exit 1 ;;
+  esac
   echo "Negotiated TLS1.3 group: X25519MLKEM768"
 else
   echo "Negotiated TLS1.3 group: X25519"
@@ -48,13 +75,15 @@ exec "$@"
 """
 
 LINUX_CSV = (
-    "target,pq_hybrid_accepted,default_group\n"
-    "pq.example.test:443,yes,X25519\n"
-    "classic.example.test:8443,no,X25519\n"
+    "target,pq_hybrid_accepted,default_group,pq_detail\n"
+    "pq.example.test:443,yes,X25519,\n"
+    "classic.example.test:8443,no,X25519,server refused\n"
 )
 
 
-class PqCheckTimeout(unittest.TestCase):
+class PqCheckBase(unittest.TestCase):
+    """pq-check.sh with a fake openssl and a PATH of only the tools it needs."""
+
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.tmp)
@@ -87,11 +116,13 @@ class PqCheckTimeout(unittest.TestCase):
         with open(self.log) as f:
             return [os.path.basename(line.split()[0]) for line in f]
 
-    def run_pq_check(self, script=PQ_CHECK):
-        env = {"PATH": self.bin, "HOME": self.tmp}
+    def run_pq_check(self, script=PQ_CHECK, **env_extra):
+        env = {"PATH": self.bin, "HOME": self.tmp, **env_extra}
         return subprocess.run([BASH, script, self.targets], env=env,
                               capture_output=True, text=True, timeout=60)
 
+
+class PqCheckTimeout(PqCheckBase):
     def test_linux_timeout_output_unchanged(self):
         self._fake_timeout("timeout")
         self._fake_timeout("gtimeout")
@@ -167,6 +198,75 @@ class PqCheckTimeout(unittest.TestCase):
         r = self.run_pq_check()
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(r.stdout, LINUX_CSV)
+
+
+class PqCheckUnknown(PqCheckBase):
+    """Only a TLS alert means the server refused post-quantum key exchange (issue #6)."""
+
+    def test_no_clear_answer_is_unknown_with_the_reason(self):
+        self._wrap("perl", shutil.which("perl"))
+        with open(self.targets, "w") as f:
+            f.write("classic.example.test:8443\nslow.example.test:443\nreset.example.test:443\n"
+                    "closed.example.test:443\n")
+        start = time.monotonic()
+        r = self.run_pq_check(PQ_CHECK_TIMEOUT="1")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertLess(time.monotonic() - start, 8)
+        self.assertEqual(r.stdout,
+                         "target,pq_hybrid_accepted,default_group,pq_detail\n"
+                         "classic.example.test:8443,no,X25519,server refused\n"
+                         "slow.example.test:443,unknown,,timed out\n"
+                         "reset.example.test:443,unknown,X25519,connection reset\n"
+                         "closed.example.test:443,unknown,,connection refused\n")
+
+    def test_unreachable_host_gets_one_handshake_not_two(self):
+        self._wrap("perl", shutil.which("perl"))
+        calls = os.path.join(self.tmp, "calls.log")
+        with open(self.targets, "w") as f:
+            f.write("slow.example.test:443\nclosed.example.test:443\nnowhere.example.test:443\n"
+                    "reset.example.test:443\n")
+        start = time.monotonic()
+        r = self.run_pq_check(PQ_CHECK_TIMEOUT="2", FAKE_OPENSSL_CALLS=calls)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertLess(time.monotonic() - start, 4)
+        self.assertEqual(r.stdout,
+                         "target,pq_hybrid_accepted,default_group,pq_detail\n"
+                         "slow.example.test:443,unknown,,timed out\n"
+                         "closed.example.test:443,unknown,,connection refused\n"
+                         "nowhere.example.test:443,unknown,,name not found\n"
+                         "reset.example.test:443,unknown,X25519,connection reset\n")
+        with open(calls) as f:
+            self.assertEqual(f.read().split(),
+                             ["slow.example.test:443", "closed.example.test:443", "nowhere.example.test:443",
+                              "reset.example.test:443", "reset.example.test:443"])
+
+    def test_only_no_shared_group_alerts_mean_refused(self):
+        self._fake_timeout("timeout")
+        with open(self.targets, "w") as f:
+            f.write("insecure.example.test:443\nillegal.example.test:443\nsni.example.test:443\n"
+                    "denied.example.test:443\n")
+        r = self.run_pq_check()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout,
+                         "target,pq_hybrid_accepted,default_group,pq_detail\n"
+                         "insecure.example.test:443,no,X25519,server refused\n"
+                         "illegal.example.test:443,no,X25519,server refused\n"
+                         "sni.example.test:443,unknown,X25519,server alert: unrecognized name\n"
+                         "denied.example.test:443,unknown,X25519,server alert: access denied\n")
+
+    def test_time_limit_can_be_changed(self):
+        self._fake_timeout("timeout")
+        r = self.run_pq_check(PQ_CHECK_TIMEOUT="3")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        with open(self.log) as f:
+            self.assertIn("timeout 3", f.read())
+
+    def test_bad_time_limit_is_an_error_without_results(self):
+        self._fake_timeout("timeout")
+        r = self.run_pq_check(PQ_CHECK_TIMEOUT="soon")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertEqual(r.stdout, "")
+        self.assertIn("PQ_CHECK_TIMEOUT", r.stderr)
 
 
 class WithTimeLimit(unittest.TestCase):

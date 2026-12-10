@@ -19,6 +19,7 @@ CATEGORIES = (
     "library",        # crypto libraries and runtimes, and their versions
     "policy",         # managed TLS policies (cloud load balancers, system crypto policy)
     "vendor",         # answers from vendors
+    "check",          # a check that got no clear answer, e.g. pq-check.sh "unknown"
 )
 
 # How sure we are that it is used, from weakest to strongest.

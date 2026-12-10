@@ -29,6 +29,7 @@ import uuid
 
 from . import __version__
 from .classify import RISK_ORDER
+from .merge import pq_key_exchange
 
 SUPPORTED_SPECS = ("1.6", "1.7")
 
@@ -202,6 +203,11 @@ def _slug(s) -> str:
 
 def _where(f) -> str:
     return f"{f.asset}:{f.port}" if f.port is not None else f.asset
+
+
+def _pq_key_exchange(findings):
+    """merge.pq_key_exchange, the rule assets.csv uses, with no answer written as no."""
+    return pq_key_exchange(findings) or "no"
 
 
 def _worst(findings):
@@ -459,6 +465,8 @@ def to_cbom(findings, spec="1.6"):
         by_endpoint.setdefault((f.asset, f.port), []).append(f)
 
     for (asset, port), fs in by_endpoint.items():
+        if all(f.category == "check" for f in fs):
+            continue    # a check with no answer (nothing listening, name not found): nothing seen to record
         where = f"{asset}:{port}" if port is not None else asset
         children = set()
         alg_refs = set()
@@ -512,9 +520,8 @@ def to_cbom(findings, spec="1.6"):
         svc = next((f.service for f in fs if f.service), "")
         worst = _worst(fs)
         if port is not None and svc in ("tls", "ssh"):
-            pq = any(f.category == "key_exchange" and f.risk == "pq-ready" for f in fs)
             sref = b.service(f"service/{_slug(where)}", where, f"{svc}://{where}",
-                             service=svc, pq_key_exchange="yes" if pq else "no",
+                             service=svc, pq_key_exchange=_pq_key_exchange(fs),
                              worst_risk=worst.risk if worst else "")
             b.deps[sref].update(children)
         elif any(f.category == "policy" for f in fs):
@@ -531,8 +538,7 @@ def to_cbom(findings, spec="1.6"):
         elif svc in _OTHER_SERVICES:
             sref = b.service(f"service/{svc}/{_slug(where)}", where, None, service=_OTHER_SERVICES[svc],
                              worst_risk=worst.risk if worst else "",
-                             pq_key_exchange="yes" if any(x.category == "key_exchange" and x.risk == "pq-ready"
-                                                          for x in fs) else "no")
+                             pq_key_exchange=_pq_key_exchange(fs))
             b.deps[sref].update(children | alg_refs)
         elif svc == "vendor":
             v = next((f for f in fs if f.category == "vendor"), None)

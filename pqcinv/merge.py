@@ -51,6 +51,27 @@ def worst(risks):
     return ranked[0] if ranked else ""
 
 
+def pq_key_exchange(findings):
+    """Does this endpoint do post-quantum key exchange? yes, no, unknown, or "" when nothing says.
+
+    yes if any source saw a post-quantum key exchange. Else no if the endpoint has TLS protocol
+    findings and none is TLS 1.3 (hybrid needs TLS 1.3), or if testssl listed its key exchange
+    groups (testssl knows the post-quantum groups; nmap 7.94 does not, so nmap alone does not
+    settle it). Else unknown if the post-quantum check got no clear answer. Else no if any key
+    exchange was seen. Used by rollup and the CBOM, so both say the same."""
+    kex = [f for f in findings if f.category == "key_exchange"]
+    if any(f.risk == "pq-ready" for f in kex):
+        return "yes"
+    tls = {f.algorithm for f in findings if f.category == "protocol" and f.service == "tls"}
+    if tls and "TLS 1.3" not in tls:
+        return "no"
+    if any("testssl" in (f.sources or [f.source]) for f in kex):
+        return "no"
+    if any((f.attrs or {}).get("pq_probe") == "unknown" for f in findings):
+        return "unknown"
+    return "no" if kex else ""
+
+
 def rollup(findings):
     """One row per network endpoint or other asset: does it do post-quantum key exchange, and what is
     its worst problem?"""
@@ -60,7 +81,9 @@ def rollup(findings):
         a = assets.setdefault(k, {"asset": f.asset, "port": f.port or "", "service": f.service,
                                   "kex": [], "auth": [], "protocols": [], "other": [], "risks": set(),
                                   "sources": set(), "pq_kex": False, "default_classical": "",
-                                  "fallbacks": []})
+                                  "fallbacks": [], "pq_unknown": [], "pq_unknown_why": [],
+                                  "findings": []})
+        a["findings"].append(f)
         a["risks"].add(f.risk)
         a["sources"].update(f.sources or [f.source])
         if f.category == "key_exchange":
@@ -75,16 +98,22 @@ def rollup(findings):
             a["auth"].append(f.algorithm)
         elif f.category == "protocol":
             a["protocols"].append(f.algorithm)
+        elif (f.attrs or {}).get("pq_probe") == "unknown":
+            a["pq_unknown"].append(f.reason)
+            if f.attrs.get("pq_detail"):
+                a["pq_unknown_why"].append(f.attrs["pq_detail"])
         else:
             a["other"].append(f.algorithm)
     rows = []
     for a in assets.values():
-        has_kex = bool(a["kex"])
+        pq = pq_key_exchange(a["findings"])
         notes = []
         protos = set(a["protocols"])
         if a["service"] == "tls" and protos and "TLS 1.3" not in protos:
             notes.append("No TLS 1.3, so hybrid post-quantum key exchange is not possible.")
-        if has_kex and not a["pq_kex"] and a["service"] in ("tls", "ssh"):
+        if pq == "unknown":
+            notes.extend(dict.fromkeys(a["pq_unknown"]))
+        elif pq == "no" and a["service"] in ("tls", "ssh"):
             notes.append("No post-quantum key exchange offered or seen.")
         if a["fallbacks"]:
             notes.append("Offers post-quantum key exchange, which up-to-date software uses. Classical "
@@ -96,7 +125,7 @@ def rollup(findings):
             "asset": a["asset"],
             "port": a["port"],
             "service": a["service"],
-            "pq_key_exchange": ("yes" if a["pq_kex"] else "no") if has_kex else "",
+            "pq_key_exchange": pq,
             "worst_risk": worst(a["risks"]),
             "key_exchange": ", ".join(dict.fromkeys(a["kex"])),
             "signatures_keys_certs": ", ".join(dict.fromkeys(a["auth"])),
@@ -104,6 +133,8 @@ def rollup(findings):
             "other": ", ".join(dict.fromkeys(a["other"])),
             "sources": ", ".join(sorted(a["sources"])),
             "notes": " ".join(notes),
+            # Why the post-quantum check got no answer, for the report. Not an assets.csv column.
+            "pq_unknown_reasons": "; ".join(dict.fromkeys(a["pq_unknown_why"])) if pq == "unknown" else "",
         })
     rows.sort(key=lambda r: (RISK_ORDER.index(r["worst_risk"]) if r["worst_risk"] in RISK_ORDER else 99,
                              r["asset"], str(r["port"])))
