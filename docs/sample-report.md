@@ -16,6 +16,8 @@ Generated 2026-12-09 03:17 from 40 result files (aws: 9, cdn: 2, credentials: 2,
 
 **17 of 28 endpoints** do not support post-quantum key exchange.
 
+**1 of them is public**, reachable by name from the internet or at a CDN's edge: anyone can record its key exchange today and decrypt it once a quantum computer can, so start there. They are listed first below.
+
 **2 more accept post-quantum key exchange only at a CDN edge**. Only the connection from visitors to the CDN was checked there, not the CDN's connection to the server behind it, so they are not counted above. See "Sites behind a CDN".
 
 **1 endpoint** breaks when a client offers post-quantum key exchange, so browsers may fail to connect today. See the list below.
@@ -32,25 +34,25 @@ These drop or reset connections that offer post-quantum key exchange, and answer
 
 ## Endpoints without post-quantum key exchange
 
-| Asset | Port | Service | Key exchange | Worst risk | Notes |
-| --- | --- | --- | --- | --- | --- |
-| 10.0.3.22 | 22 | ssh | DH-1024 | weak-now | No post-quantum key exchange offered or seen. |
-| legacy-lb.example.com | 443 | tls | X25519 | weak-now | Breaks when a client offers post-quantum key exchange: browsers that offer it may fail to connect. |
-| legacy-printer.example.com | 8443 | tls |  | weak-now | No TLS 1.3, so hybrid post-quantum key exchange is not possible. No post-quantum key exchange offered or seen. |
-| old-portal.example.com | 443 | tls | DH-1024 | weak-now | No post-quantum key exchange offered or seen. |
-| vm |  | tls | P-256, X25519 | weak-now | No post-quantum key exchange offered or seen. |
-| vpn-gw.lab | 500 | ipsec | DH-1024, P-256, DH-2048, P-384 | weak-now |  |
-| vpn.lab.example | 500 | ike | DH-1024, P-256, DH-2048, P-384 | weak-now |  |
-| 10.0.0.30 | 443 | tls | X25519 | ec256 | No post-quantum key exchange offered or seen. |
-| 10.0.3.20 | 22 | ssh | X25519 | ec256 | No post-quantum key exchange offered or seen. |
-| 127.0.0.1 | 8443 | tls | P-256, X25519, DH-2048, DH-3072, DH-4096, DH-6144, DH-8192, P-384, P-521, X448 | ec256 | No post-quantum key exchange offered or seen. |
-| 127.0.0.1 | 9443 | tls | P-256, X25519, DH-2048, P-384, P-521, RSA key transport (2048), X448 | ec256 | No TLS 1.3, so hybrid post-quantum key exchange is not possible. No post-quantum key exchange offered or seen. |
-| Acme SSO |  | vendor | X25519 | ec256 |  |
-| app.example.com | 443 | tls | X25519 | ec256 | No post-quantum key exchange offered or seen. |
-| backup.vendor.example | 443 | tls | P-256 | ec256 | No TLS 1.3, so hybrid post-quantum key exchange is not possible. No post-quantum key exchange offered or seen. |
-| lab.example |  | dns | X25519 | ec256 |  |
-| vpn-gw.lab/wg:wg0 |  | wireguard | X25519 | ec256 |  |
-| mail.example.com | 993 | tls | RSA key transport (2048) | quantum-vulnerable | No post-quantum key exchange offered or seen. |
+| Asset | Port | Service | Exposure | Key exchange | Worst risk | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| lab.example |  | dns | public | X25519 | ec256 |  |
+| 10.0.3.22 | 22 | ssh | internal | DH-1024 | weak-now | No post-quantum key exchange offered or seen. |
+| legacy-lb.example.com | 443 | tls | unknown | X25519 | weak-now | Breaks when a client offers post-quantum key exchange: browsers that offer it may fail to connect. |
+| legacy-printer.example.com | 8443 | tls | unknown |  | weak-now | No TLS 1.3, so hybrid post-quantum key exchange is not possible. No post-quantum key exchange offered or seen. |
+| old-portal.example.com | 443 | tls | unknown | DH-1024 | weak-now | No post-quantum key exchange offered or seen. |
+| vm |  | tls | internal | P-256, X25519 | weak-now | No post-quantum key exchange offered or seen. |
+| vpn-gw.lab | 500 | ipsec | internal | DH-1024, P-256, DH-2048, P-384 | weak-now |  |
+| vpn.lab.example | 500 | ike | unknown | DH-1024, P-256, DH-2048, P-384 | weak-now |  |
+| 10.0.0.30 | 443 | tls | internal | X25519 | ec256 | No post-quantum key exchange offered or seen. |
+| 10.0.3.20 | 22 | ssh | internal | X25519 | ec256 | No post-quantum key exchange offered or seen. |
+| 127.0.0.1 | 8443 | tls | internal | P-256, X25519, DH-2048, DH-3072, DH-4096, DH-6144, DH-8192, P-384, P-521, X448 | ec256 | No post-quantum key exchange offered or seen. |
+| 127.0.0.1 | 9443 | tls | internal | P-256, X25519, DH-2048, P-384, P-521, RSA key transport (2048), X448 | ec256 | No TLS 1.3, so hybrid post-quantum key exchange is not possible. No post-quantum key exchange offered or seen. |
+| Acme SSO |  | vendor | unknown | X25519 | ec256 |  |
+| app.example.com | 443 | tls | unknown | X25519 | ec256 | No post-quantum key exchange offered or seen. |
+| backup.vendor.example | 443 | tls | unknown | P-256 | ec256 | No TLS 1.3, so hybrid post-quantum key exchange is not possible. No post-quantum key exchange offered or seen. |
+| vpn-gw.lab/wg:wg0 |  | wireguard | internal | X25519 | ec256 |  |
+| mail.example.com | 993 | tls | unknown | RSA key transport (2048) | quantum-vulnerable | No post-quantum key exchange offered or seen. |
 
 ## Endpoints that could not be checked
 

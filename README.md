@@ -33,8 +33,19 @@ and writes a report that says what to fix first.
 | File | What it is |
 | --- | --- |
 | `report.md` | Start here. Endpoints without post-quantum key exchange, then findings ranked by what to fix first. |
-| `inventory.csv` | One row per finding. Open it in a spreadsheet and add owners and dates. |
-| `assets.csv` | One row per endpoint or asset: does it do post-quantum key exchange, and what is its worst problem? `also_known_as` lines up an endpoint scanned by name with the addresses the name resolved to, and the other way round. `endpoint` is host:port ready to use, with an IPv6 address in brackets (`[2001:db8::5]:443`), and is blank for assets without a port. `site_name` is set on a CDN's origin checked with a site's name: one row per site at that origin, apart from the origin's row without a site name. |
+| `inventory.csv` | One row per finding. Open it in a spreadsheet and add owners and dates. `exposure` says who can see it: `public`, `internal` or `unknown` (see below). |
+| `assets.csv` | One row per endpoint or asset: does it do post-quantum key exchange, and what is its worst problem? `also_known_as` lines up an endpoint scanned by name with the addresses the name resolved to, and the other way round. `endpoint` is host:port ready to use, with an IPv6 address in brackets (`[2001:db8::5]:443`), and is blank for assets without a port. `site_name` is set on a CDN's origin checked with a site's name: one row per site at that origin, apart from the origin's row without a site name. `exposure` is `public` if any of its findings is, `internal` if all are, else `unknown`. |
+
+**Who can see it.** The inventory takes your side's view, so it also holds what only someone inside
+can reach. Each finding's `exposure` says which, taken from how it was found and never guessed:
+`public` for public DNS, OpenID Connect keys and SAML metadata, a CDN's edge and its settings, and a
+website name that resolved only to public addresses (and those addresses); `internal` for private
+addresses and names that resolve only to them, and for what the host, container, people's-key and
+cloud collectors found; `unknown` for the rest, such as a public address no public name points to,
+as a scan from inside `SCAN_RANGES` can't tell whether the internet reaches it. Anyone can record a
+public endpoint's key exchange today and decrypt it once a quantum computer can, so the report counts
+the public endpoints without post-quantum key exchange and lists them first. The CBOM has it too,
+as the service property `pqcinv:exposure`.
 | `cbom.json` | A CycloneDX cryptographic bill of materials (CBOM), validated against the official schema. For other tools. |
 | `findings.jsonl` | The findings in this tool's own format, with every detail. |
 

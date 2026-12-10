@@ -6,6 +6,7 @@ from collections import OrderedDict
 from .classify import RISK_ORDER
 from .model import OBSERVED, Finding
 from .normalize import endpoint, host
+from .exposure import worst as worst_exposure
 
 
 def merge(findings):
@@ -274,6 +275,8 @@ def rollup(findings, names=None, cdns=None):
             "endpoint": endpoint(a["asset"], a["port"]) if a["port"] not in (None, "") else "",
             # The site name sent to reach this endpoint, for a CDN's origin checked as the CDN reaches it.
             "site_name": a["site_name"],
+            # Who can see it: public if any finding is, internal if all are, else unknown (exposure.py).
+            "exposure": worst_exposure((f.attrs or {}).get("exposure", "unknown") for f in a["findings"]),
             # The CDN that answered, for a name behind a CDN: these results are its edge, not the server.
             "cdn": edge,
             # Why the post-quantum check got no answer, for the report. Not an assets.csv column.

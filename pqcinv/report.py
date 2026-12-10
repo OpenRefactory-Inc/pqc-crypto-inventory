@@ -9,10 +9,10 @@ from .classify import RISK_ORDER
 from .normalize import endpoint, host, with_site
 
 INVENTORY_COLUMNS = ["risk", "asset", "port", "service", "category", "algorithm", "observed", "reason",
-                     "sources", "detail", "source_file"]
+                     "sources", "detail", "source_file", "exposure"]
 ASSET_COLUMNS = ["worst_risk", "asset", "port", "service", "pq_key_exchange", "key_exchange",
                  "signatures_keys_certs", "protocols", "other", "sources", "also_known_as", "notes",
-                 "cdn", "site_name", "endpoint"]
+                 "cdn", "site_name", "exposure", "endpoint"]
 
 # What to fix first. Each section is (title, explanation, test).
 SECTIONS = [
@@ -49,6 +49,7 @@ def inventory_rows(findings):
         d = f.to_dict()
         d["sources"] = ", ".join(f.sources or [f.source])
         d["port"] = f.port if f.port is not None else ""
+        d["exposure"] = (f.attrs or {}).get("exposure", "")
         yield d
 
 
@@ -221,7 +222,8 @@ def markdown(findings, assets, used, max_rows=200, cdns=None):
     # A CDN edge is not counted as an endpoint: only the visitor side of it was checked.
     edges = [a for a in assets if a.get("cdn") and a["pq_key_exchange"] in ("yes", "no")]
     endpoints = [a for a in assets if a["pq_key_exchange"] in ("yes", "no") and not a.get("cdn")]
-    no_pq = [a for a in endpoints if a["pq_key_exchange"] == "no"]
+    # Public first: anyone can record their key exchange today and decrypt it later.
+    no_pq = sorted((a for a in endpoints if a["pq_key_exchange"] == "no"), key=lambda a: a.get("exposure") != "public")
     unknown = [a for a in assets if a["pq_key_exchange"] == "unknown"]
     breaks = [a for a in assets if a.get("breaks_on_pq")]
     L = []
@@ -239,6 +241,13 @@ def markdown(findings, assets, used, max_rows=200, cdns=None):
     L.append("")
     if endpoints:
         L.append(f"**{len(no_pq)} of {len(endpoints)} endpoints** do not support post-quantum key exchange.")
+        public = sum(a.get("exposure") == "public" for a in no_pq)
+        if public:
+            one = public == 1
+            L.append("")
+            L.append(f"**{public} of them {'is' if one else 'are'} public**, reachable by name from the internet or at a "
+                     f"CDN's edge: anyone can record {'its' if one else 'their'} key exchange today and decrypt it once "
+                     "a quantum computer can, so start there. They are listed first below.")
         L.append("")
     if edges:
         y = sum(a["pq_key_exchange"] == "yes" for a in edges)
@@ -282,11 +291,11 @@ def markdown(findings, assets, used, max_rows=200, cdns=None):
     if no_pq:
         L.append("## Endpoints without post-quantum key exchange")
         L.append("")
-        L.append("| Asset | Port | Service | Key exchange | Worst risk | Notes |")
-        L.append("| --- | --- | --- | --- | --- | --- |")
+        L.append("| Asset | Port | Service | Exposure | Key exchange | Worst risk | Notes |")
+        L.append("| --- | --- | --- | --- | --- | --- | --- |")
         for a in no_pq[:max_rows]:
             L.append(f"| {_cell(with_site(a['asset'], a.get('site_name')))} | {a['port']} | {a['service']} | "
-                     f"{_cell(a['key_exchange'])} | "
+                     f"{a.get('exposure') or 'unknown'} | {_cell(a['key_exchange'])} | "
                      f"{a['worst_risk']} | {_cell(a['notes'], 120)} |")
         if len(no_pq) > max_rows:
             L.append(f"\n{len(no_pq) - max_rows} more in assets.csv.")

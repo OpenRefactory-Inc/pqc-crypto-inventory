@@ -31,6 +31,7 @@ from . import __version__
 from .classify import RISK_ORDER
 from .merge import pq_key_exchange
 from .normalize import endpoint, with_site
+from .exposure import worst as exposure_worst
 
 SUPPORTED_SPECS = ("1.6", "1.7")
 
@@ -208,6 +209,11 @@ def _slug(s) -> str:
 def _where(f) -> str:
     """Where F was seen: host:port, with the site name sent to reach it when not its own."""
     return with_site(endpoint(f.asset, f.port), (f.attrs or {}).get("site_name"))
+
+
+def _exposure(findings):
+    """Who can see the endpoint: public, internal or unknown (exposure.py), from its findings."""
+    return exposure_worst((f.attrs or {}).get("exposure", "unknown") for f in findings)
 
 
 def _pq_key_exchange(findings):
@@ -575,7 +581,8 @@ def to_cbom(findings, spec="1.6"):
         if port is not None and svc in ("tls", "ssh"):
             sref = b.service(f"service/{_slug(where)}", where, f"{svc}://{endpoint(asset, port)}",
                              service=svc, pq_key_exchange=_pq_key_exchange(fs),
-                             worst_risk=worst.risk if worst else "", cdn=edge, site_name=site)
+                             worst_risk=worst.risk if worst else "", cdn=edge, site_name=site,
+                             exposure=_exposure(fs))
             b.deps[sref].update(children)
         elif any(f.category == "policy" for f in fs):
             pol = [f for f in fs if f.category == "policy"]
