@@ -52,6 +52,9 @@ def classify_one(f, nss: bool = False) -> tuple[str, str]:
         who = (f.attrs or {}).get("cdn") or "The CDN"
         return "review", (f"{who} connects to your server over HTTPS, but the TLS versions it allows were not "
                           "recorded (no OriginSslProtocols). Check the origin's SSL protocols setting.")
+    if a.startswith("unknown") and cat == "protocol" and f.service == "cloudflare-origin":
+        return "review", ("Cloudflare's SSL mode for this zone was not recorded, so how it connects to your server "
+                          "is unknown. Check the zone's SSL/TLS encryption mode.")
 
     if a.startswith("unknown"):
         return "review", "Unrecognized algorithm name. Check the raw detail."
@@ -89,7 +92,17 @@ def classify_one(f, nss: bool = False) -> tuple[str, str]:
             return "review", "Pre-standard Kyber draft. Move to the final ML-KEM group."
         return "pq-ready", "Post-quantum or hybrid post-quantum."
 
-    if cat == "protocol" and f.service == "cloudfront-origin":
+    if cat == "protocol" and f.service == "cloudflare-origin":
+        if a == "HTTPS, origin certificate not checked":
+            return "review", ("Cloudflare connects to your server over HTTPS but doesn't check its certificate "
+                              "(SSL mode Full), so anyone on the path to your server can pose as it. Use Full "
+                              "(strict).")
+        if a == "HTTPS, origin certificate checked":
+            return "ok", ("Cloudflare connects to your server over HTTPS and checks its certificate. It offers "
+                          "post-quantum key exchange to origins by default; step 2's check of the origin says "
+                          "whether your server accepts it.")
+
+    if cat == "protocol" and f.service in ("cloudfront-origin", "cloudflare-origin"):
         # How the CDN connects to the origin server behind it: a setting, not what a server accepts.
         who = (f.attrs or {}).get("cdn") or "The CDN"
         if a == "HTTP only":
@@ -127,6 +140,17 @@ def classify_one(f, nss: bool = False) -> tuple[str, str]:
 
     if cat == "library":
         return _classify_library(f)
+
+    if cat == "policy" and f.service == "cloudflare":
+        attrs = f.attrs or {}
+        if attrs.get("min_tls") in ("TLS 1.0", "TLS 1.1"):
+            return "weak-now", (f"Cloudflare's edge accepts {attrs['min_tls']} for this site, which is deprecated. "
+                                "Set the minimum TLS version to 1.2.")
+        if attrs.get("tls_1_3") == "off":
+            return "quantum-vulnerable", ("TLS 1.3 is off at Cloudflare's edge for this site, so visitors can't "
+                                          "use post-quantum key exchange, which needs it. Turn TLS 1.3 on.")
+        return "review", ("This setting only sets the TLS versions. Check the hostname with Step 2 to see "
+                          "whether post-quantum key exchange is offered.")
 
     if cat == "policy":
         if re.search(r"PQ|post.?quantum", a, re.I):
