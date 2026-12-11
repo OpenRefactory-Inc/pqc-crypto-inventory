@@ -110,9 +110,10 @@ class TestsslFile(unittest.TestCase):
 
 class ScanNetwork(unittest.TestCase):
     """scan-network.sh keeps one target per site on the same origin; testssl.sh checks the origin once,
-    as its TLS settings don't depend on the site name, unless TESTSSL_EACH_SITE=yes (issue #49)."""
+    as its TLS settings don't depend on the site name, and a CDN's edge once per zone (the domain in
+    DOMAINS a name falls under) and port, unless TESTSSL_EACH_SITE=yes (issues #49 and #51)."""
 
-    def scan(self, extra=""):
+    def scan(self, extra="", edges=""):
         tmp = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, tmp)
         net = os.path.join(tmp, "collectors", "02-network")
@@ -134,30 +135,47 @@ class ScanNetwork(unittest.TestCase):
             os.chmod(path, 0o755)
         origins = os.path.join(tmp, "origins.txt")
         write(origins, "shop.example.com 127.0.0.1:443\nblog.example.com 127.0.0.1:443\n")
+        extra_targets = os.path.join(tmp, "extra.txt")
+        write(extra_targets, edges)
         results = os.path.join(tmp, "results")
         config = os.path.join(tmp, "config.env")
         write(config, 'SCAN_I_HAVE_PERMISSION=yes\nRESULTS_DIR="%s"\nSCAN_RANGES=127.0.0.1\nSCAN_PORTS=443\n'
-                      'TESTSSL="%s"\nSCAN_HOSTNAMES=no\nCDN_ORIGINS="%s"\n%s'
-                      % (results, os.path.join(bin_, "fake-testssl"), origins, extra))
+                      'TESTSSL="%s"\nSCAN_HOSTNAMES=no\nCDN_ORIGINS="%s"\nEXTRA_TLS_TARGETS="%s"\n'
+                      'DOMAINS="example.com"\n%s'
+                      % (results, os.path.join(bin_, "fake-testssl"), origins, extra_targets, extra))
         env = {"PATH": bin_ + ":/usr/bin:/bin", "HOME": tmp, "PQCINV_CONFIG": config, "PYTHONPATH": ROOT}
         r = subprocess.run([BASH, os.path.join(net, "scan-network.sh")], env=env, capture_output=True, text=True,
                            timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(read(checked), "127.0.0.1:443\n127.0.0.1:443 127.0.0.1 blog.example.com\n"
-                                        "127.0.0.1:443 127.0.0.1 shop.example.com\n")
-        return read(calls).splitlines()
+        return read(calls).splitlines(), read(checked)
 
     def test_testssl_checks_an_origin_once_whatever_its_site_names(self):
-        calls = self.scan()
+        calls, checked = self.scan()
+        self.assertEqual(checked, "127.0.0.1:443\n127.0.0.1:443 127.0.0.1 blog.example.com\n"
+                                  "127.0.0.1:443 127.0.0.1 shop.example.com\n")
         self.assertEqual(len(calls), 1, calls)
         self.assertTrue(calls[0].endswith(" 127.0.0.1:443"), calls)
 
     def test_testssl_each_site_checks_every_site_name(self):
-        calls = self.scan("TESTSSL_EACH_SITE=yes\n")
+        calls, _ = self.scan("TESTSSL_EACH_SITE=yes\n")
         shop = next(line for line in calls if "shop.example.com" in line)
         self.assertIn(" --ip=127.0.0.1 ", shop)
         self.assertTrue(shop.endswith(" shop.example.com:443"), shop)
         self.assertEqual(len({line.split("--jsonfile ")[1].split()[0] for line in calls}), 3)
+
+    # Three names on Cloudflare's edge (pinned to its addresses): two in the zone example.com, one outside DOMAINS.
+    EDGES = "a.example.com:443 104.16.1.1\nb.example.com:443 104.16.1.2\nc.example.net:443 104.16.1.3\n"
+
+    def test_testssl_checks_a_cdn_edge_once_per_zone_and_port(self):
+        calls, checked = self.scan(edges=self.EDGES)
+        edge = sorted(line.split()[-1] for line in calls if "--ip=104.16." in line)
+        self.assertEqual(edge, ["a.example.com:443", "c.example.net:443"])
+        for name in ("a.example.com", "b.example.com", "c.example.net"):
+            self.assertIn(name, checked)
+
+    def test_testssl_each_site_checks_every_cdn_edge_name(self):
+        calls, _ = self.scan("TESTSSL_EACH_SITE=yes\n", edges=self.EDGES)
+        self.assertEqual(len([line for line in calls if "--ip=104.16." in line]), 3)
 
 
 class Build(unittest.TestCase):

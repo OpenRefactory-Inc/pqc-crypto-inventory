@@ -155,7 +155,9 @@ only, S3 buckets, VPC origins, Cloudflare Tunnels) are listed but not scanned.
 site with its CDN, whether the edge accepts post-quantum key exchange, its origin and whether the
 origin does. The edge is only checked for a name in `EXTRA_TLS_TARGETS`: step 2 doesn't scan a name
 behind a CDN by itself, since its addresses are the CDN's, so on a default run the edge reads "not
-scanned". The origin's answer is what the origin accepts from this tool's OpenSSL client, not what
+scanned". testssl.sh checks the edge once per CDN, zone (the domain in `DOMAINS` a name falls under) and
+port, since a CDN applies TLS settings per zone; each name still gets its own certificate and
+post-quantum check, and `TESTSSL_EACH_SITE=yes` runs testssl.sh for every name. The origin's answer is what the origin accepts from this tool's OpenSSL client, not what
 the CDN and the origin agree on, which depends on what the CDN offers; step 5 (Zeek), watching
 traffic to the origin, sees that handshake. Run step 2 from somewhere that can reach the origin:
 origins behind a CDN often accept connections only from the CDN's addresses, and some ask the CDN
