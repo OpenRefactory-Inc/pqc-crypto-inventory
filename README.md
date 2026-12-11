@@ -146,7 +146,8 @@ certificate and settings by that name: `www.example.com origin.example.com:443` 
 `origin.example.com:443 10.0.0.6 www.example.com`. Its results are the origin's for that site, kept
 apart from the origin checked without a name and from its other sites, with the site in the
 `site_name` column of `assets.csv` and after the origin in the report
-(`10.0.0.5:443 (shop.example.com)`). Step 2 also checks the origins step 6 found on its last run
+(`10.0.0.5:443 (shop.example.com)`). testssl.sh checks each origin once, without a site name, since a server's TLS
+versions, groups and ciphers rarely depend on it; `TESTSSL_EACH_SITE=yes` runs it for each site name too. Step 2 also checks the origins step 6 found on its last run
 (CloudFront's and Cloudflare's), the same way, so run step 6 once for these; a site listed in
 `CDN_ORIGINS` keeps what is listed there. Origins with no TLS connection from the CDN to check (HTTP
 only, S3 buckets, VPC origins, Cloudflare Tunnels) are listed but not scanned.

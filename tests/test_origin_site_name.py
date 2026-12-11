@@ -109,9 +109,10 @@ class TestsslFile(unittest.TestCase):
 
 
 class ScanNetwork(unittest.TestCase):
-    """scan-network.sh keeps one target per site on the same origin and runs testssl.sh with the site name."""
+    """scan-network.sh keeps one target per site on the same origin; testssl.sh checks the origin once,
+    as its TLS settings don't depend on the site name, unless TESTSSL_EACH_SITE=yes (issue #49)."""
 
-    def test_two_sites_on_one_origin_are_both_checked(self):
+    def scan(self, extra=""):
         tmp = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, tmp)
         net = os.path.join(tmp, "collectors", "02-network")
@@ -136,18 +137,27 @@ class ScanNetwork(unittest.TestCase):
         results = os.path.join(tmp, "results")
         config = os.path.join(tmp, "config.env")
         write(config, 'SCAN_I_HAVE_PERMISSION=yes\nRESULTS_DIR="%s"\nSCAN_RANGES=127.0.0.1\nSCAN_PORTS=443\n'
-                      'TESTSSL="%s"\nSCAN_HOSTNAMES=no\nCDN_ORIGINS="%s"\n'
-                      % (results, os.path.join(bin_, "fake-testssl"), origins))
+                      'TESTSSL="%s"\nSCAN_HOSTNAMES=no\nCDN_ORIGINS="%s"\n%s'
+                      % (results, os.path.join(bin_, "fake-testssl"), origins, extra))
         env = {"PATH": bin_ + ":/usr/bin:/bin", "HOME": tmp, "PQCINV_CONFIG": config, "PYTHONPATH": ROOT}
         r = subprocess.run([BASH, os.path.join(net, "scan-network.sh")], env=env, capture_output=True, text=True,
                            timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(read(checked), "127.0.0.1:443\n127.0.0.1:443 127.0.0.1 blog.example.com\n"
                                         "127.0.0.1:443 127.0.0.1 shop.example.com\n")
-        shop = next(line for line in read(calls).splitlines() if "shop.example.com" in line)
+        return read(calls).splitlines()
+
+    def test_testssl_checks_an_origin_once_whatever_its_site_names(self):
+        calls = self.scan()
+        self.assertEqual(len(calls), 1, calls)
+        self.assertTrue(calls[0].endswith(" 127.0.0.1:443"), calls)
+
+    def test_testssl_each_site_checks_every_site_name(self):
+        calls = self.scan("TESTSSL_EACH_SITE=yes\n")
+        shop = next(line for line in calls if "shop.example.com" in line)
         self.assertIn(" --ip=127.0.0.1 ", shop)
         self.assertTrue(shop.endswith(" shop.example.com:443"), shop)
-        self.assertEqual(len({line.split("--jsonfile ")[1].split()[0] for line in read(calls).splitlines()}), 3)
+        self.assertEqual(len({line.split("--jsonfile ")[1].split()[0] for line in calls}), 3)
 
 
 class Build(unittest.TestCase):
