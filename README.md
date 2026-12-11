@@ -377,7 +377,7 @@ replacement keys, the hardware-key and password-manager catches, and removing ol
 ## Testing
 
 ```bash
-pip install jsonschema rfc3339-validator rfc3987   # only needed for the CBOM schema tests
+pip install jsonschema rfc3339-validator   # only needed for the CBOM schema tests
 python3 -m unittest discover -s tests
 ```
 

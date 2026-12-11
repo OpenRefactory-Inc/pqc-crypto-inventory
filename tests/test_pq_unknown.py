@@ -156,7 +156,7 @@ class Cbom(Csv):
         names = [c["name"] for c in self.bom()["components"]]
         self.assertFalse([n for n in names if "post-quantum key exchange" in n or "unknown" in n], names)
 
-    @unittest.skipUnless(HAVE_JSONSCHEMA, "pip install jsonschema rfc3339-validator rfc3987")
+    @unittest.skipUnless(HAVE_JSONSCHEMA, "pip install jsonschema rfc3339-validator")
     def test_valid_cyclonedx(self):
         for spec in ("1.6", "1.7"):
             errors = [f"{list(e.path)}: {e.message}" for e in validator(spec).iter_errors(self.bom(spec))]

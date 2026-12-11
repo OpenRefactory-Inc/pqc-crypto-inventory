@@ -109,7 +109,7 @@ class CbomForANewGroup(unittest.TestCase):
         alg = props["crypto/algorithm/SecP521r1MLKEM1024"]["cryptoProperties"]["algorithmProperties"]
         self.assertEqual(alg["primitive"], "kem")
 
-    @unittest.skipUnless(HAVE_JSONSCHEMA, "pip install jsonschema rfc3339-validator rfc3987")
+    @unittest.skipUnless(HAVE_JSONSCHEMA, "pip install jsonschema rfc3339-validator")
     def test_valid_cyclonedx(self):
         for spec in ("1.6", "1.7"):
             errors = [f"{list(e.path)}: {e.message}"

@@ -461,7 +461,7 @@ class Report(unittest.TestCase):
         # The address without post-quantum key exchange points to its name in its notes.
         self.assertIn("www.example.com resolved to this address", md)
 
-    @unittest.skipUnless(HAVE_JSONSCHEMA, "pip install jsonschema rfc3339-validator rfc3987")
+    @unittest.skipUnless(HAVE_JSONSCHEMA, "pip install jsonschema rfc3339-validator")
     def test_cbom_stays_valid_and_has_no_name_address_rows(self):
         with open(os.path.join(self.out, "cbom.json")) as f:
             bom = json.load(f)
