@@ -8,6 +8,7 @@ import sys
 
 from . import __version__
 from .cbom import write_cbom
+from . import expiry
 from .classify import adjust_for_endpoints, classify
 from .merge import mark_cdn_edges, merge, rollup, sort_findings, split_cdn, split_names
 from . import exposure, roots
@@ -35,7 +36,7 @@ def cmd_build(args):
                                                                     else args.trust_store)
     if store:
         raw = roots.complete(raw, store)
-    findings = sort_findings(mark_cdn_edges(adjust_for_endpoints(merge(classify(raw, nss=args.nss))), cdns))
+    findings = sort_findings(mark_cdn_edges(expiry.mark(adjust_for_endpoints(merge(classify(raw, nss=args.nss)))), cdns))
     findings = exposure.mark(findings, names)     # who can see each: public, internal or unknown
     assets = rollup(findings, names, cdns)
 

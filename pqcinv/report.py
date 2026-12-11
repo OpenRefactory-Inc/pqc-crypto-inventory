@@ -7,10 +7,12 @@ import datetime as dt
 from collections import Counter
 
 from .classify import RISK_ORDER
+from .expiry import expired
 from .normalize import endpoint, host, with_site
 
 INVENTORY_COLUMNS = ["risk", "asset", "port", "service", "category", "algorithm", "observed", "reason",
-                     "sources", "detail", "source_file", "exposure"]
+                     "sources", "detail", "source_file", "exposure", "deprecated_from", "disallowed_from",
+                     "expiry_source"]
 ASSET_COLUMNS = ["worst_risk", "asset", "port", "service", "pq_key_exchange", "key_exchange",
                  "signatures_keys_certs", "protocols", "other", "sources", "also_known_as", "notes",
                  "cdn", "site_name", "exposure", "endpoint"]
@@ -49,7 +51,8 @@ def inventory_rows(findings):
         d = f.to_dict()
         d["sources"] = ", ".join(f.sources or [f.source])
         d["port"] = f.port if f.port is not None else ""
-        d["exposure"] = (f.attrs or {}).get("exposure", "")
+        for k in ("exposure", "deprecated_from", "disallowed_from", "expiry_source"):
+            d[k] = (f.attrs or {}).get(k, "")
         yield d
 
 
@@ -271,6 +274,14 @@ def markdown(findings, assets, used, max_rows=200, cdns=None):
         L.append(f"**{len(breaks)} endpoint{'' if one else 's'}** break{'s' if one else ''} when a client offers "
                  "post-quantum key exchange: browsers may fail to connect today.")
         L.append("")
+    today = dt.date.today().isoformat()
+    past = [(f, expired(f, today)) for f in findings]
+    past = [(f, since) for f, since in past if since]
+    if past:
+        one = len(past) == 1
+        L.append(f"**{len(past)} finding{'' if one else 's'}** use{'s' if one else ''} an algorithm or protocol "
+                 "its standard no longer allows (see Expired algorithms).")
+        L.append("")
     if unknown:
         one = len(unknown) == 1
         L.append(f"**{len(unknown)} endpoint{'' if one else 's'}** could not be checked for post-quantum key "
@@ -337,6 +348,20 @@ def markdown(findings, assets, used, max_rows=200, cdns=None):
             L.append(f"\n{len(by_name) - max_rows} more in assets.csv.")
         L.append("")
     L += _sites_behind_cdn(assets, cdns, max_rows)
+    if past:
+        L.append(f"## Expired algorithms ({len(past)})")
+        L.append("")
+        L.append("Past the date their standard stopped allowing them. The dates of the others are in inventory.csv.")
+        L.append("")
+        L.append("| Asset | Port | What | Algorithm | Since | Source |")
+        L.append("| --- | --- | --- | --- | --- | --- |")
+        for f, since in past[:max_rows]:
+            asset = with_site(f.asset, (f.attrs or {}).get("site_name"))
+            L.append(f"| {_cell(asset)} | {f.port or ''} | {_what(f)} | {_cell(f.algorithm)} | {since} | "
+                     f"{f.attrs['expiry_source']} |")
+        if len(past) > max_rows:
+            L.append(f"\n{len(past) - max_rows} more in inventory.csv.")
+        L.append("")
     L.append("## What to fix first")
     L.append("")
     for title, why, test in SECTIONS:

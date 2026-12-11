@@ -103,6 +103,14 @@
         {
           "name": "pqcinv:reason",
           "value": "1024-bit key is too small today."
+        },
+        {
+          "name": "pqcinv:disallowed-from",
+          "value": "2014-01-01"
+        },
+        {
+          "name": "pqcinv:expiry-source",
+          "value": "NIST SP 800-131A Rev. 2"
         }
       ]
     },
@@ -171,6 +179,18 @@
         {
           "name": "pqcinv:reason",
           "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:deprecated-from",
+          "value": "2031-01-01"
+        },
+        {
+          "name": "pqcinv:disallowed-from",
+          "value": "2036-01-01"
+        },
+        {
+          "name": "pqcinv:expiry-source",
+          "value": "NIST IR 8547"
         }
       ]
     },
@@ -215,6 +235,18 @@
         {
           "name": "pqcinv:reason",
           "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:deprecated-from",
+          "value": "2031-01-01"
+        },
+        {
+          "name": "pqcinv:disallowed-from",
+          "value": "2036-01-01"
+        },
+        {
+          "name": "pqcinv:expiry-source",
+          "value": "NIST IR 8547"
         }
       ]
     },
@@ -262,6 +294,18 @@
         {
           "name": "pqcinv:reason",
           "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:deprecated-from",
+          "value": "2031-01-01"
+        },
+        {
+          "name": "pqcinv:disallowed-from",
+          "value": "2036-01-01"
+        },
+        {
+          "name": "pqcinv:expiry-source",
+          "value": "NIST IR 8547"
         }
       ]
     },
@@ -297,6 +341,18 @@
         {
           "name": "pqcinv:reason",
           "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:deprecated-from",
+          "value": "2031-01-01"
+        },
+        {
+          "name": "pqcinv:disallowed-from",
+          "value": "2036-01-01"
+        },
+        {
+          "name": "pqcinv:expiry-source",
+          "value": "NIST IR 8547"
         }
       ]
     },
@@ -344,6 +400,18 @@
         {
           "name": "pqcinv:reason",
           "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:deprecated-from",
+          "value": "2031-01-01"
+        },
+        {
+          "name": "pqcinv:disallowed-from",
+          "value": "2036-01-01"
+        },
+        {
+          "name": "pqcinv:expiry-source",
+          "value": "NIST IR 8547"
         }
       ]
     },
@@ -386,6 +454,18 @@
         {
           "name": "pqcinv:reason",
           "value": "Classical fallback. Post-quantum key exchange is offered here too, and up-to-date software picks it first; the fallback is for older software. Remove it once that is upgraded."
+        },
+        {
+          "name": "pqcinv:deprecated-from",
+          "value": "2031-01-01"
+        },
+        {
+          "name": "pqcinv:disallowed-from",
+          "value": "2036-01-01"
+        },
+        {
+          "name": "pqcinv:expiry-source",
+          "value": "NIST IR 8547"
         }
       ]
     },
@@ -475,6 +555,18 @@
         {
           "name": "pqcinv:reason",
           "value": "256-bit elliptic curve signature or key. Not quantum-safe and under suspicion since Dec 2026, but recorded traffic isn't at risk from it. Plan the change."
+        },
+        {
+          "name": "pqcinv:deprecated-from",
+          "value": "2031-01-01"
+        },
+        {
+          "name": "pqcinv:disallowed-from",
+          "value": "2036-01-01"
+        },
+        {
+          "name": "pqcinv:expiry-source",
+          "value": "NIST IR 8547"
         }
       ]
     },
@@ -528,6 +620,18 @@
         {
           "name": "pqcinv:reason",
           "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:deprecated-from",
+          "value": "2031-01-01"
+        },
+        {
+          "name": "pqcinv:disallowed-from",
+          "value": "2036-01-01"
+        },
+        {
+          "name": "pqcinv:expiry-source",
+          "value": "NIST IR 8547"
         }
       ]
     },
@@ -565,6 +669,18 @@
         {
           "name": "pqcinv:reason",
           "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:deprecated-from",
+          "value": "2031-01-01"
+        },
+        {
+          "name": "pqcinv:disallowed-from",
+          "value": "2036-01-01"
+        },
+        {
+          "name": "pqcinv:expiry-source",
+          "value": "NIST IR 8547"
         }
       ]
     },
@@ -624,6 +740,18 @@
         {
           "name": "pqcinv:reason",
           "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:deprecated-from",
+          "value": "2031-01-01"
+        },
+        {
+          "name": "pqcinv:disallowed-from",
+          "value": "2036-01-01"
+        },
+        {
+          "name": "pqcinv:expiry-source",
+          "value": "NIST IR 8547"
         }
       ]
     },
@@ -701,6 +829,18 @@
         {
           "name": "pqcinv:reason",
           "value": "256-bit elliptic curve signature or key. Not quantum-safe and under suspicion since Dec 2026, but recorded traffic isn't at risk from it. Plan the change."
+        },
+        {
+          "name": "pqcinv:deprecated-from",
+          "value": "2031-01-01"
+        },
+        {
+          "name": "pqcinv:disallowed-from",
+          "value": "2036-01-01"
+        },
+        {
+          "name": "pqcinv:expiry-source",
+          "value": "NIST IR 8547"
         }
       ]
     },
@@ -822,6 +962,18 @@
         {
           "name": "pqcinv:reason",
           "value": "256-bit elliptic curve key exchange. Not quantum-safe: traffic recorded today could be read later. Under suspicion since Dec 2026."
+        },
+        {
+          "name": "pqcinv:deprecated-from",
+          "value": "2031-01-01"
+        },
+        {
+          "name": "pqcinv:disallowed-from",
+          "value": "2036-01-01"
+        },
+        {
+          "name": "pqcinv:expiry-source",
+          "value": "NIST IR 8547"
         }
       ]
     },
@@ -895,6 +1047,18 @@
         {
           "name": "pqcinv:reason",
           "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:deprecated-from",
+          "value": "2031-01-01"
+        },
+        {
+          "name": "pqcinv:disallowed-from",
+          "value": "2036-01-01"
+        },
+        {
+          "name": "pqcinv:expiry-source",
+          "value": "NIST IR 8547"
         }
       ]
     },
@@ -956,6 +1120,18 @@
         {
           "name": "pqcinv:reason",
           "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:deprecated-from",
+          "value": "2031-01-01"
+        },
+        {
+          "name": "pqcinv:disallowed-from",
+          "value": "2036-01-01"
+        },
+        {
+          "name": "pqcinv:expiry-source",
+          "value": "NIST IR 8547"
         }
       ]
     },
@@ -995,6 +1171,18 @@
         {
           "name": "pqcinv:reason",
           "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:deprecated-from",
+          "value": "2031-01-01"
+        },
+        {
+          "name": "pqcinv:disallowed-from",
+          "value": "2036-01-01"
+        },
+        {
+          "name": "pqcinv:expiry-source",
+          "value": "NIST IR 8547"
         }
       ]
     },
@@ -1040,6 +1228,14 @@
         {
           "name": "pqcinv:reason",
           "value": "1024-bit key is too small today."
+        },
+        {
+          "name": "pqcinv:disallowed-from",
+          "value": "2014-01-01"
+        },
+        {
+          "name": "pqcinv:expiry-source",
+          "value": "NIST SP 800-131A Rev. 2"
         }
       ]
     },
@@ -1109,6 +1305,18 @@
         {
           "name": "pqcinv:reason",
           "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:deprecated-from",
+          "value": "2031-01-01"
+        },
+        {
+          "name": "pqcinv:disallowed-from",
+          "value": "2036-01-01"
+        },
+        {
+          "name": "pqcinv:expiry-source",
+          "value": "NIST IR 8547"
         }
       ]
     },
@@ -1158,6 +1366,18 @@
         {
           "name": "pqcinv:reason",
           "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:deprecated-from",
+          "value": "2031-01-01"
+        },
+        {
+          "name": "pqcinv:disallowed-from",
+          "value": "2036-01-01"
+        },
+        {
+          "name": "pqcinv:expiry-source",
+          "value": "NIST IR 8547"
         }
       ]
     },
@@ -1194,6 +1414,18 @@
         {
           "name": "pqcinv:reason",
           "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:deprecated-from",
+          "value": "2031-01-01"
+        },
+        {
+          "name": "pqcinv:disallowed-from",
+          "value": "2036-01-01"
+        },
+        {
+          "name": "pqcinv:expiry-source",
+          "value": "NIST IR 8547"
         }
       ]
     },
@@ -1235,6 +1467,18 @@
         {
           "name": "pqcinv:reason",
           "value": "RSA key transport: no forward secrecy, not quantum-safe."
+        },
+        {
+          "name": "pqcinv:deprecated-from",
+          "value": "2031-01-01"
+        },
+        {
+          "name": "pqcinv:disallowed-from",
+          "value": "2036-01-01"
+        },
+        {
+          "name": "pqcinv:expiry-source",
+          "value": "NIST IR 8547"
         }
       ]
     },
@@ -1278,6 +1522,14 @@
         {
           "name": "pqcinv:reason",
           "value": "Uses SHA-1 or MD5 for signatures."
+        },
+        {
+          "name": "pqcinv:disallowed-from",
+          "value": "2014-01-01"
+        },
+        {
+          "name": "pqcinv:expiry-source",
+          "value": "NIST SP 800-131A Rev. 2"
         }
       ]
     },
@@ -1317,6 +1569,18 @@
         {
           "name": "pqcinv:reason",
           "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:deprecated-from",
+          "value": "2031-01-01"
+        },
+        {
+          "name": "pqcinv:disallowed-from",
+          "value": "2036-01-01"
+        },
+        {
+          "name": "pqcinv:expiry-source",
+          "value": "NIST IR 8547"
         }
       ]
     },
@@ -1455,6 +1719,18 @@
         {
           "name": "pqcinv:reason",
           "value": "256-bit elliptic curve key exchange. Not quantum-safe: traffic recorded today could be read later. Under suspicion since Dec 2026."
+        },
+        {
+          "name": "pqcinv:deprecated-from",
+          "value": "2031-01-01"
+        },
+        {
+          "name": "pqcinv:disallowed-from",
+          "value": "2036-01-01"
+        },
+        {
+          "name": "pqcinv:expiry-source",
+          "value": "NIST IR 8547"
         }
       ]
     },
@@ -1569,6 +1845,18 @@
         {
           "name": "pqcinv:reason",
           "value": "Not quantum-safe."
+        },
+        {
+          "name": "pqcinv:deprecated-from",
+          "value": "2031-01-01"
+        },
+        {
+          "name": "pqcinv:disallowed-from",
+          "value": "2036-01-01"
+        },
+        {
+          "name": "pqcinv:expiry-source",
+          "value": "NIST IR 8547"
         }
       ]
     },
