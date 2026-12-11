@@ -57,9 +57,18 @@ PYTHON = sys.executable
 # exclude it, and exitrsa.* on CAMELLIA128-SHA, whose line it prints but then exits 1.
 # "openssl ciphers -v NAME" prints OpenSSL 3.6's TLS 1.3 suites and then NAME's line.
 # With FAKE_OPENSSL_CALLS set, each s_client call adds "host [-groups G] [-no_tls1_3 CIPHER]" to
-# that file.
+# that file. With FAKE_OPENSSL_4 set, it is OpenSSL 4.1.1, which says a handshake agreed on no
+# group with "Negotiated TLS1.3 group NID: 0" where OpenSSL 3 says "Negotiated TLS1.3 group: <NULL>",
+# and names alerts "tls alert ..." where OpenSSL 3 says "ssl/tls alert ...". badcert.* sends such an
+# alert that does not mean "no shared group" (bad certificate).
 FAKE_OPENSSL = """#!%s
-if [ "$1" = version ]; then echo "OpenSSL 3.5.0 8 Apr 2025 (Library: OpenSSL 3.5.0 8 Apr 2025)"; exit 0; fi
+NULL_GROUP="Negotiated TLS1.3 group: <NULL>"; SSL_TLS=ssl/tls
+[ -z "${FAKE_OPENSSL_4:-}" ] || { NULL_GROUP="Negotiated TLS1.3 group NID: 0"; SSL_TLS=tls; }
+if [ "$1" = version ]; then
+  if [ -n "${FAKE_OPENSSL_4:-}" ]; then echo "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+  else echo "OpenSSL 3.5.0 8 Apr 2025 (Library: OpenSSL 3.5.0 8 Apr 2025)"; fi
+  exit 0
+fi
 if [ "$1" = list ]; then
   [ "$2" = -tls-groups ] || exit 1
   if [ "${FAKE_TLS_GROUPS:-}" = fail ]; then echo "list: Unknown option: -tls-groups" >&2; exit 1; fi
@@ -150,7 +159,7 @@ case "$host" in
     if [ "$offer" = X25519:P-256:P-384 ]; then
       echo "CONNECTED(00000003)"; echo "Negotiated TLS1.3 group: X25519"; exit 0
     fi
-    echo "CONNECTED(00000003)"; echo "Negotiated TLS1.3 group: <NULL>"
+    echo "CONNECTED(00000003)"; echo "$NULL_GROUP"
     echo "40E7:error:0A000432:SSL routines:ssl3_read_bytes:tlsv1 alert decode error:ssl/record/rec_layer_s3.c:918:SSL alert number 50" >&2
     exit 1 ;;
   pqdrop.*|pqreset.*|pqmute.*|pqreset512.*)
@@ -163,26 +172,27 @@ case "$host" in
     esac ;;
 esac
 refuse() {
-  echo "CONNECTED(00000003)"; echo "Negotiated TLS1.3 group: <NULL>"
-  echo "40E7:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40" >&2
+  echo "CONNECTED(00000003)"; echo "$NULL_GROUP"
+  echo "40E7:error:0A000410:SSL routines:ssl3_read_bytes:$SSL_TLS alert handshake failure:ssl/record/rec_layer_s3.c:918:SSL alert number 40" >&2
   exit 1
 }
 alert() {
   case "$1" in
     insecure) n=71; why="tlsv1 alert insufficient security"; code=42F ;;
-    illegal) n=47; why="ssl/tls alert illegal parameter"; code=417 ;;
+    illegal) n=47; why="$SSL_TLS alert illegal parameter"; code=417 ;;
+    badcert) n=42; why="$SSL_TLS alert bad certificate"; code=412 ;;
     sni) n=112; why="tlsv1 unrecognized name"; code=458 ;;
     denied) n=49; why="tlsv1 alert access denied"; code=419 ;;
     decode) n=50; why="tlsv1 alert decode error"; code=432 ;;
   esac
-  echo "CONNECTED(00000003)"; echo "Negotiated TLS1.3 group: <NULL>"
+  echo "CONNECTED(00000003)"; echo "$NULL_GROUP"
   echo "40E7:error:0A000$code:SSL routines:ssl3_read_bytes:$why:ssl/record/rec_layer_s3.c:918:SSL alert number $n" >&2
   exit 1
 }
 if [ -n "$offer" ]; then
   case "$host" in
     classic.*) refuse ;;
-    insecure.*|illegal.*|sni.*|denied.*) alert "${host%%%%.*}" ;;
+    insecure.*|illegal.*|sni.*|denied.*|badcert.*) alert "${host%%%%.*}" ;;
     odd.*) [ "$offer" = X25519MLKEM768 ] && alert denied; refuse ;;
     oddpq.*) [ "$offer" = X25519MLKEM768 ] && alert denied ;;
     decode.*) [ "$offer" = X25519MLKEM768 ] && refuse; alert decode ;;
@@ -725,6 +735,34 @@ class PqCheckBreaksOnPq(PqCheckBase):
                          "closed.example.test:443")
         with open(self.calls) as f:
             self.assertNotIn(self.CLASSICAL, f.read())
+
+
+class PqCheckOpenSsl4(PqCheckBase):
+    """OpenSSL 4 says a handshake agreed on no group differently from OpenSSL 3 (issue #46)."""
+
+    # The kinds of server the fake openssl plays, each with its own way of ending a handshake: every
+    # one that refuses or alerts (where "agreed on no group" is printed), and the others for contrast.
+    # Those that never answer are left out: they print nothing for any version and only slow it down.
+    HOSTS = ["pq", "classic", "only-MLKEM768", "only-MLKEM1024", "insecure", "illegal", "sni", "denied", "badcert",
+             "odd", "oddpq", "decode", "gone", "reset", "closed", "nowhere",
+             "pqreset", "pqmute", "pqreset512", "pqdecode", "pqweakdh",
+             "dhe", "ecdhe", "anonecdhe", "weakdh", "rsakx", "nogroup", "tempkey", "peerkey"]
+
+    def run_as(self, **env_extra):
+        self._fake_timeout("timeout")
+        with open(self.targets, "w") as f:
+            f.write("".join("%s.example.test:443\n" % h for h in self.HOSTS))
+        r = self.run_pq_check(PQ_CHECK_TIMEOUT="1", **env_extra)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return r.stdout
+
+    def test_every_server_gets_the_same_result_with_openssl_3_and_4(self):
+        three = self.run_as()
+        four = self.run_as(FAKE_OPENSSL_4="1").replace("OpenSSL 4.1.1", "OpenSSL 3.5.0")
+        self.assertEqual(four.splitlines(), three.splitlines())
+
+    def test_a_handshake_that_agreed_on_nothing_records_no_group(self):
+        self.assertNotIn(",0,", self.run_as(FAKE_OPENSSL_4="1"))
 
 
 class WithTimeLimit(unittest.TestCase):
