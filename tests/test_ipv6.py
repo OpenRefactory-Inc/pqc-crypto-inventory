@@ -232,7 +232,7 @@ class OneServer(unittest.TestCase):
         self.assertEqual([r for r in refs if "[" in r or "]" in r], [])
         self.assertIn("service/2001:db8::5_:443", refs)
 
-    @unittest.skipUnless(HAVE_JSONSCHEMA, "pip install jsonschema rfc3339-validator rfc3987")
+    @unittest.skipUnless(HAVE_JSONSCHEMA, "pip install jsonschema rfc3339-validator")
     def test_cbom_is_valid_cyclonedx(self):
         bom = json.loads(self.read("cbom.json"))
         for spec in ("1.6", "1.7"):

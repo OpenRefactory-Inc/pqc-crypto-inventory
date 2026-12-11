@@ -15,6 +15,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 SCRIPT = os.path.join(ROOT, "collectors", "03-identity", "github-keys.sh")
 BASH = shutil.which("bash") or "/bin/bash"
+# The script runs with a PATH of the stand-ins and /usr/bin:/bin, so the real jq, which Homebrew puts in
+# /opt/homebrew/bin, is linked in with the stand-ins (issue #45).
+JQ = shutil.which("jq")
 
 FAKE_GH = r'''#!%s
 import json, os, subprocess, sys
@@ -37,12 +40,14 @@ else:
 ED = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl"
 
 
+@unittest.skipUnless(JQ, "needs jq")
 class GithubKeys(unittest.TestCase):
     def run_script(self, org, table):
         tmp = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, tmp)
         bin_ = os.path.join(tmp, "bin")
         os.mkdir(bin_)
+        os.symlink(JQ, os.path.join(bin_, "jq"))
         with open(os.path.join(bin_, "gh"), "w") as f:
             f.write(FAKE_GH)
         os.chmod(os.path.join(bin_, "gh"), 0o755)

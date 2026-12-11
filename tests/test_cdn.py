@@ -483,7 +483,7 @@ class Pipeline(unittest.TestCase):
         self.assertIn(("static.example.com -> 10.0.0.8:8080", "cloudfront-origin", "HTTP only", "weak-now"), rows)
         self.assertIn(("www.example.com -> origin.example.com:443", "cloudfront-origin", "TLS 1.0", "weak-now"), rows)
 
-    @unittest.skipUnless(HAVE_JSONSCHEMA, "pip install jsonschema rfc3339-validator rfc3987")
+    @unittest.skipUnless(HAVE_JSONSCHEMA, "pip install jsonschema rfc3339-validator")
     def test_cbom_stays_valid(self):
         from pqcinv.cbom import to_cbom
         from pqcinv.model import read_jsonl

@@ -89,13 +89,15 @@ need_time_limit
 [[ "$LIMIT" =~ ^[0-9]+$ ]] && [ "$LIMIT" -gt 0 ] ||
   die "PQ_CHECK_TIMEOUT is '$LIMIT'. Set it to a whole number of seconds, such as 15."
 
-# group_of: read the negotiated group from s_client output (<NULL> when nothing was agreed).
+# group_of: read the negotiated group from s_client output (<NULL> when nothing was agreed, which
+# OpenSSL 4 prints as "Negotiated TLS1.3 group NID: 0"; both give an empty group).
 # Diffie-Hellman keeps its key size, "DH, 2048 bits" becoming DH-2048, as the size is what
 # makes it weak or not. Elliptic curve Diffie-Hellman keeps its curve, "ECDH, prime256v1,
 # 256 bits" becoming prime256v1, as the curve is what it is rated by. A curve OpenSSL has no name
 # for ("ECDH, ?, 256 bits") stays ECDH. Other lines keep only the name before the first comma.
 group_of() {
-  grep -E 'Negotiated TLS1.3 group|Server Temp Key|Peer Temp Key' | head -n 1 | cut -d: -f2- |
+  grep -E 'Negotiated TLS1.3 group|Server Temp Key|Peer Temp Key' | head -n 1 |
+    sed -E 's/^Negotiated TLS1.3 group NID: 0$/Negotiated TLS1.3 group: <NULL>/' | cut -d: -f2- |
     sed -E -e 's/^ *//; s/^DH, ([0-9]+) bits$/DH-\1/; s/^ECDH, ([A-Za-z][A-Za-z0-9-]*),.*/\1/' \
       -e 's/,.*//; s/^<NULL>$//'
 }
@@ -117,11 +119,12 @@ rsa_kx_of() {
 }
 
 # alert_name NUMBER OUTPUT: the name OpenSSL gives the server's TLS alert, such as
-# "unrecognized name" from "...:tlsv1 unrecognized name:...:SSL alert number 112".
+# "unrecognized name" from "...:tlsv1 unrecognized name:...:SSL alert number 112". OpenSSL 4
+# writes "tls alert ..." where OpenSSL 3 writes "ssl/tls alert ...".
 alert_name() {
   local name
   name=$(sed -nE "s/.*:SSL routines:[^:]*:([^:]*):.*SSL alert number $1\$/\1/p" <<<"$2" | head -n 1 |
-           sed -E 's/^(ssl\/tls|sslv3|tlsv1|tlsv13) //; s/^alert //; s/,//g')
+           sed -E 's/^(ssl\/tls|sslv3|tlsv1|tlsv13|tls) //; s/^alert //; s/,//g')
   echo "${name:-number $1}"
 }
 

@@ -148,7 +148,7 @@ class CertChainLive(unittest.TestCase):
         [i] = [f for f in self.findings() if f.attrs.get("role") == "intermediate"]
         self.assertEqual((i.algorithm, i.risk), ("RSA-3072", "quantum-vulnerable"))
 
-    @unittest.skipUnless(HAVE_JSONSCHEMA, "needs jsonschema, rfc3339-validator and rfc3987")
+    @unittest.skipUnless(HAVE_JSONSCHEMA, "needs jsonschema and rfc3339-validator")
     def test_cbom_with_intermediates_is_valid(self):
         p256 = self.server(["ec", "-pkeyopt", "ec_paramgen_curve:P-256"])
         rsa = self.server(["rsa:2048"])

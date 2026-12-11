@@ -47,8 +47,9 @@ for family in 4 6; do
   else ranges=$v6 six=(-6) XML="$OUT/nmap-$stamp-ipv6.xml"; fi
   # No IPv4 ranges: skip that run, unless there are none at all (an empty run still writes its file).
   if [ -z "$ranges" ] && { [ "$family" = 6 ] || [ -n "$v6" ]; }; then continue; fi
+  # six is empty for the IPv4 run: ${six[@]+...} passes nothing then, which bash 3.2 (macOS) needs.
   # shellcheck disable=SC2086
-  nmap "${six[@]}" -sV --open -p "$SCAN_PORTS" --script ssl-cert,ssl-enum-ciphers,ssh2-enum-algos \
+  nmap ${six[@]+"${six[@]}"} -sV --open -p "$SCAN_PORTS" --script ssl-cert,ssl-enum-ciphers,ssh2-enum-algos \
     -oX "$XML" $ranges >/dev/null
   XMLS+=("$XML")
 done

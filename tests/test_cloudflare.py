@@ -20,6 +20,9 @@ from pqcinv.parsers import cloudflare, detect
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 BASH = shutil.which("bash") or "/bin/bash"
+# The collector runs with a PATH of the stand-ins and /usr/bin:/bin, so the real jq, which Homebrew puts
+# in /opt/homebrew/bin, is linked in with the stand-ins (issue #45).
+JQ = shutil.which("jq")
 
 
 def zone(ssl="strict", always_https="on", min_tls="1.2", tls13="on", aop=False, records=None, packs=None):
@@ -179,6 +182,7 @@ esac
 """
 
 
+@unittest.skipUnless(JQ, "needs jq")
 class Collector(unittest.TestCase):
     """cloudflare-collect.sh with a fake curl."""
 
@@ -187,6 +191,7 @@ class Collector(unittest.TestCase):
         self.addCleanup(shutil.rmtree, tmp)
         bin_ = os.path.join(tmp, "bin")
         os.mkdir(bin_)
+        os.symlink(JQ, os.path.join(bin_, "jq"))
         with open(os.path.join(bin_, "curl"), "w") as f:
             f.write(FAKE_CURL % BASH)
         os.chmod(os.path.join(bin_, "curl"), 0o755)

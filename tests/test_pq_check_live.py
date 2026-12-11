@@ -16,6 +16,7 @@ import shutil
 import socket
 import struct
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -49,10 +50,25 @@ def find_openssl():
 OPENSSL = find_openssl()
 
 
-def refused_all():
-    """pq_detail for a server that refused every post-quantum group OPENSSL offers."""
+def openssl_major():
     ver = subprocess.run([OPENSSL, "version"], capture_output=True, text=True, timeout=10).stdout.split()[1]
-    return "refused every post-quantum group OpenSSL %s could offer (6)" % ver
+    return int(ver.split(".")[0])
+
+
+OPENSSL_4 = bool(OPENSSL) and openssl_major() >= 4
+# The post-quantum groups OpenSSL 4's client offers in a handshake with no -groups, as seen in
+# OpenSSL 4.1.1's ClientHello; OpenSSL 3.5 and 3.6 offer only X25519MLKEM768 (issue #46).
+DEFAULT_PQ_GROUPS = {"X25519MLKEM768", "SecP256r1MLKEM768", "curveSM2MLKEM768"} if OPENSSL_4 else {"X25519MLKEM768"}
+
+
+def refused_all():
+    """pq_detail for a server that refused every post-quantum group OPENSSL offers. How many it
+    offers depends on its version (OpenSSL 4.1 adds curveSM2MLKEM768), so they are counted (issue #46)."""
+    ver = subprocess.run([OPENSSL, "version"], capture_output=True, text=True, timeout=10).stdout.split()[1]
+    groups = subprocess.run([OPENSSL, "list", "-tls-groups"], capture_output=True, text=True, timeout=10).stdout
+    pq = subprocess.run([sys.executable, "-m", "pqcinv", "pq-groups"], input=groups, capture_output=True, text=True,
+                        timeout=10, cwd=ROOT).stdout.split()
+    return "refused every post-quantum group OpenSSL %s could offer (%d)" % (ver, len(pq))
 
 
 def free_port():
@@ -327,6 +343,9 @@ class PqCheckLiveDh(unittest.TestCase):
         self.assertEqual(row, "127.0.0.1:%d,no,DH-2048,server chose another key exchange,,,,\n" % port)
         self.assertEqual(default_group_risk(csv), [("DH-2048", "quantum-vulnerable")])
 
+    # An OpenSSL 4 server uses 2048-bit DH whatever -dhparam says, so it can't play this server; the
+    # fake openssl's weakdh.* covers reading DH-1024 (issue #46).
+    @unittest.skipIf(OPENSSL_4, "an OpenSSL 4 server won't use 1024-bit DH parameters")
     def test_dhe_1024_is_recorded_with_its_size_and_weak_now(self):
         # OpenSSL's client stops at this key ("dh key too small") without a TLS alert. The server
         # did answer, with DHE instead of the hybrid group, so that is "no"; pq-check.sh tries
@@ -437,9 +456,10 @@ class PqCheckLiveGroups(unittest.TestCase):
     def check(self, group, algorithm):
         port = start_s_server(self, self.key, self.cert, ["-groups", group])
         row, csv = run_pq_check(self, self.tmp, port)
-        # OpenSSL's default client groups do not include this one, so the default handshake
-        # agrees on nothing and default_group is empty.
-        self.assertEqual(row, "127.0.0.1:%d,yes,,,,%s,,\n" % (port, group))
+        # Unless OpenSSL's default client groups include this one (SecP256r1MLKEM768 in OpenSSL 4),
+        # the default handshake agrees on nothing and default_group is empty.
+        default = group if group in DEFAULT_PQ_GROUPS else ""
+        self.assertEqual(row, "127.0.0.1:%d,yes,%s,,,%s,,\n" % (port, default, group))
         got = [(f.algorithm, f.risk) for f in classify(pqcheck.parse(csv))
                if f.category == "key_exchange" and not (f.attrs or {}).get("default")]
         self.assertEqual(got, [(algorithm, "pq-ready")])
