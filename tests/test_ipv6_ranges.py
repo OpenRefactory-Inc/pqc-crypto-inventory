@@ -1,7 +1,8 @@
 """IPv6 addresses and blocks in SCAN_RANGES are scanned (issue #38).
 
 nmap skips IPv6 targets unless it runs with -6, so scan-network.sh runs it once for the IPv4
-ranges and once, with -6, for the IPv6 ones, and takes TLS and SSH targets from both.
+ranges and once, with -6, for the IPv6 ones, and takes TLS and SSH targets from both. The IPv4
+run passes nmap no extra options, which must work in the bash that ships with macOS, 3.2 (issue #44).
 """
 import os
 import shutil
@@ -27,7 +28,8 @@ XML
 
 
 class Ipv6Ranges(unittest.TestCase):
-    def test_ipv6_ranges_are_scanned_with_dash_6_and_their_services_become_targets(self):
+    def run_step_2(self, ranges, bash=BASH):
+        """Run scan-network.sh with a fake nmap; return the nmap calls and the TLS targets found."""
         tmp = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, tmp)
         net = os.path.join(tmp, "collectors", "02-network")
@@ -46,22 +48,37 @@ class Ipv6Ranges(unittest.TestCase):
         config = os.path.join(tmp, "config.env")
         with open(config, "w") as f:
             f.write('SCAN_I_HAVE_PERMISSION=yes\nRESULTS_DIR="%s/results"\nSCAN_PORTS=443\nTESTSSL=no-such-testssl\n'
-                    'SCAN_HOSTNAMES=no\nSCAN_RANGES="192.0.2.10 2001:db8::5 198.51.100.0/24 2001:db8:1::/64"\n' % tmp)
+                    'SCAN_HOSTNAMES=no\nSCAN_RANGES="%s"\n' % (tmp, ranges))
         calls = os.path.join(tmp, "calls")
         env = {"PATH": bin_ + ":/usr/bin:/bin", "HOME": tmp, "PQCINV_CONFIG": config, "PYTHONPATH": ROOT,
                "NMAP_CALLS": calls}
-        r = subprocess.run([BASH, os.path.join(net, "scan-network.sh")], env=env, capture_output=True, text=True,
+        r = subprocess.run([bash, os.path.join(net, "scan-network.sh")], env=env, capture_output=True, text=True,
                            timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
         with open(calls) as f:
             lines = f.read().splitlines()
+        with open(os.path.join(tmp, "results", "02-network", "tls-targets.txt")) as f:
+            targets = f.read().split()
+        return lines, targets
+
+    def test_ipv6_ranges_are_scanned_with_dash_6_and_their_services_become_targets(self):
+        lines, targets = self.run_step_2("192.0.2.10 2001:db8::5 198.51.100.0/24 2001:db8:1::/64")
         self.assertEqual(len(lines), 2, lines)
         v4 = next(l for l in lines if " -6 " not in f" {l} ")
         v6 = next(l for l in lines if " -6 " in f" {l} ")
         self.assertTrue(v4.endswith(" 192.0.2.10 198.51.100.0/24"), v4)
         self.assertTrue(v6.endswith(" 2001:db8::5 2001:db8:1::/64"), v6)
-        with open(os.path.join(tmp, "results", "02-network", "tls-targets.txt")) as f:
-            self.assertEqual(f.read().split(), ["192.0.2.10:443", "[2001:db8::5]:443"])
+        self.assertEqual(targets, ["192.0.2.10:443", "[2001:db8::5]:443"])
+
+    @unittest.skipUnless(os.path.exists("/bin/bash"), "needs /bin/bash")
+    def test_ipv4_ranges_only_scan_with_the_bash_that_ships_with_macos(self):
+        # /bin/bash is bash 3.2 on macOS, where an empty list of nmap options stopped the script
+        # ("six[@]: unbound variable") before nmap ran.
+        lines, targets = self.run_step_2("192.0.2.10 198.51.100.0/24", bash="/bin/bash")
+        self.assertEqual(len(lines), 1, lines)
+        self.assertNotIn(" -6 ", f" {lines[0]} ")
+        self.assertTrue(lines[0].endswith(" 192.0.2.10 198.51.100.0/24"), lines[0])
+        self.assertEqual(targets, ["192.0.2.10:443"])
 
 
 if __name__ == "__main__":
