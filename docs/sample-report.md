@@ -22,6 +22,8 @@ Generated 2026-12-09 03:17 from 40 result files (aws: 9, cdn: 2, credentials: 2,
 
 **1 endpoint** breaks when a client offers post-quantum key exchange: browsers may fail to connect today.
 
+**13 findings** use an algorithm or protocol its standard no longer allows (see Expired algorithms).
+
 **1 endpoint** could not be checked for post-quantum key exchange and is not counted above.
 
 ## Endpoints that break on post-quantum offers
@@ -80,6 +82,26 @@ Edges are checked only for names in EXTRA_TLS_TARGETS. Origins are checked when 
 | media.example.com | CloudFront | not scanned | media-origin.example.com:443 | HTTP when visitors use HTTP (match-viewer) | not scanned: found by step 6 after step 2 ran |
 | static.example.com | Cloudflare | yes | 10.0.0.30:443 |  | no |
 | www.example.com | CloudFront | yes | unknown |  | origin unknown: add it to CDN_ORIGINS |
+
+## Expired algorithms (13)
+
+Past the date their standard stopped allowing them. The dates of the others are in inventory.csv.
+
+| Asset | Port | What | Algorithm | Since | Source |
+| --- | --- | --- | --- | --- | --- |
+| 10.0.3.22 | 22 | key_exchange | DH-1024 | 2014-01-01 | NIST SP 800-131A Rev. 2 |
+| 10.0.3.22 | 22 | signature | RSA with SHA-1 | 2014-01-01 | NIST SP 800-131A Rev. 2 |
+| CN=legacy-printer.example.com |  | certificate | RSA-1024 | 2014-01-01 | NIST SP 800-131A Rev. 2 |
+| CN=legacy-printer.example.com |  | signature | RSA with SHA-1 | 2014-01-01 | NIST SP 800-131A Rev. 2 |
+| google._domainkey.lab.example |  | signature | RSA-1024 | 2014-01-01 | NIST SP 800-131A Rev. 2 |
+| legacy-printer.example.com | 8443 | protocol | TLS 1.0 | 2021-03 | RFC 8996 |
+| legacy.example |  | signature | RSA-1024 | 2014-01-01 | NIST SP 800-131A Rev. 2 |
+| old-portal.example.com | 443 | key_exchange | DH-1024 | 2014-01-01 | NIST SP 800-131A Rev. 2 |
+| old.example |  | signature | RSA with SHA-1 | 2014-01-01 | NIST SP 800-131A Rev. 2 |
+| vm |  | protocol | TLS 1.0 | 2021-03 | RFC 8996 |
+| vm |  | protocol | TLS 1.1 | 2021-03 | RFC 8996 |
+| vpn-gw.lab | 500 | key_exchange | DH-1024 | 2014-01-01 | NIST SP 800-131A Rev. 2 |
+| vpn.lab.example | 500 | key_exchange | DH-1024 | 2014-01-01 | NIST SP 800-131A Rev. 2 |
 
 ## What to fix first
 

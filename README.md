@@ -32,8 +32,8 @@ and writes a report that says what to fix first.
 
 | File | What it is |
 | --- | --- |
-| `report.md` | Start here. Endpoints without post-quantum key exchange, then findings ranked by what to fix first. |
-| `inventory.csv` | One row per finding. Open it in a spreadsheet and add owners and dates. `exposure` says who can see it: `public`, `internal` or `unknown` (see below). |
+| `report.md` | Start here. Endpoints without post-quantum key exchange, the algorithms already past the date their standard stopped allowing them, then findings ranked by what to fix first. |
+| `inventory.csv` | One row per finding. Open it in a spreadsheet and add owners and dates. `exposure` says who can see it: `public`, `internal` or `unknown` (see below). `deprecated_from` and `disallowed_from` are the first days the algorithm is deprecated and disallowed, and `expiry_source` the document that says so: NIST IR 8547 (RSA, ECDSA, EdDSA and Diffie-Hellman: deprecated after 2030, disallowed after 2035), NIST SP 800-131A Rev. 2 (keys below 2048 bits, curves below 224 bits, SHA-1 signatures: disallowed after 2013), FIPS 186-5 (DSA) and the RFCs that deprecate SSL, TLS 1.0 and 1.1, and IKEv1. Blank when no published document dates it (see `pqcinv/expiry.py`). The CBOM carries them on each algorithm. |
 | `assets.csv` | One row per endpoint or asset: does it do post-quantum key exchange, and what is its worst problem? `also_known_as` lines up an endpoint scanned by name with the addresses the name resolved to, and the other way round. `endpoint` is host:port ready to use, with an IPv6 address in brackets (`[2001:db8::5]:443`), and is blank for assets without a port. `site_name` is set on a CDN's origin checked with a site's name: one row per site at that origin, apart from the origin's row without a site name. `exposure` is `public` if any of its findings is, `internal` if all are, else `unknown`. |
 | `cbom.json` | A CycloneDX cryptographic bill of materials (CBOM), validated against the official schema. For other tools. |
 | `findings.jsonl` | The findings in this tool's own format, with every detail. |

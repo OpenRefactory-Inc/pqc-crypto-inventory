@@ -464,7 +464,10 @@ class _Builder:
         for ref, fs in self.alg_findings.items():
             w = _worst(fs)
             if w is not None:
-                self.components[ref]["properties"] = _props(risk=w.risk, reason=w.reason)
+                a = next((f.attrs for f in fs if (f.attrs or {}).get("expiry_source")), {})
+                self.components[ref]["properties"] = _props(
+                    risk=w.risk, reason=w.reason, deprecated_from=a.get("deprecated_from"),
+                    disallowed_from=a.get("disallowed_from"), expiry_source=a.get("expiry_source"))
             if not self.components[ref]["evidence"]["occurrences"]:
                 del self.components[ref]["evidence"]
         bom = {
