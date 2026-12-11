@@ -128,8 +128,17 @@ mv "$OUT/tls-targets.tmp" "$OUT/tls-targets.txt"
 log "$(wc -l < "$OUT/tls-targets.txt") TLS targets, $(wc -l < "$OUT/ssh-targets.txt") SSH targets"
 
 if have "$TESTSSL"; then
+  sites_skipped=0
   while read -r t addr site _; do
     [ -n "$t" ] || continue
+    # A CDN's origin checked with a site's name: a server's TLS versions, groups and ciphers don't
+    # depend on the name, and testssl.sh checks the origin itself (always a target, as nmap found
+    # it), so it isn't run again per site name; cert-chain.sh and pq-check.sh still check each name.
+    # TESTSSL_EACH_SITE=yes runs it per site name too, for a server that sets TLS versions per site.
+    if [ -n "$site" ] && [ "${TESTSSL_EACH_SITE:-no}" != yes ]; then
+      sites_skipped=$((sites_skipped + 1))
+      continue
+    fi
     # A name pinned to an address: testssl.sh connects to that address (--ip; an IPv6 address in
     # brackets, with -6) and still sends the name as the site name. The JSON file is named for
     # name:port, as for any target. testssl.sh sends the name it is given, so a CDN's origin checked
@@ -151,6 +160,9 @@ if have "$TESTSSL"; then
         warn "Could not file the testssl.sh results for $site under its origin $t."
     fi
   done < "$OUT/tls-targets.txt"
+  if [ "$sites_skipped" -gt 0 ]; then
+    log "testssl.sh checked each CDN origin once, not again for its $sites_skipped site names (set TESTSSL_EACH_SITE=yes for that)"
+  fi
 else
   warn "testssl.sh not found (set TESTSSL in config.env). Skipping the detailed TLS scan."
 fi
