@@ -128,7 +128,7 @@ mv "$OUT/tls-targets.tmp" "$OUT/tls-targets.txt"
 log "$(wc -l < "$OUT/tls-targets.txt") TLS targets, $(wc -l < "$OUT/ssh-targets.txt") SSH targets"
 
 if have "$TESTSSL"; then
-  sites_skipped=0
+  sites_skipped=0 edges_skipped=0 edges_done="|"
   while read -r t addr site _; do
     [ -n "$t" ] || continue
     # A CDN's origin checked with a site's name: a server's TLS versions, groups and ciphers don't
@@ -138,6 +138,22 @@ if have "$TESTSSL"; then
     if [ -n "$site" ] && [ "${TESTSSL_EACH_SITE:-no}" != yes ]; then
       sites_skipped=$((sites_skipped + 1))
       continue
+    fi
+    # A name on a CDN's edge (in cdn.csv): the edge applies TLS settings per zone, not per name, so
+    # testssl.sh checks the first name of each CDN, zone (the longest domain in DOMAINS the name falls
+    # under) and port; a name under none of DOMAINS is always checked. TESTSSL_EACH_SITE=yes checks each.
+    if [ -z "$site" ] && [ "${TESTSSL_EACH_SITE:-no}" != yes ] && [ -f "$OUT/cdn.csv" ]; then
+      host="${t%:*}"
+      cdn=$(awk -F, -v n="$host" 'NR > 1 && $1 == n { print $2; exit }' "$OUT/cdn.csv")
+      zone=""
+      for d in ${DOMAINS:-}; do
+        case "$host" in "$d" | *."$d") [ "${#d}" -le "${#zone}" ] || zone=$d ;; esac
+      done
+      if [ -n "$cdn" ] && [ -n "$zone" ]; then
+        key="$cdn;$zone;${t##*:}"
+        case "$edges_done" in *"|$key|"*) edges_skipped=$((edges_skipped + 1)); continue ;; esac
+        edges_done="$edges_done$key|"
+      fi
     fi
     # A name pinned to an address: testssl.sh connects to that address (--ip; an IPv6 address in
     # brackets, with -6) and still sends the name as the site name. The JSON file is named for
@@ -162,6 +178,9 @@ if have "$TESTSSL"; then
   done < "$OUT/tls-targets.txt"
   if [ "$sites_skipped" -gt 0 ]; then
     log "testssl.sh checked each CDN origin once, not again for its $sites_skipped site names (set TESTSSL_EACH_SITE=yes for that)"
+  fi
+  if [ "$edges_skipped" -gt 0 ]; then
+    log "testssl.sh checked each CDN's edge once per zone and port, not again for $edges_skipped more names there (set TESTSSL_EACH_SITE=yes for that)"
   fi
 else
   warn "testssl.sh not found (set TESTSSL in config.env). Skipping the detailed TLS scan."
